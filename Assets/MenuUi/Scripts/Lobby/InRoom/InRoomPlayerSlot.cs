@@ -66,11 +66,6 @@ public class InRoomPlayerSlot : MonoBehaviour
     /// <param name="stats">The stats for all three characters in an int array. Order: Hp, Speed, CharacterSize, Attack, Defence.</param>
     public void SetCharacters(string playerId, string playerName, int[] selectedCharacterIds, bool ownSlot, bool isMasterClient, bool masterRights)
     {
-        if (_playerId == playerId && !string.IsNullOrEmpty(playerId))
-        {
-            SetCharacterIcon(selectedCharacterIds);
-            return;
-        }
         if (selectedCharacterIds == null)
         {
             _playerId = string.Empty;
@@ -121,7 +116,11 @@ public class InRoomPlayerSlot : MonoBehaviour
 
     public void SetCharacterIcon(int[] selectedCharacterIds)
     {
-        if (selectedCharacterIds == null || selectedCharacterIds.Length == 0) return;
+        if (selectedCharacterIds == null || selectedCharacterIds.Length == 0)
+        {
+            _slotButton.GetComponent<Image>().sprite = _freePlayerSprite;
+            return;
+        }
 
         if (selectedCharacterIds[0] == (int)CharacterID.None)
         {

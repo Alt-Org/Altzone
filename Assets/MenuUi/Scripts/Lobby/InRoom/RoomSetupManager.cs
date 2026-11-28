@@ -9,6 +9,7 @@ using Altzone.Scripts.Lobby.Wrappers;
 using Altzone.Scripts.MQTT;
 using Altzone.Scripts.Model.Poco.Game;
 using Altzone.Scripts.Model.Poco.Player;
+using Altzone.Scripts.ModelV2;
 using Prg.Scripts.Common.PubSub;
 using TMPro;
 using UnityEngine;
@@ -58,6 +59,8 @@ namespace MenuUi.Scripts.Lobby.InRoom
         private bool _oneVsOneLayoutActive;
         private int[] _serverLocalCharacterIds;
         private bool _loadingServerLocalCharacterIds;
+        private readonly Dictionary<string, ServerPlayer> _serverPlayerProfiles = new();
+        private readonly HashSet<string> _loadingServerPlayerProfiles = new();
 
         protected override void OnEnable()
         {
@@ -215,15 +218,24 @@ namespace MenuUi.Scripts.Lobby.InRoom
                 {
                     MQTTMatchPlayers player = players.FirstOrDefault(item => item?.playerId == playerId);
                     string playerName = player?.name;
-                    if (string.IsNullOrWhiteSpace(playerName)) playerName = playerId;
                     bool isLocalPlayer = playerId == localPlayerId;
+                    _serverPlayerProfiles.TryGetValue(playerId, out ServerPlayer profile);
+
+                    if (string.IsNullOrWhiteSpace(playerName))
+                        playerName = profile?.name;
+                    if (string.IsNullOrWhiteSpace(playerName) && isLocalPlayer)
+                        playerName = ServerManager.Instance?.Player?.name;
+                    if (string.IsNullOrWhiteSpace(playerName))
+                        playerName = "Player";
+
                     int[] characterIds = isLocalPlayer && _serverLocalCharacterIds != null
                         ? _serverLocalCharacterIds
-                        : emptyCharacters;
+                        : GetServerCharacterIds(profile) ?? emptyCharacters;
                     slot.SetCharacters(playerId, playerName, characterIds, isLocalPlayer, isOwner, canManageBots);
                     slot.SetServerRoomPermissions(isOwner, room.allowBots);
                     slot.SetReadyControlVisible(isLocalPlayer);
                     slot.SetReadyState(readyPlayerIds.Contains(playerId));
+                    EnsureServerPlayerProfileLoaded(playerId);
                     continue;
                 }
 
@@ -264,9 +276,7 @@ namespace MenuUi.Scripts.Lobby.InRoom
                 _loadingServerLocalCharacterIds = false;
                 if (playerData?.SelectedCharacterIds == null) return;
 
-                int[] characterIds = new int[3];
-                for (int i = 0; i < characterIds.Length; i++)
-                    characterIds[i] = (int)CharacterID.None;
+                int[] characterIds = { (int)CharacterID.None, (int)CharacterID.None, (int)CharacterID.None };
                 CustomCharacterListObject[] selectedCharacters = playerData.SelectedCharacterIds;
                 for (int i = 0; i < characterIds.Length && i < selectedCharacters.Length; i++)
                 {
@@ -278,6 +288,60 @@ namespace MenuUi.Scripts.Lobby.InRoom
                 if (LobbyManager.IsServerCustomMatchmakingActive)
                     UpdateServerRoomStatus(LobbyManager.CurrentServerMatchmakingRoom);
             });
+        }
+
+        private void EnsureServerPlayerProfileLoaded(string playerId)
+        {
+            if (string.IsNullOrWhiteSpace(playerId)
+                || _serverPlayerProfiles.ContainsKey(playerId)
+                || ServerManager.Instance == null
+                || !_loadingServerPlayerProfiles.Add(playerId))
+                return;
+
+            StartCoroutine(ServerManager.Instance.GetOtherPlayerFromServer(playerId, profile =>
+            {
+                _loadingServerPlayerProfiles.Remove(playerId);
+                if (profile == null) return;
+
+                _serverPlayerProfiles[playerId] = profile;
+                if (LobbyManager.IsServerCustomMatchmakingActive)
+                    UpdateServerRoomStatus(LobbyManager.CurrentServerMatchmakingRoom);
+            }));
+        }
+
+        private static int[] GetServerCharacterIds(ServerPlayer profile)
+        {
+            int[] characterIds = { (int)CharacterID.None, (int)CharacterID.None, (int)CharacterID.None };
+            int resolvedCharacterCount = 0;
+
+            // battleCharacter_ids contains server record IDs, which usually are not
+            // CharacterID values. Accept an entry only when it resolves to a local
+            // character prototype.
+            if (profile?.battleCharacter_ids != null)
+            {
+                foreach (string serverCharacterId in profile.battleCharacter_ids)
+                {
+                    if (resolvedCharacterCount >= characterIds.Length) break;
+                    if (!int.TryParse(serverCharacterId, out int characterId)
+                        || PlayerCharacterPrototypes.GetCharacter(characterId.ToString()) == null)
+                        continue;
+
+                    characterIds[resolvedCharacterCount++] = characterId;
+                }
+            }
+
+            // The public player profile also includes the numeric current character.
+            // Use it as the visible slot icon when battle-character records cannot be
+            // mapped from this client.
+            if (resolvedCharacterCount == 0
+                && profile?.currentAvatarId is int currentCharacterId
+                && PlayerCharacterPrototypes.GetCharacter(currentCharacterId.ToString()) != null)
+            {
+                characterIds[0] = currentCharacterId;
+                resolvedCharacterCount++;
+            }
+
+            return resolvedCharacterCount > 0 ? characterIds : null;
         }
 
         private void SetPlayerSlotLayout(bool oneVsOne)
