@@ -4,6 +4,7 @@ using Altzone.Scripts;
 using Altzone.Scripts.Battle.Photon;
 using Altzone.Scripts.Config;
 using Altzone.Scripts.Lobby;
+using Altzone.Scripts.Lobby.Wrappers;
 using Altzone.Scripts.Model.Poco.Game;
 using Altzone.Scripts.Model.Poco.Player;
 using Altzone.Scripts.MQTT;
@@ -341,13 +342,28 @@ namespace MenuUi.Scripts.Lobby.InLobby
             Debug.Log($"{PhotonRealtimeClient.LobbyNetworkClientState}");
         }
 
-        private void ShowServerMatchmakingInvite(string roomId, string inviterUserName, MatchmakingType targetGameType)
+        private void ShowServerMatchmakingInvite(
+            string roomId,
+            string customRoomId,
+            string inviterUserName,
+            MatchmakingType roomType,
+            MatchmakingType targetGameType,
+            int gameType)
         {
             if (string.IsNullOrEmpty(roomId)) return;
 
             string inviterName = ResolveOnlinePlayerName(inviterUserName);
-            string targetMode = targetGameType == MatchmakingType.Clan2v2 ? "Clan 2v2" : "Random 2v2";
-            string message = $"{inviterName} kutsui sinut Friend Lobby -huoneeseen.\n\nHaettava pelimuoto: {targetMode}.\n\nLiitytaanko huoneeseen?";
+            string message;
+            if (roomType == MatchmakingType.Custom)
+            {
+                string customGameType = ((GameType)gameType).GetString();
+                message = $"{inviterName} kutsui sinut mukautettuun huoneeseen ({customGameType}).\n\nLiitytaanko huoneeseen?";
+            }
+            else
+            {
+                string targetMode = targetGameType == MatchmakingType.Clan2v2 ? "Clan 2v2" : "Random 2v2";
+                message = $"{inviterName} kutsui sinut Friend Lobby -huoneeseen.\n\nHaettava pelimuoto: {targetMode}.\n\nLiitytaanko huoneeseen?";
+            }
 
             bool popupShown = InviteDecisionPopupHandler.RequestInviteDecisionPrompt(
                 message,
@@ -357,8 +373,14 @@ namespace MenuUi.Scripts.Lobby.InLobby
                 {
                     if (accepted)
                     {
-                        OpenBattlePopupForInviteAccept();
-                        LobbyManager.Instance?.JoinFriendLobbyRoom(roomId);
+                        OpenBattlePopupForInviteAccept(roomType);
+                        if (roomType == MatchmakingType.Custom)
+                            LobbyManager.Instance?.StartCoroutine(LobbyManager.Instance.JoinServerMatchmakingRoom(
+                                roomId,
+                                customRoomId,
+                                resolveCustomRoomId: true));
+                        else
+                            LobbyManager.Instance?.JoinFriendLobbyRoom(roomId);
                     }
                 });
 
@@ -392,6 +414,8 @@ namespace MenuUi.Scripts.Lobby.InLobby
                 return;
             }
 
+            bool customRoomInvite = invite.matchType == MatchType.CUSTOM;
+            MatchmakingType roomType = customRoomInvite ? MatchmakingType.Custom : MatchmakingType.FriendLobby;
             MatchmakingType targetGameType = invite.matchType switch
             {
                 MatchType.CLAN => MatchmakingType.Clan2v2,
@@ -401,13 +425,13 @@ namespace MenuUi.Scripts.Lobby.InLobby
 
             MQTTMatchPlayers inviter = invite.senderPlayer ?? invite.ownerPlayer;
             string inviterName = inviter?.name ?? inviter?.playerId ?? string.Empty;
-            SetPremadeTargetGameType(targetGameType);
-            ShowServerMatchmakingInvite(roomId, inviterName, targetGameType);
+            if (!customRoomInvite) SetPremadeTargetGameType(targetGameType);
+            ShowServerMatchmakingInvite(roomId, invite.roomId, inviterName, roomType, targetGameType, invite.gameType);
         }
 
-        private void OpenBattlePopupForInviteAccept()
+        private void OpenBattlePopupForInviteAccept(MatchmakingType roomType)
         {
-            SelectedMatchmakingType = MatchmakingType.FriendLobby;
+            SelectedMatchmakingType = roomType == MatchmakingType.Custom ? MatchmakingType.Custom : MatchmakingType.FriendLobby;
 
             if (_popupContents != null && !_popupContents.activeSelf)
             {
@@ -415,7 +439,7 @@ namespace MenuUi.Scripts.Lobby.InLobby
             }
 
             RefreshTopInfo();
-            _roomSwitcher?.SwitchRoom(MatchmakingType.FriendLobby);
+            _roomSwitcher?.SwitchRoom(SelectedMatchmakingType);
         }
 
         private string ResolveOnlinePlayerName(string userId)

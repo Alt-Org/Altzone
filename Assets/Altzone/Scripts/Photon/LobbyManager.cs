@@ -1072,13 +1072,38 @@ namespace Altzone.Scripts.Lobby
             OnServerMatchmakingRoomDataChanged?.Invoke(_serverRoomData);
         }
 
-        public IEnumerator JoinServerMatchmakingRoom(string roomId, string customRoomId = null)
+        public IEnumerator JoinServerMatchmakingRoom(
+            string roomId,
+            string customRoomId = null,
+            bool resolveCustomRoomId = false)
         {
             if (string.IsNullOrWhiteSpace(roomId) || _serverInviteJoinInFlight) yield break;
 
             _serverInviteJoinInFlight = true;
             try
             {
+                if (resolveCustomRoomId && string.IsNullOrWhiteSpace(customRoomId))
+                {
+                    bool roomFetched = false;
+                    MatchmakingRoomResponse roomDetails = null;
+                    yield return StartCoroutine(ServerManager.Instance.MatchmakingGetRoom(roomId, (success, room) =>
+                    {
+                        roomFetched = success;
+                        roomDetails = room;
+                    }));
+
+                    if (!roomFetched
+                        || roomDetails?.matchType != MatchType.CUSTOM
+                        || string.IsNullOrWhiteSpace(roomDetails.roomId))
+                    {
+                        Debug.LogWarning($"Could not resolve the custom room guard for invited room '{roomId}'.");
+                        OnFriendLobbyJoinFailed?.Invoke(roomId, -1, "custom matchmaking room details unavailable");
+                        yield break;
+                    }
+
+                    customRoomId = roomDetails.roomId;
+                }
+
                 if (PhotonRealtimeClient.InRoom)
                 {
                     PhotonRealtimeClient.LeaveRoom();
