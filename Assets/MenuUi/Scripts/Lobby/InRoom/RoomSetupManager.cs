@@ -56,6 +56,8 @@ namespace MenuUi.Scripts.Lobby.InRoom
         private Vector2 _player3AnchorMax;
         private bool _oneVsOnePositionsInitialized;
         private bool _oneVsOneLayoutActive;
+        private int[] _serverLocalCharacterIds;
+        private bool _loadingServerLocalCharacterIds;
 
         protected override void OnEnable()
         {
@@ -191,6 +193,7 @@ namespace MenuUi.Scripts.Lobby.InRoom
             if (_player4Slot != null) _player4Slot.gameObject.SetActive(!oneVsOne);
 
             string localPlayerId = ServerManager.Instance?.Player?._id;
+            EnsureServerLocalCharacterIdsLoaded();
             bool isOwner = room.ownerPlayerId == localPlayerId;
             bool canManageBots = isOwner && room.allowBots;
             Dictionary<string, int> playerPositions = room.playerPositions ?? new Dictionary<string, int>();
@@ -214,7 +217,10 @@ namespace MenuUi.Scripts.Lobby.InRoom
                     string playerName = player?.name;
                     if (string.IsNullOrWhiteSpace(playerName)) playerName = playerId;
                     bool isLocalPlayer = playerId == localPlayerId;
-                    slot.SetCharacters(playerId, playerName, emptyCharacters, isLocalPlayer, isOwner, canManageBots);
+                    int[] characterIds = isLocalPlayer && _serverLocalCharacterIds != null
+                        ? _serverLocalCharacterIds
+                        : emptyCharacters;
+                    slot.SetCharacters(playerId, playerName, characterIds, isLocalPlayer, isOwner, canManageBots);
                     slot.SetServerRoomPermissions(isOwner, room.allowBots);
                     slot.SetReadyControlVisible(isLocalPlayer);
                     slot.SetReadyState(readyPlayerIds.Contains(playerId));
@@ -243,6 +249,35 @@ namespace MenuUi.Scripts.Lobby.InRoom
             }
             if (_upperTeamText != null) _upperTeamText.text = "Team A";
             if (_lowerTeamText != null) _lowerTeamText.text = "Team B";
+        }
+
+        private void EnsureServerLocalCharacterIdsLoaded()
+        {
+            if (_serverLocalCharacterIds != null || _loadingServerLocalCharacterIds) return;
+
+            string playerGuid = GameConfig.Get()?.PlayerSettings?.PlayerGuid;
+            if (string.IsNullOrWhiteSpace(playerGuid)) return;
+
+            _loadingServerLocalCharacterIds = true;
+            Storefront.Get().GetPlayerData(playerGuid, playerData =>
+            {
+                _loadingServerLocalCharacterIds = false;
+                if (playerData?.SelectedCharacterIds == null) return;
+
+                int[] characterIds = new int[3];
+                for (int i = 0; i < characterIds.Length; i++)
+                    characterIds[i] = (int)CharacterID.None;
+                CustomCharacterListObject[] selectedCharacters = playerData.SelectedCharacterIds;
+                for (int i = 0; i < characterIds.Length && i < selectedCharacters.Length; i++)
+                {
+                    if (selectedCharacters[i] != null)
+                        characterIds[i] = (int)selectedCharacters[i].CharacterID;
+                }
+
+                _serverLocalCharacterIds = characterIds;
+                if (LobbyManager.IsServerCustomMatchmakingActive)
+                    UpdateServerRoomStatus(LobbyManager.CurrentServerMatchmakingRoom);
+            });
         }
 
         private void SetPlayerSlotLayout(bool oneVsOne)

@@ -66,7 +66,11 @@ public class InRoomPlayerSlot : MonoBehaviour
     /// <param name="stats">The stats for all three characters in an int array. Order: Hp, Speed, CharacterSize, Attack, Defence.</param>
     public void SetCharacters(string playerId, string playerName, int[] selectedCharacterIds, bool ownSlot, bool isMasterClient, bool masterRights)
     {
-        if (_playerId == playerId) return;
+        if (_playerId == playerId && !string.IsNullOrEmpty(playerId))
+        {
+            SetCharacterIcon(selectedCharacterIds);
+            return;
+        }
         if (selectedCharacterIds == null)
         {
             _playerId = string.Empty;
@@ -103,17 +107,31 @@ public class InRoomPlayerSlot : MonoBehaviour
         _botButton.SetIsOnWithoutNotify(false);
         _masterClient.gameObject.SetActive(isMasterClient);
 
-        if (selectedCharacterIds[0] == (int)CharacterID.None)
+        if (selectedCharacterIds != null
+            && selectedCharacterIds.Length > 0
+            && selectedCharacterIds[0] == (int)CharacterID.None)
         {
-            _slotButton.GetComponent<Image>().sprite = _freePlayerSprite;
-            _botButton.GetComponent<Image>().sprite = _botSprite;
+            SetCharacterIcon(selectedCharacterIds);
             _botButton.gameObject.SetActive(_customRoom && masterRights);
             return;
         }
 
-        PlayerCharacterPrototype charInfo = PlayerCharacterPrototypes.GetCharacter(selectedCharacterIds[0].ToString());
+        SetCharacterIcon(selectedCharacterIds);
+    }
 
-        _slotButton.GetComponent<Image>().sprite = charInfo.GalleryImage;
+    public void SetCharacterIcon(int[] selectedCharacterIds)
+    {
+        if (selectedCharacterIds == null || selectedCharacterIds.Length == 0) return;
+
+        if (selectedCharacterIds[0] == (int)CharacterID.None)
+        {
+            _slotButton.GetComponent<Image>().sprite = _freePlayerSprite;
+            _botButton.GetComponent<Image>().sprite = _botSprite;
+            return;
+        }
+
+        PlayerCharacterPrototype charInfo = PlayerCharacterPrototypes.GetCharacter(selectedCharacterIds[0].ToString());
+        if (charInfo != null) _slotButton.GetComponent<Image>().sprite = charInfo.GalleryImage;
         _botButton.gameObject.SetActive(false);
     }
 
