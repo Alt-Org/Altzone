@@ -183,6 +183,11 @@ namespace MenuUi.Scripts.Lobby.InLobby
             switch (matchmakingType)
             {
                 case MatchmakingType.Custom:
+                    if (LobbyManager.IsServerMatchmakingActive)
+                    {
+                        _roomSwitcher.SwitchRoom(matchmakingType);
+                        return;
+                    }
                     if (PhotonRealtimeClient.InRoom)
                     {
                         if (matchmakingType == SelectedMatchmakingType)

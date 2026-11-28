@@ -5,6 +5,7 @@ using Altzone.Scripts.Battle.Photon;
 using Altzone.Scripts.Language;
 using Altzone.Scripts.Lobby;
 using Altzone.Scripts.Lobby.Wrappers;
+using Altzone.Scripts.MQTT;
 using Prg.Scripts.Common.PubSub;
 using TMPro;
 using UnityEngine;
@@ -37,8 +38,10 @@ namespace MenuUi.Scripts.Lobby.InRoom
         {
             _leavingRoom = false;
             InRoomPlayerSlot.OnActivateReadyPanel += OpenReadyPanel;
+            if (LobbyManager.IsServerCustomMatchmakingActive && _startGameButton != null)
+                _startGameButton.interactable = false;
             if (_title != null || _gameType != null) StartCoroutine(SetRoomTitle());
-            if (_conflictText != null) StartCoroutine(CycleConflicts());
+            if (_conflictText != null && !LobbyManager.IsServerCustomMatchmakingActive) StartCoroutine(CycleConflicts());
             StartCoroutine(CustomRoomTimeoutRoutine());
         }
 
@@ -56,6 +59,7 @@ namespace MenuUi.Scripts.Lobby.InRoom
 
         private void StartPlaying()
         {
+            if (LobbyManager.IsServerCustomMatchmakingActive) return;
             if (!PhotonRealtimeClient.InRoom || !PhotonRealtimeClient.LocalLobbyPlayer.IsMasterClient) return;
             if (_startGameButton != null) _startGameButton.interactable = false;
             this.Publish(new LobbyManager.StartPlayingEvent());
@@ -68,10 +72,20 @@ namespace MenuUi.Scripts.Lobby.InRoom
 
         private IEnumerator CustomRoomTimeoutRoutine()
         {
-            yield return new WaitUntil(() => PhotonRealtimeClient.InRoom);
-            string roomName = PhotonRealtimeClient.LobbyCurrentRoom.Name;
+            yield return new WaitUntil(() => PhotonRealtimeClient.InRoom || LobbyManager.IsServerCustomMatchmakingActive);
+            bool serverRoom = LobbyManager.IsServerCustomMatchmakingActive;
+            string roomId = serverRoom
+                ? LobbyManager.CurrentServerMatchmakingRoom?.id
+                : PhotonRealtimeClient.LobbyCurrentRoom.Name;
             yield return new WaitForSecondsRealtime(CustomRoomTimeoutSeconds);
-            if (!PhotonRealtimeClient.InRoom || PhotonRealtimeClient.LobbyCurrentRoom.Name != roomName) yield break;
+            if (serverRoom)
+            {
+                if (!LobbyManager.IsServerCustomMatchmakingActive
+                    || LobbyManager.CurrentServerMatchmakingRoom?.id != roomId) yield break;
+                yield return GoBack();
+                yield break;
+            }
+            if (!PhotonRealtimeClient.InRoom || PhotonRealtimeClient.LobbyCurrentRoom.Name != roomId) yield break;
             if (_startGameButton != null && !_startGameButton.interactable) yield break;
             yield return GoBack();
         }
@@ -84,7 +98,15 @@ namespace MenuUi.Scripts.Lobby.InRoom
         private IEnumerator GoBack()
         {
             if (_leavingRoom) yield break;
+            if (LobbyManager.HasServerMatchAssignment) yield break;
             _leavingRoom = true;
+            if (LobbyManager.IsServerCustomMatchmakingActive)
+            {
+                this.Publish(new LobbyManager.StopMatchmakingEvent(MatchmakingType.Custom, forceLeave: true));
+                yield return new WaitUntil(() => !LobbyManager.IsServerMatchmakingActive);
+                OnLeaveRoom?.Invoke();
+                yield break;
+            }
             if (PhotonRealtimeClient.InRoom) PhotonRealtimeClient.LeaveRoom();
             yield return new WaitUntil(() => !PhotonRealtimeClient.InRoom);
             OnLeaveRoom?.Invoke();
@@ -92,6 +114,13 @@ namespace MenuUi.Scripts.Lobby.InRoom
 
         private IEnumerator SetRoomTitle()
         {
+            if (LobbyManager.IsServerCustomMatchmakingActive)
+            {
+                MQTTMatchRoomData room = LobbyManager.CurrentServerMatchmakingRoom;
+                if (_title != null) _title.text = "Custom room";
+                if (_gameType != null) _gameType.text = ((GameType)room.gameType).GetString();
+                yield break;
+            }
             yield return new WaitUntil(() => PhotonRealtimeClient.InRoom);
             // Getting room name either from custom properties or from the room's name itself.
             string roomName = PhotonRealtimeClient.LobbyCurrentRoom.GetCustomProperty<string>(PhotonBattleRoom.VisibleRoomNameKey);

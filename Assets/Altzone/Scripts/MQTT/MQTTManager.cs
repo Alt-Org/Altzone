@@ -491,6 +491,7 @@ namespace Altzone.Scripts.MQTT
                             OnMatchmakingClanInviteReceived?.Invoke(result["payload"].ToObject<MQTTMatchInvite>());
                             break;
                         case "MATCH_FOUND":
+                        case "CUSTOM_MATCH_READY":
                             OnMatchmakingMatchFound?.Invoke(result["payload"].ToObject<MqttMatchSet>());
                             break;
                         case "MATCH_STARTED":

@@ -73,6 +73,12 @@ public class BattlePopupPanelManager : MonoBehaviour
         switch (gameType)
         {
             case MatchmakingType.Custom:
+                if (LobbyManager.IsServerCustomMatchmakingActive)
+                {
+                    _custom2v2WaitingRoom.SetActive(true);
+                    _topPanel.SetActive(false);
+                    return;
+                }
                 // If already in a room, prefer showing the correct custom waiting room based on room's custom game mode
                 if (PhotonRealtimeClient.InRoom)
                 {
@@ -237,6 +243,13 @@ public class BattlePopupPanelManager : MonoBehaviour
     public void SwitchToMatchmakingPanel(bool isLeader)
     {
         Debug.Log($"BattlePopupPanelManager.SwitchToMatchmakingPanel: isLeader={isLeader}");
+        if (LobbyManager.IsServerCustomMatchmakingActive)
+        {
+            ClosePanels();
+            _custom2v2WaitingRoom.SetActive(true);
+            _topPanel.SetActive(false);
+            return;
+        }
         ClosePanels();
         _matchmakingPanel.SetCancelButton(isLeader);
         _matchmakingPanel.gameObject.SetActive(true);

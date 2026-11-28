@@ -2293,7 +2293,7 @@ public class ServerManager : MonoBehaviour
         {
             if (string.IsNullOrWhiteSpace(roomId))
             {
-                Debug.LogError("MatchmakingCreateRoom: CUSTOM matchmaking requires a MongoDB room id.");
+                Debug.LogError("MatchmakingCreateRoom: CUSTOM matchmaking requires a room id.");
                 callback?.Invoke(false, null);
                 yield break;
             }
@@ -2351,11 +2351,11 @@ public class ServerManager : MonoBehaviour
         }
     }
 
-    public IEnumerator MatchmakingJoinRoom(string roomId, Action<bool, MatchmakingRoomResponse> callback)
+    public IEnumerator MatchmakingJoinRoom(string roomId, Action<bool, MatchmakingRoomResponse> callback, string customRoomId = null)
     {
         JObject body = new()
         {
-            ["roomId"] = roomId,
+            ["roomId"] = string.IsNullOrWhiteSpace(customRoomId) ? roomId : customRoomId,
             ["clientVersion"] = ApplicationController.VersionNumber.ToString()
         };
 
@@ -2364,6 +2364,23 @@ public class ServerManager : MonoBehaviour
             if (success) ActiveMatchmakingRoomId = room.id;
             callback?.Invoke(success, room);
         }));
+    }
+
+    public IEnumerator MatchmakingChangeRoomPosition(int position, Action<bool, MatchmakingRoomResponse> callback)
+    {
+        JObject body = new() { ["position"] = position };
+        yield return StartCoroutine(MatchmakingRoomPost("rooms/changePosition", body.ToString(), callback));
+    }
+
+    public IEnumerator MatchmakingToggleRoomReady(Action<bool, MatchmakingRoomResponse> callback)
+    {
+        yield return StartCoroutine(MatchmakingRoomPost("rooms/ready", string.Empty, callback));
+    }
+
+    public IEnumerator MatchmakingToggleRoomBot(int position, Action<bool, MatchmakingRoomResponse> callback)
+    {
+        JObject body = new() { ["position"] = position };
+        yield return StartCoroutine(MatchmakingRoomPost("rooms/bot", body.ToString(), callback));
     }
 
     public IEnumerator MatchmakingStartRoom(string roomId, Action<bool, MatchmakingRoomResponse> callback)

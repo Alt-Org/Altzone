@@ -107,7 +107,7 @@ public class InRoomPlayerSlot : MonoBehaviour
         {
             _slotButton.GetComponent<Image>().sprite = _freePlayerSprite;
             _botButton.GetComponent<Image>().sprite = _botSprite;
-            _botButton.gameObject.SetActive(true);
+            _botButton.gameObject.SetActive(_customRoom && masterRights);
             return;
         }
 
@@ -154,6 +154,18 @@ public class InRoomPlayerSlot : MonoBehaviour
         {
             OnActivateReadyPanel?.Invoke();
         }
+    }
+
+    public void SetReadyControlVisible(bool visible)
+    {
+        _readyToggle.gameObject.SetActive(visible);
+    }
+
+    public void SetServerRoomPermissions(bool isOwner, bool allowBots)
+    {
+        _masterClient.gameObject.SetActive(isOwner && !string.IsNullOrEmpty(_playerId) && _playerId != BOT_ID);
+        _botButton.SetIsOnWithoutNotify(_playerId == BOT_ID);
+        _botButton.gameObject.SetActive(isOwner && allowBots && (string.IsNullOrEmpty(_playerId) || _playerId == BOT_ID));
     }
 
     private void ToggleBot(bool value)

@@ -1,9 +1,12 @@
+using System.Collections.Generic;
+using System.Linq;
 using Altzone.Scripts;
 using Altzone.Scripts.Battle.Photon;
 using Altzone.Scripts.Config;
 using Altzone.Scripts.Language;
 using Altzone.Scripts.Lobby;
 using Altzone.Scripts.Lobby.Wrappers;
+using Altzone.Scripts.MQTT;
 using Altzone.Scripts.Model.Poco.Game;
 using Altzone.Scripts.Model.Poco.Player;
 using Prg.Scripts.Common.PubSub;
@@ -58,12 +61,21 @@ namespace MenuUi.Scripts.Lobby.InRoom
         {
             base.OnEnable();
             if (_toggleBotFill != null) _toggleBotFill.onValueChanged.AddListener(SetFillBotToggle);
+            LobbyManager.OnServerMatchmakingRoomDataChanged += OnServerRoomDataChanged;
+            if (LobbyManager.IsServerCustomMatchmakingActive) UpdateServerRoomStatus(LobbyManager.CurrentServerMatchmakingRoom);
         }
 
         protected override void OnDisable()
         {
             if (_toggleBotFill != null) _toggleBotFill.onValueChanged.RemoveListener(SetFillBotToggle);
+            LobbyManager.OnServerMatchmakingRoomDataChanged -= OnServerRoomDataChanged;
             base.OnDisable();
+        }
+
+        private void OnServerRoomDataChanged(MQTTMatchRoomData room)
+        {
+            if (LobbyManager.IsServerCustomMatchmakingActive) UpdateServerRoomStatus(room);
+            else UpdateStatus();
         }
 
         protected override void InitializeSlots()
@@ -76,6 +88,12 @@ namespace MenuUi.Scripts.Lobby.InRoom
 
         protected override void UpdateStatus()
         {
+            if (LobbyManager.IsServerCustomMatchmakingActive)
+            {
+                UpdateServerRoomStatus(LobbyManager.CurrentServerMatchmakingRoom);
+                return;
+            }
+
             if (!enabled || !PhotonRealtimeClient.InRoom)
             {
                 return;
@@ -158,6 +176,73 @@ namespace MenuUi.Scripts.Lobby.InRoom
 
             // Setting team text
             SetTeamText();
+        }
+
+        private void UpdateServerRoomStatus(MQTTMatchRoomData room)
+        {
+            if (!enabled || room == null) return;
+
+            ResetState();
+            bool oneVsOne = room.teamSize == 1;
+            SetPlayerSlotLayout(oneVsOne);
+            if (_player1Slot != null) _player1Slot.gameObject.SetActive(true);
+            if (_player3Slot != null) _player3Slot.gameObject.SetActive(true);
+            if (_player2Slot != null) _player2Slot.gameObject.SetActive(!oneVsOne);
+            if (_player4Slot != null) _player4Slot.gameObject.SetActive(!oneVsOne);
+
+            string localPlayerId = ServerManager.Instance?.Player?._id;
+            bool isOwner = room.ownerPlayerId == localPlayerId;
+            bool canManageBots = isOwner && room.allowBots;
+            Dictionary<string, int> playerPositions = room.playerPositions ?? new Dictionary<string, int>();
+            List<string> readyPlayerIds = room.readyPlayerIds ?? new List<string>();
+            List<MQTTMatchPlayers> players = room.players ?? new List<MQTTMatchPlayers>();
+            List<MQTTBots> bots = room.bots ?? new List<MQTTBots>();
+            InRoomPlayerSlot[] slots = { _player1Slot, _player2Slot, _player3Slot, _player4Slot };
+            int[] emptyCharacters = { (int)CharacterID.None, (int)CharacterID.None, (int)CharacterID.None };
+
+            for (int slotIndex = 0; slotIndex < slots.Length; slotIndex++)
+            {
+                InRoomPlayerSlot slot = slots[slotIndex];
+                if (slot == null || (oneVsOne && slotIndex % 2 == 1)) continue;
+
+                int serverPosition = oneVsOne ? slotIndex / 2 : slotIndex;
+                KeyValuePair<string, int> playerPosition = playerPositions.FirstOrDefault(item => item.Value == serverPosition);
+                string playerId = playerPosition.Key;
+                if (!string.IsNullOrWhiteSpace(playerId))
+                {
+                    MQTTMatchPlayers player = players.FirstOrDefault(item => item?.playerId == playerId);
+                    string playerName = player?.name;
+                    if (string.IsNullOrWhiteSpace(playerName)) playerName = playerId;
+                    bool isLocalPlayer = playerId == localPlayerId;
+                    slot.SetCharacters(playerId, playerName, emptyCharacters, isLocalPlayer, isOwner, canManageBots);
+                    slot.SetServerRoomPermissions(isOwner, room.allowBots);
+                    slot.SetReadyControlVisible(isLocalPlayer);
+                    slot.SetReadyState(readyPlayerIds.Contains(playerId));
+                    continue;
+                }
+
+                MQTTBots bot = bots.FirstOrDefault(item => item?.position == serverPosition);
+                if (bot != null)
+                {
+                    slot.SetBotCharacters(canManageBots);
+                    slot.SetServerRoomPermissions(isOwner, room.allowBots);
+                    continue;
+                }
+
+                slot.SetCharacters(null, null, null, false, false, canManageBots);
+                slot.SetServerRoomPermissions(isOwner, room.allowBots);
+            }
+
+            _isPlayerMaster = isOwner;
+            _interactableStartPlay = false;
+            if (_buttonStartPlay != null) _buttonStartPlay.interactable = false;
+            if (_toggleBotFill != null)
+            {
+                _toggleBotFill.SetIsOnWithoutNotify(room.allowBots);
+                _toggleBotFill.interactable = false;
+            }
+            if (_upperTeamText != null) _upperTeamText.text = "Team A";
+            if (_lowerTeamText != null) _lowerTeamText.text = "Team B";
         }
 
         private void SetPlayerSlotLayout(bool oneVsOne)
