@@ -185,8 +185,6 @@ public static class PollManager // Handles the polls from creation to loading to
         PollMonitor.Instance?.StartMonitoring();
     }
 
-    // Temporary stub for creating role poll
-    // Also neeeds to set rights if relevant
     public static void CreateRolePoll(string targetPlayerId, ClanRoles newRole, Action<bool> callback, string roleId = null)
     {
         LoadClanData();

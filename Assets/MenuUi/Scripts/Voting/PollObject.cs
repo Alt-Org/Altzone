@@ -217,7 +217,7 @@ public class PollObject : MonoBehaviour
             //}
         }
 
-        if (pollData is ClanRolePollData)
+        if (pollData is ClanRoleCreatePollData)
         {
             if (PollTypeText != null)
                 PollTypeText.text = "Clan Poll";
@@ -248,6 +248,10 @@ public class PollObject : MonoBehaviour
         if (pollData is FurniturePollData furniturePollData)
         {
             SetFurnitureData(furniturePollData);
+        }
+        else if (pollData is ClanRoleCreatePollData clanRoleCreate)
+        {
+            SetClanRoleCreateData(clanRoleCreate);
         }
         else if (pollData is ClanRolePollData clanRolePoll)
         {
@@ -305,6 +309,11 @@ public class PollObject : MonoBehaviour
         if (NoVotesText != null) NoVotesText.text = (1f - fillValue).ToString("P0");
 
         GreenFill.fillAmount = fillValue;
+    }
+
+    private void SetClanRoleCreateData(ClanRoleCreatePollData createPoll)
+    {
+        return;
     }
 
     private void SetClanRoleData(ClanRolePollData clanRolePoll)
