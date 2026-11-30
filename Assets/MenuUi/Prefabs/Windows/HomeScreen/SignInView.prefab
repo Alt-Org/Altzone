@@ -88,6 +88,7 @@ MonoBehaviour:
   _backButton: {fileID: 5538831566626650871}
   _backButton2: {fileID: 6190343032933273489}
   _ageAuthButton: {fileID: 7433436176364160628}
+  _oldUserButton: {fileID: 0}
   _skipHintButton: {fileID: 1675957319287283576}
   _setHintButton: {fileID: 6933286471631324417}
   _passwordResetExitButton: {fileID: 1467428339609016757}
@@ -346,6 +347,11 @@ PrefabInstance:
     - target: {fileID: 5617446297446852471, guid: 179832fdffedb49409cd6ae1f2a86864,
         type: 3}
       propertyPath: m_SizeDelta.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6017394691198352213, guid: 179832fdffedb49409cd6ae1f2a86864,
+        type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.size
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6017394691198352213, guid: 179832fdffedb49409cd6ae1f2a86864,
@@ -834,6 +840,11 @@ PrefabInstance:
       propertyPath: onValueChanged.m_PersistentCalls.m_Calls.Array.data[0].m_Target
       value: 
       objectReference: {fileID: 2382230718199409046}
+    - target: {fileID: 4094072192107708344, guid: 48b4b181747d9cd4fb96fb3c5a9c6971,
+        type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.size
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 4660320712030730821, guid: 48b4b181747d9cd4fb96fb3c5a9c6971,
         type: 3}
       propertyPath: m_Pivot.x
@@ -939,6 +950,11 @@ PrefabInstance:
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.size
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 5343936494104146004, guid: 48b4b181747d9cd4fb96fb3c5a9c6971,
+        type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.size
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 5618121291805521976, guid: 48b4b181747d9cd4fb96fb3c5a9c6971,
         type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.size
@@ -981,14 +997,59 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8988500148185545056, guid: 48b4b181747d9cd4fb96fb3c5a9c6971,
         type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.size
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8988500148185545056, guid: 48b4b181747d9cd4fb96fb3c5a9c6971,
+        type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Mode
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8988500148185545056, guid: 48b4b181747d9cd4fb96fb3c5a9c6971,
+        type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_Mode
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8988500148185545056, guid: 48b4b181747d9cd4fb96fb3c5a9c6971,
+        type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Target
       value: 
-      objectReference: {fileID: 759208594473481993}
+      objectReference: {fileID: 2382230718199409046}
+    - target: {fileID: 8988500148185545056, guid: 48b4b181747d9cd4fb96fb3c5a9c6971,
+        type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_Target
+      value: 
+      objectReference: {fileID: 2382230718199409046}
     - target: {fileID: 8988500148185545056, guid: 48b4b181747d9cd4fb96fb3c5a9c6971,
         type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[2].m_Target
       value: 
       objectReference: {fileID: 2382230718199409046}
+    - target: {fileID: 8988500148185545056, guid: 48b4b181747d9cd4fb96fb3c5a9c6971,
+        type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
+      value: Reset
+      objectReference: {fileID: 0}
+    - target: {fileID: 8988500148185545056, guid: 48b4b181747d9cd4fb96fb3c5a9c6971,
+        type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_MethodName
+      value: Reset
+      objectReference: {fileID: 0}
+    - target: {fileID: 8988500148185545056, guid: 48b4b181747d9cd4fb96fb3c5a9c6971,
+        type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_TargetAssemblyTypeName
+      value: SignInManager, MainMenu
+      objectReference: {fileID: 0}
+    - target: {fileID: 8988500148185545056, guid: 48b4b181747d9cd4fb96fb3c5a9c6971,
+        type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_TargetAssemblyTypeName
+      value: SignInManager, MainMenu
+      objectReference: {fileID: 0}
+    - target: {fileID: 8988500148185545056, guid: 48b4b181747d9cd4fb96fb3c5a9c6971,
+        type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Arguments.m_BoolArgument
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

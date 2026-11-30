@@ -62,6 +62,7 @@ namespace MenuUi.Scripts.Login
         [SerializeField] private Button _backButton;
         [SerializeField] private Button _backButton2;
         [SerializeField] private Button _ageAuthButton;
+        [SerializeField] private Button _oldUserButton;
         [SerializeField] private Button _skipHintButton;
         [SerializeField] private Button _setHintButton;
         [SerializeField] private Button _passwordResetExitButton;
@@ -281,6 +282,8 @@ namespace MenuUi.Scripts.Login
             _backButton2.onClick.AddListener(() => _registerWindow.SetActive(false));
             _passwordResetExitButton.onClick.AddListener(ClosePasswordResetPanel);
             _ageVerificationExitButton.onClick.AddListener(CloseAgeVerificationPanel);
+            _ageAuthButton.onClick.AddListener(OpenAgeVerificationPanel);
+            _oldUserButton.onClick.AddListener(SwitchToOldUser);
             _passwordHintExitButton.onClick.AddListener(ClosePasswordHintPanel);
             _passwordHintConfirmExitButton.onClick.AddListener(ClosePasswordHintPanel);
             _passwordHintSkipExitButton.onClick.AddListener(ClosePasswordHintPanel);
@@ -308,6 +311,16 @@ namespace MenuUi.Scripts.Login
         {
             _ageVerificationPanel.SetActive(false);
         }
+        private void OpenAgeVerificationPanel()
+        {
+            _ageVerificationPanel.SetActive(true);
+        }
+        private void SwitchToOldUser()
+        {
+            _signInWindow.SetActive(true);
+            _registerWindow.SetActive(false);
+            Reset();
+        }
         private void ClosePasswordHintPanel()
         {
             _passwordHintWindow.SetActive(false);
@@ -323,6 +336,8 @@ namespace MenuUi.Scripts.Login
             _registerButton.onClick.RemoveListener(OpenRegister);
             _logInButton.onClick.RemoveListener(LogIn);
             _returnToSignInScreenButton.onClick.RemoveListener(CloseRegister);
+            _ageAuthButton.onClick.RemoveListener(OpenAgeVerificationPanel);
+            _oldUserButton.onClick.RemoveListener(SwitchToOldUser);
             _setHintButton.onClick.RemoveListener(() => Register(_registerPasswordHintInputField.text, _registerPasswordHintAnswerInputField.text));
             _skipHintButton.onClick.RemoveListener(() => Register());
             _registerPasswordHintAnswerInputField.onValueChanged.RemoveListener((value) => CheckHintValidity());
