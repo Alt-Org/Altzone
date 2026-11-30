@@ -178,7 +178,7 @@ public static class PollManager // Handles the polls from creation to loading to
         var poll = new ClanRolePollData(pollId, placeholderSprite, voterIds, pollDurationMinutes, targetPlayerId, targetRole);
 
         PollManagerData.Instance.pollDataList.Add(poll);
-        SaveClanData();
+        // SaveClanData();
 
         Debug.Log($"Role promotion poll created for {targetPlayerId} {targetRole}");
 
@@ -210,7 +210,8 @@ public static class PollManager // Handles the polls from creation to loading to
             voterIds,
             pollDurationMinutes,
             targetPlayerId,
-            newRole);
+            newRole
+        );
 
         Debug.Log($"TODO CreateRolePoll -> targetPlayerId={targetPlayerId}, roleName={newRole.name}, roleId={roleId}");
 
