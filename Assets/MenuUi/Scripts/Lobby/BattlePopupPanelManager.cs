@@ -79,23 +79,7 @@ public class BattlePopupPanelManager : MonoBehaviour
                     _topPanel.SetActive(false);
                     return;
                 }
-                // If already in a room, prefer showing the correct custom waiting room based on room's custom game mode
-                if (PhotonRealtimeClient.InRoom)
-                {
-                    try
-                    {
-                        int mode = PhotonRealtimeClient.LobbyCurrentRoom.GetCustomProperty(PhotonBattleRoom.GameTypeKey, (int)GameType.BattlePingPong);
-                        SwitchCustomRoom((GameType)mode);
-                    }
-                    catch
-                    {
-                        ShowMainPanel();
-                    }
-                }
-                else
-                {
-                    ShowMainPanel();
-                }
+                ShowMainPanel();
                 break;
             case MatchmakingType.FriendLobby:
             case MatchmakingType.Clan2v2:
@@ -223,21 +207,6 @@ public class BattlePopupPanelManager : MonoBehaviour
         }
 
         return null;
-    }
-
-    private void SwitchCustomRoom(GameType mode)
-    {
-        switch (mode)
-        {
-            case GameType.BattlePingPong:
-            case GameType.BattleFlipperGame:
-                _custom2v2WaitingRoom.SetActive(true);
-                _topPanel.SetActive(false);
-                break;
-            default:
-                ShowMainPanel();
-                break;
-        }
     }
 
     public void SwitchToMatchmakingPanel(bool isLeader)

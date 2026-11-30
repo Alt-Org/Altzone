@@ -1,8 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Security.Cryptography;
-using System.Text;
 using Altzone.Scripts.Lobby.Wrappers;
 using Photon.Client;
 using LogLevel = Photon.Client.LogLevel;
@@ -59,20 +57,6 @@ public static class PhotonRealtimeClient
         }
     }
     private static string gameVersion;
-
-    public static string HashRoomPassword(string password)
-    {
-        if (string.IsNullOrEmpty(password))
-        {
-            return string.Empty;
-        }
-
-        using (SHA256 sha256 = SHA256.Create())
-        {
-            byte[] hash = sha256.ComputeHash(Encoding.UTF8.GetBytes(password));
-            return BitConverter.ToString(hash).Replace("-", string.Empty).ToLowerInvariant();
-        }
-    }
 
     public static AuthenticationValues AuthValues
     {
@@ -673,7 +657,7 @@ public static class PhotonRealtimeClient
         }
     }
 
-    private static RoomOptions GetRoomOptions(MatchmakingType lobbyType, MatchmakingType matchmakingType = MatchmakingType.None, bool isMatchmaking = false, string mapId = "", Emotion startingEmotion = Emotion.Blank, string roomName = "", string password = "", string visibleName = "", string clanName = "", string clanId = "", int soulhomeRank = -1, int customGameMode = -1, int playerCount = -1, bool showToFriends = false, bool showToClan = false, string leaderId = null)
+    private static RoomOptions GetRoomOptions(MatchmakingType lobbyType, MatchmakingType matchmakingType = MatchmakingType.None, bool isMatchmaking = false, string mapId = "", Emotion startingEmotion = Emotion.Blank, string roomName = "", int customGameMode = -1, int playerCount = -1)
     {
         PhotonHashtable customRoomProperties = new PhotonHashtable
         {
@@ -714,7 +698,6 @@ public static class PhotonRealtimeClient
             switch (lobbyType)
             {
                 default:
-                case MatchmakingType.Custom:
                     maxPlayers = 4;
                     break;
                 case MatchmakingType.Random2v2:
@@ -733,7 +716,7 @@ public static class PhotonRealtimeClient
                     break;
             }
         }
-        if (maxPlayers == 4 || lobbyType is MatchmakingType.Custom)
+        if (maxPlayers == 4)
         {
             customRoomProperties.Add(PhotonBattleRoom.PlayerPositionKey3, "");
             customRoomProperties.Add(PhotonBattleRoom.PlayerPositionKey4, "");
@@ -751,61 +734,11 @@ public static class PhotonRealtimeClient
             propertiesShowingToLobby.Add(PhotonBattleRoom.GameTypeKey);
         }
 
-        if (!string.IsNullOrEmpty(password))
-        {
-            customRoomProperties.Add(PhotonBattleRoom.PasswordKey, HashRoomPassword(password));
-            propertiesShowingToLobby.Add(PhotonBattleRoom.PasswordKey);
-        }
-
-        if (!string.IsNullOrEmpty(visibleName))
-        {
-            customRoomProperties.Add(PhotonBattleRoom.VisibleRoomNameKey, visibleName);
-            propertiesShowingToLobby.Add(PhotonBattleRoom.VisibleRoomNameKey);
-        }
-
-        if (!string.IsNullOrEmpty(clanName))
-        {
-            customRoomProperties.Add(PhotonBattleRoom.ClanNameKey, clanName);
-            propertiesShowingToLobby.Add(PhotonBattleRoom.ClanNameKey);
-        }
-
-        if (!string.IsNullOrEmpty(clanId))
-        {
-            customRoomProperties.Add(PhotonBattleRoom.ClanIdKey, clanId);
-            propertiesShowingToLobby.Add(PhotonBattleRoom.ClanIdKey);
-        }
-
-        if (showToFriends)
-        {
-            customRoomProperties.Add(PhotonBattleRoom.ShowToFriendsKey, true);
-            propertiesShowingToLobby.Add(PhotonBattleRoom.ShowToFriendsKey);
-        }
-
-        if (showToClan)
-        {
-            customRoomProperties.Add(PhotonBattleRoom.ShowToClanKey, true);
-            propertiesShowingToLobby.Add(PhotonBattleRoom.ShowToClanKey);
-        }
-
-        if (!string.IsNullOrEmpty(leaderId))
-        {
-            customRoomProperties.Add(PhotonBattleRoom.LeaderIdKey, leaderId);
-            propertiesShowingToLobby.Add(PhotonBattleRoom.LeaderIdKey);
-        }
-
         customRoomProperties.Add(PhotonBattleRoom.TestModeKey, SettingsCarrier.Instance.BattleDebug);
-
-        if (soulhomeRank != -1)
-        {
-            customRoomProperties.Add(PhotonBattleRoom.SoulhomeRank, soulhomeRank);
-            customRoomProperties.Add(PhotonBattleRoom.SoulhomeRankVariance, 0);
-            propertiesShowingToLobby.Add(PhotonBattleRoom.SoulhomeRank);
-            propertiesShowingToLobby.Add(PhotonBattleRoom.SoulhomeRankVariance);
-        }
 
         var roomOptions = new RoomOptions()
         {
-            // Rooms remain visible on server; clients filter them by custom properties `sf`/`sc`.
+            // Keep rooms visible to the matchmaking lobby.
             IsVisible = true,
             IsOpen = true,
             MaxPlayers = maxPlayers,
@@ -830,52 +763,6 @@ public static class PhotonRealtimeClient
             ExpectedUsers = expectedUsers
         };
         return opParams;
-    }
-
-    public static bool CreateCustomLobbyRoom(string roomName, string mapId, Emotion startingEmotion, string password = "", string[] expectedUsers = null, int customGameMode = -1, int playerCount = -1, bool showToFriends = false, bool showToClan = false, string displayName = null)
-    {
-        // Use provided displayName for lobby-visible name if given, otherwise fall back to the roomName
-        string leaderId = null;
-        string clanId = null;
-        try
-        {
-            leaderId = ServerManager.Instance?.Player?._id;
-            if (showToClan)
-            {
-                clanId = ServerManager.Instance?.Player?.clan_id;
-            }
-        }
-        catch
-        {
-            leaderId = null;
-            clanId = null;
-        }
-
-        if (showToClan && string.IsNullOrWhiteSpace(clanId))
-        {
-            Debug.LogWarning("CreateCustomLobbyRoom: showToClan is enabled but the local player's clan id is empty; the room will not be visible to clan members.");
-        }
-
-        RoomOptions roomOptions = GetRoomOptions(
-            lobbyType: MatchmakingType.Custom,
-            mapId: mapId,
-            startingEmotion: startingEmotion,
-            roomName: roomName,
-            visibleName: displayName,
-            password: password,
-            clanId: showToClan ? clanId : null,
-            customGameMode: customGameMode,
-            playerCount: playerCount,
-            showToFriends: showToFriends,
-            showToClan: showToClan,
-            leaderId: leaderId
-        );
-
-        return CreateRoom(
-            roomName: roomName,
-            roomOptions: roomOptions,
-            expectedUsers: expectedUsers
-        );
     }
 
     public static bool CreateInRoomPremadeLobbyRoom(MatchmakingType matchmakingType = MatchmakingType.None, GameType gameType = GameType.BattlePingPong, string roomId = null)

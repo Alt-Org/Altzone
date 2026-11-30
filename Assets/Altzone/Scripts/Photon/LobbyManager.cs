@@ -109,7 +109,6 @@ namespace Altzone.Scripts.Lobby
         // Holder for the background Photon Service coroutine (single instance)
         private Coroutine _serviceHolder = null;
         private Coroutine _verifyPositionsHolder = null;
-        private Coroutine _canBattleStartCheckHolder = null;
 
         private string _lastAutoInviteRoomName = string.Empty;
         private float _lastAutoInviteJoinTime = -100f;
@@ -350,56 +349,6 @@ namespace Altzone.Scripts.Lobby
             return !_gamePlayedOut && (_countdownActive || _startGameHolder != null || _startQuantumHolder != null);
         }
 
-        private void QueueCustomBattleStartCheck()
-        {
-            if (_canBattleStartCheckHolder != null) return;
-            if (!PhotonRealtimeClient.InRoom || PhotonRealtimeClient.CurrentRoom == null) return;
-            if (PhotonRealtimeClient.LocalPlayer == null || !PhotonRealtimeClient.LocalPlayer.IsMasterClient) return;
-
-            MatchmakingType gameType;
-            try
-            {
-                gameType = (MatchmakingType)PhotonRealtimeClient.CurrentRoom.GetCustomProperty<int>(PhotonBattleRoom.MatchmakingKey);
-            }
-            catch
-            {
-                return;
-            }
-
-            if (gameType != MatchmakingType.Custom) return;
-            _canBattleStartCheckHolder = StartCoroutine(CheckIfBattleCanStart());
-        }
-
-        private IEnumerator CheckIfBattleCanStart()
-        {
-            try
-            {
-                yield return new WaitUntil(() => _posChangeQueue.Count == 0 && !_playerPosChangeInProgress);
-                if (!PhotonRealtimeClient.InRoom || PhotonRealtimeClient.CurrentRoom == null) yield break;
-                if (PhotonRealtimeClient.LocalPlayer == null || !PhotonRealtimeClient.LocalPlayer.IsMasterClient) yield break;
-                if (_startGameHolder != null || _startQuantumHolder != null) yield break;
-
-                Room room = PhotonRealtimeClient.CurrentRoom;
-                //if (room.PlayerCount != room.MaxPlayers) yield break;
-                yield return null;
-                if (CheckIfAllPlayersInPosition())
-                {
-                    if (CheckIfAllPlayersAreReady())
-                    {
-                        MatchmakingType gameType = (MatchmakingType)room.GetCustomProperty<int>(PhotonBattleRoom.MatchmakingKey);
-                        if (gameType == MatchmakingType.Custom)
-                        {
-                            OnStartPlayingEvent(new StartPlayingEvent());
-                        }
-                    }
-                }
-            }
-            finally
-            {
-                _canBattleStartCheckHolder = null;
-            }
-        }
-
         public bool JoinFriendLobbyRoom(string roomName)
         {
             if (string.IsNullOrWhiteSpace(roomName)) return false;
@@ -603,11 +552,6 @@ namespace Altzone.Scripts.Lobby
                 _matchmakingHolder = null;
             }
 
-            if (_canBattleStartCheckHolder != null)
-            {
-                StopCoroutine(_canBattleStartCheckHolder);
-                _canBattleStartCheckHolder = null;
-            }
         }
 
         #endregion
@@ -1755,11 +1699,6 @@ namespace Altzone.Scripts.Lobby
                 _startQuantumHolder = null;
             }
 
-            if (_canBattleStartCheckHolder != null)
-            {
-                StopCoroutine(_canBattleStartCheckHolder);
-                _canBattleStartCheckHolder = null;
-            }
         }
 
         private bool RoomHasSameSideCapacityForPremade(LobbyRoomInfo room)
@@ -3690,7 +3629,6 @@ namespace Altzone.Scripts.Lobby
                     PhotonRealtimeClient.LobbyCurrentRoom?.SetCustomProperties(emptyPosition, expectedValue);
                 }
                 _posChangeQueue.Remove(otherPlayer.UserId);
-                QueueCustomBattleStartCheck();
             }
 
             LobbyOnPlayerLeftRoom?.Invoke(new(otherPlayer));
@@ -3757,7 +3695,6 @@ namespace Altzone.Scripts.Lobby
                 {
                     _verifyPositionsHolder = StartCoroutine(VerifyRoomPositionsLoop());
                 }
-                if (roomType == MatchmakingType.Custom) QueueCustomBattleStartCheck();
                 return;
             }
 
@@ -3886,8 +3823,6 @@ namespace Altzone.Scripts.Lobby
         public void OnEvent(EventData photonEvent)
         {
             if(photonEvent.Code != 103) Debug.Log($"Received PhotonEvent {photonEvent.Code}");
-
-            bool isCustomRoom = false;
 
             switch (photonEvent.Code)
             {
@@ -4023,16 +3958,6 @@ namespace Altzone.Scripts.Lobby
                     }
                     else Debug.LogError($"Player {photonEvent.Sender} not found in room");
 
-                    isCustomRoom = false;
-                    try
-                    {
-                        if (PhotonRealtimeClient.CurrentRoom != null && PhotonRealtimeClient.CurrentRoom.CustomProperties != null
-                                    && PhotonRealtimeClient.CurrentRoom.CustomProperties.ContainsKey(PhotonBattleRoom.MatchmakingKey))
-                            isCustomRoom = (MatchmakingType)PhotonRealtimeClient.CurrentRoom.GetCustomProperty<int>(PhotonBattleRoom.MatchmakingKey) == MatchmakingType.Custom;
-                    }
-                    catch { }
-
-                    if (isCustomRoom) QueueCustomBattleStartCheck();
                     break;
 
             }
@@ -4075,10 +4000,6 @@ namespace Altzone.Scripts.Lobby
                         room.SetCustomProperty(PhotonBattleRoom.PremadeUsername2Key, newPlayer.NickName);
                     }
                 }
-                else if (roomType == MatchmakingType.Custom)
-                {
-                    QueueCustomBattleStartCheck();
-                }
             }
             catch { }
 
@@ -4099,34 +4020,10 @@ namespace Altzone.Scripts.Lobby
                 TryStartServerMatchGameplay();
             }
 
-            if (PhotonRealtimeClient.LocalPlayer.IsMasterClient)
-            {
-                bool isCustomRoom = false;
-                try
-                {
-                    if (PhotonRealtimeClient.CurrentRoom != null && PhotonRealtimeClient.CurrentRoom.CustomProperties != null
-                            && PhotonRealtimeClient.CurrentRoom.CustomProperties.ContainsKey(PhotonBattleRoom.MatchmakingKey))
-                        isCustomRoom = (MatchmakingType)PhotonRealtimeClient.CurrentRoom.GetCustomProperty<int>(PhotonBattleRoom.MatchmakingKey) == MatchmakingType.Custom;
-                    if (isCustomRoom) QueueCustomBattleStartCheck();
-                }
-                catch { }
-            }
             LobbyOnRoomPropertiesUpdate?.Invoke(new(propertiesThatChanged));
         }
         public void OnPlayerPropertiesUpdate(Player targetPlayer, PhotonHashtable changedProps)
         {
-            if (PhotonRealtimeClient.LocalPlayer.IsMasterClient && changedProps.ContainsKey(PhotonBattleRoom.PlayerReadyKey))
-            {
-                bool isCustomRoom = false;
-                try
-                {
-                    if (PhotonRealtimeClient.CurrentRoom != null && PhotonRealtimeClient.CurrentRoom.CustomProperties != null
-                            && PhotonRealtimeClient.CurrentRoom.CustomProperties.ContainsKey(PhotonBattleRoom.MatchmakingKey))
-                        isCustomRoom = (MatchmakingType)PhotonRealtimeClient.CurrentRoom.GetCustomProperty<int>(PhotonBattleRoom.MatchmakingKey) == MatchmakingType.Custom;
-                    if (isCustomRoom) QueueCustomBattleStartCheck();
-                }
-                catch { }
-            }
             LobbyOnPlayerPropertiesUpdate?.Invoke(new(targetPlayer),new(changedProps));
         }
         public void OnMasterClientSwitched(Player newMasterClient)
@@ -4143,7 +4040,6 @@ namespace Altzone.Scripts.Lobby
                 return;
             }
 
-            if (isLocalMaster) QueueCustomBattleStartCheck();
         }
 
         #endregion

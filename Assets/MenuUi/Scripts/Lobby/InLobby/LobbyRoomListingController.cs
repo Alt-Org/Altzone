@@ -8,7 +8,6 @@ using Altzone.Scripts.Common.Photon;
 using Altzone.Scripts.Lobby;
 using Altzone.Scripts.Lobby.Wrappers;
 using Altzone.Scripts.MQTT;
-using Altzone.Scripts.Model.Poco.Player;
 using MenuUi.Scripts.Lobby.CreateRoom;
 using MenuUi.Scripts.Signals;
 using MenuUi.Scripts.Window;
@@ -23,39 +22,29 @@ using ReasonType = Altzone.Scripts.Lobby.LobbyManager.GetKickedEvent.ReasonType;
 namespace MenuUi.Scripts.Lobby.InLobby
 {
     /// <summary>
-    /// Handles calling the photon methods for creating a new room or joining a room, and forwarding the photon room list to RoomSearchPanelController.
+    /// Lists and joins server-backed custom rooms while coordinating the other matchmaking flows.
     /// </summary>
     public class LobbyRoomListingController : AltMonoBehaviour
     {
-        private const string DefaultRoomNameCustom = "Custom ";
-
         [SerializeField] private RoomSearchPanelController _searchPanel;
         [SerializeField] private BattlePopupPanelManager _roomSwitcher;
         [SerializeField] private CreateRoomCustom _createRoomCustom;
         [SerializeField] private Button _createRoomFromMainMenuButton;
-        [SerializeField] private PasswordPopup _passwordPopup;
         [SerializeField] private GameObject _creatingRoomText;
 
         private PhotonRoomList _photonRoomList;
-        private JoinIntent _pendingJoinIntent = JoinIntent.None;
         private bool _createRoomRequestInFlight;
+        private bool _serverCustomRoomRefreshInFlight;
         private List<MatchmakingRoomResponse> _serverCustomRooms = new();
         private Coroutine _serverCustomRoomRefreshHolder;
-
-        private enum JoinIntent
-        {
-            None,
-            CustomCreate,
-            ManualRoomJoin
-        }
 
         private void Awake()
         {
             _photonRoomList = gameObject.GetOrAddComponent<PhotonRoomList>();
             WireCreateRoomButtonFallback();
             _createRoomCustom.CreateRoomButton.onClick.AddListener(OnCreateCustomRoomButtonClicked);
-                _createRoomFromMainMenuButton.onClick.RemoveAllListeners();
-                _createRoomFromMainMenuButton.onClick.AddListener(() => SignalBus.OnCustomRoomSettingsRequestedSignal());
+            _createRoomFromMainMenuButton.onClick.RemoveAllListeners();
+            _createRoomFromMainMenuButton.onClick.AddListener(() => SignalBus.OnCustomRoomSettingsRequestedSignal());
             LobbyManager.OnKickedOutOfTheRoom += HandleKickedOutOfRoom;
         }
 
@@ -67,11 +56,11 @@ namespace MenuUi.Scripts.Lobby.InLobby
             {
                 UpdateStatus();
             }
+            _photonRoomList.OnRoomsUpdated += UpdateStatus;
             if (LobbyManager.IsServerMatchmakingActive && _creatingRoomText != null && _creatingRoomText.activeSelf)
             {
                 _creatingRoomText.SetActive(false);
             }
-            _photonRoomList.OnRoomsUpdated += UpdateStatus;
             LobbyManager.LobbyOnJoinedRoom += OnJoinedRoom;
             LobbyManager.OnMatchmakingRoomEntered += HandleMatchmakingRoomEntered;
             LobbyManager.LobbyOnJoinRoomFailed += OnJoinedRoomFailed;
@@ -94,7 +83,6 @@ namespace MenuUi.Scripts.Lobby.InLobby
                 _serverCustomRoomRefreshHolder = null;
             }
             _createRoomRequestInFlight = false;
-            _pendingJoinIntent = JoinIntent.None;
         }
 
         private void OnDestroy()
@@ -121,6 +109,14 @@ namespace MenuUi.Scripts.Lobby.InLobby
             _createRoomRequestInFlight = true;
             try
             {
+                if (matchmakingType == MatchmakingType.Custom)
+                {
+                    if (!_createRoomCustom.IsCustomRoomOptionsReady) _createRoomCustom.InitializeCustomRoomOptions();
+                    yield return StartCoroutine(CreateServerCustomRoom());
+                    callback?.Invoke();
+                    yield break;
+                }
+
             if (!LobbyManager.IsServerMatchmakingActive)
             {
                 _creatingRoomText.SetActive(true);
@@ -142,10 +138,6 @@ namespace MenuUi.Scripts.Lobby.InLobby
                             break;
                         case MatchmakingType.Random2v2:
                             yield return CreateRandom2v2Room(gameType);
-                            break;
-                        case MatchmakingType.Custom:
-                            if (!_createRoomCustom.IsCustomRoomOptionsReady) _createRoomCustom.InitializeCustomRoomOptions();
-                            yield return StartCoroutine(CreateServerCustomRoom());
                             break;
                     }
                     roomCreated = true;
@@ -216,7 +208,6 @@ namespace MenuUi.Scripts.Lobby.InLobby
             _createRoomRequestInFlight = true;
             try
             {
-                yield return new WaitUntil(() => PhotonRealtimeClient.InLobby);
                 if (!_createRoomCustom.IsCustomRoomOptionsReady) _createRoomCustom.InitializeCustomRoomOptions();
                 yield return StartCoroutine(CreateServerCustomRoom());
             }
@@ -254,7 +245,6 @@ namespace MenuUi.Scripts.Lobby.InLobby
 
             if (!created)
             {
-                _pendingJoinIntent = JoinIntent.None;
                 OverlayPanelCheck.ActivateInfoPopup(InfoLevel.Error, "Could not create the custom room on the server. Try again.");
             }
         }
@@ -322,10 +312,14 @@ namespace MenuUi.Scripts.Lobby.InLobby
 
         private void JoinRoom(string roomName)
         {
-            Debug.Log($"{roomName}");
-            if (InLobbyController.SelectedMatchmakingType == MatchmakingType.Custom
-                && !LobbyManager.IsServerCustomMatchmakingActive)
+            if (InLobbyController.SelectedMatchmakingType == MatchmakingType.Custom)
             {
+                if (LobbyManager.IsServerCustomMatchmakingActive)
+                {
+                    OverlayPanelCheck.ActivateInfoPopup(InfoLevel.Warning, "Olet jo huoneessa.");
+                    return;
+                }
+
                 MatchmakingRoomResponse serverRoom = _serverCustomRooms?.FirstOrDefault(room => room?.id == roomName);
                 if (serverRoom == null)
                 {
@@ -337,61 +331,17 @@ namespace MenuUi.Scripts.Lobby.InLobby
                 return;
             }
 
-            if (PhotonRealtimeClient.InRoom)
+            if (PhotonRealtimeClient.InRoom || !PhotonRealtimeClient.InLobby)
             {
-                var currentRoom = PhotonRealtimeClient.LobbyCurrentRoom;
-                if (currentRoom != null && string.Equals(currentRoom.Name, roomName, StringComparison.Ordinal))
-                {
-                    OverlayPanelCheck.ActivateInfoPopup(InfoLevel.Warning, "Olet jo tässä huoneessa.");
-                }
-                else
-                {
-                    Debug.LogWarning($"JoinRoom skipped for '{roomName}': client is already in room '{currentRoom?.Name ?? "<unknown>"}'.");
-                }
-
                 return;
             }
 
-            if (!PhotonRealtimeClient.InLobby)
-            {
-                Debug.LogWarning($"JoinRoom skipped for '{roomName}': client is not in lobby.");
-                return;
-            }
-
-            var rooms = _photonRoomList.CurrentRooms.ToList();
-            foreach (var roomInfo in rooms)
-            {
-                if (roomInfo.Name.Equals(roomName, StringComparison.Ordinal) && !roomInfo.RemovedFromList && roomInfo.IsOpen)
-                {
-                    // Asking for password if there is one
-                    if (roomInfo.CustomProperties.TryGetValue(PhotonBattleRoom.PasswordKey, out object passwordHashObj) && passwordHashObj is string passwordHash && !string.IsNullOrEmpty(passwordHash))
-                    {
-                        StartCoroutine(_passwordPopup.AskForPassword(passwordInput =>
-                        {
-                            if (RoomPasswordMatches(passwordHash, passwordInput))
-                            {
-                                _pendingJoinIntent = JoinIntent.ManualRoomJoin;
-                                PhotonRealtimeClient.JoinRoom(roomInfo.Name);
-                            }
-                            else
-                            {
-                                OverlayPanelCheck.ActivateInfoPopup(InfoLevel.Error, "Salasana on väärin.");
-                            }
-                            _passwordPopup.ClosePopup();
-                        }));
-                        return;
-                    }
-
-                    _pendingJoinIntent = JoinIntent.ManualRoomJoin;
-                    PhotonRealtimeClient.JoinRoom(roomInfo.Name);
-                    break;
-                }
-            }
+            LobbyRoomInfo room = _photonRoomList.CurrentRooms.FirstOrDefault(candidate =>
+                candidate.Name == roomName && !candidate.RemovedFromList && candidate.IsOpen);
+            if (room != null) PhotonRealtimeClient.JoinRoom(room.Name);
         }
-
         public void OnJoinedRoom()
         {
-            _pendingJoinIntent = JoinIntent.None;
             if (_creatingRoomText.activeSelf) _creatingRoomText.SetActive(false);
             var room = PhotonRealtimeClient.LobbyCurrentRoom; // hakee pelaajan tiedot // 
             var player = PhotonRealtimeClient.LocalLobbyPlayer;
@@ -435,13 +385,11 @@ namespace MenuUi.Scripts.Lobby.InLobby
             if (returnCode == LobbyErrorCode.JoinFailedPeerAlreadyJoined || (!string.IsNullOrEmpty(message) && message.IndexOf("already joined", StringComparison.OrdinalIgnoreCase) >= 0))
             {
                 if (creatingTextActive) _creatingRoomText.SetActive(false);
-                _pendingJoinIntent = JoinIntent.None;
                 Debug.LogWarning($"JoinRoomFailed ignored because the client was already joined to the room. Code={returnCode}, Message={message}");
                 return;
             }
 
             if (creatingTextActive) _creatingRoomText.SetActive(false);
-            _pendingJoinIntent = JoinIntent.None;
             OverlayPanelCheck.ActivateInfoPopup(InfoLevel.Warning, "Liityminen epäonnistui: huone on täysi tai ei käytettävissä.");
         }
 
@@ -458,7 +406,7 @@ namespace MenuUi.Scripts.Lobby.InLobby
                 return;
             }
 
-            if (InLobbyController.SelectedMatchmakingType == MatchmakingType.Custom && PhotonRealtimeClient.InLobby)
+            if (InLobbyController.SelectedMatchmakingType == MatchmakingType.Custom)
             {
                 StartCoroutine(RefreshServerCustomRooms());
                 return;
@@ -471,27 +419,19 @@ namespace MenuUi.Scripts.Lobby.InLobby
                 return;
             }
 
-            var rooms = _photonRoomList.CurrentRooms.ToList();
-            rooms.Sort((a, b) =>
-            {
-                // First open rooms by name, then closed (aka playing) rooms by name
-                var strA = $"{(a.IsOpen ? 0 : 1)}{a.Name}";
-                var strB = $"{(b.IsOpen ? 0 : 1)}{b.Name}";
-                return string.Compare(strA, strB, StringComparison.Ordinal);
-            });
-
-            rooms = FilterCustomRooms(rooms);
-
+            List<LobbyRoomInfo> rooms = _photonRoomList.CurrentRooms.ToList();
+            rooms.Sort((a, b) => string.Compare(
+                $"{(a.IsOpen ? 0 : 1)}{a.Name}",
+                $"{(b.IsOpen ? 0 : 1)}{b.Name}",
+                StringComparison.Ordinal));
             _searchPanel.RoomsData = rooms;
             _searchPanel.SetOnJoinRoom(JoinRoom);
         }
-
         private IEnumerator RefreshServerCustomRoomsLoop()
         {
             while (enabled)
             {
                 if (InLobbyController.SelectedMatchmakingType == MatchmakingType.Custom
-                    && PhotonRealtimeClient.InLobby
                     && !LobbyManager.IsServerCustomMatchmakingActive)
                 {
                     yield return StartCoroutine(RefreshServerCustomRooms());
@@ -503,127 +443,33 @@ namespace MenuUi.Scripts.Lobby.InLobby
 
         private IEnumerator RefreshServerCustomRooms()
         {
-            if (ServerManager.Instance == null) yield break;
-            bool success = false;
-            List<MatchmakingRoomResponse> rooms = null;
-            yield return StartCoroutine(ServerManager.Instance.MatchmakingGetRooms((ok, result) =>
-            {
-                success = ok;
-                rooms = result;
-            }));
-
-            if (!success || rooms == null) yield break;
-            _serverCustomRooms = rooms
-                .Where(room => room != null
-                    && room.matchType == MatchType.CUSTOM
-                    && (room.status == InviteStatus.OPEN
-                        || (room.status == InviteStatus.READY && room.bots != null && room.bots.Count > 0)))
-                .OrderBy(room => room.createdAt, StringComparer.Ordinal)
-                .ToList();
-            _searchPanel.ServerRoomsData = _serverCustomRooms;
-            _searchPanel.SetOnJoinRoom(JoinRoom);
-        }
-
-        private List<LobbyRoomInfo> FilterCustomRooms(List<LobbyRoomInfo> rooms)
-        {
-            if (rooms == null)
-            {
-                return rooms;
-            }
-
-            // Get local player data (from local DataStore) for friend list and clan id checks
-            PlayerData localPlayerData = null;
+            if (ServerManager.Instance == null || _serverCustomRoomRefreshInFlight) yield break;
+            _serverCustomRoomRefreshInFlight = true;
             try
             {
-                string uniqueId = ServerManager.Instance?.Player?.uniqueIdentifier;
-                if (!string.IsNullOrEmpty(uniqueId))
+                bool success = false;
+                List<MatchmakingRoomResponse> rooms = null;
+                yield return StartCoroutine(ServerManager.Instance.MatchmakingGetRooms((ok, result) =>
                 {
-                    Storefront.Get().GetPlayerData(uniqueId, pd => localPlayerData = pd);
-                }
+                    success = ok;
+                    rooms = result;
+                }));
+
+                if (!success || rooms == null) yield break;
+                _serverCustomRooms = rooms
+                    .Where(room => room != null
+                        && room.matchType == MatchType.CUSTOM
+                        && (room.status == InviteStatus.OPEN
+                            || (room.status == InviteStatus.READY && room.bots != null && room.bots.Count > 0)))
+                    .OrderBy(room => room.createdAt, StringComparer.Ordinal)
+                    .ToList();
+                _searchPanel.ServerRoomsData = _serverCustomRooms;
+                _searchPanel.SetOnJoinRoom(JoinRoom);
             }
-            catch { localPlayerData = null; }
-
-            return rooms.Where(room =>
+            finally
             {
-                if (room == null || room.CustomProperties == null)
-                {
-                    return false;
-                }
-
-                if (!room.CustomProperties.TryGetValue(PhotonBattleRoom.MatchmakingKey, out object gameTypeValue) || gameTypeValue is not int gameType || gameType != (int)MatchmakingType.Custom)
-                {
-                    return false;
-                }
-
-                // If room is marked show-to-friends only (sf), only show if the local player is friends with the room leader
-                if (room.CustomProperties.TryGetValue(PhotonBattleRoom.ShowToFriendsKey, out object sfObj) && sfObj is bool sf && sf)
-                {
-                    string leaderId = null;
-                    if (room.CustomProperties.TryGetValue(PhotonBattleRoom.LeaderIdKey, out object lidObj) && lidObj is string lid)
-                    {
-                        leaderId = lid;
-                    }
-
-                    bool allowed = false;
-                    // Allow if the local player is the leader
-                    if (!string.IsNullOrEmpty(leaderId))
-                    {
-                        if (localPlayerData != null && localPlayerData.Id == leaderId) allowed = true;
-                        // Check friend list
-                        if (!allowed && localPlayerData?.friendPlayers != null)
-                        {
-                            foreach (var fp in localPlayerData.friendPlayers)
-                            {
-                                if (fp != null && fp._id == leaderId)
-                                {
-                                    allowed = true; break;
-                                }
-                            }
-                        }
-                    }
-
-                    if (!allowed) return false;
-                }
-
-                // If room is marked show-to-clan only (sc), only show if local player's clan matches
-                if (room.CustomProperties.TryGetValue(PhotonBattleRoom.ShowToClanKey, out object scObj) && scObj is bool sc && sc)
-                {
-                    string roomClanId = null;
-                    if (room.CustomProperties.TryGetValue(PhotonBattleRoom.ClanNameKey, out object rclan) && rclan is string rcid)
-                    {
-                        roomClanId = rcid;
-                    }
-
-                    string myClanId = ServerManager.Instance?.Player?.clan_id ?? localPlayerData?.ClanId;
-                    if (string.IsNullOrEmpty(roomClanId) || string.IsNullOrEmpty(myClanId) || !roomClanId.Equals(myClanId, StringComparison.Ordinal))
-                    {
-                        return false;
-                    }
-                }
-
-                return true;
-            }).ToList();
-        }
-
-        private static bool RoomPasswordMatches(string storedPasswordValue, string passwordInput)
-        {
-            if (string.IsNullOrEmpty(storedPasswordValue))
-            {
-                return false;
+                _serverCustomRoomRefreshInFlight = false;
             }
-
-            string normalizedInput = passwordInput?.Trim() ?? string.Empty;
-            bool looksLikeHash = storedPasswordValue.Length == 64 && storedPasswordValue.All(character =>
-                (character >= '0' && character <= '9') ||
-                (character >= 'a' && character <= 'f'));
-
-            if (looksLikeHash)
-            {
-                string enteredPasswordHash = PhotonRealtimeClient.HashRoomPassword(normalizedInput);
-                return string.Equals(storedPasswordValue, enteredPasswordHash, StringComparison.Ordinal);
-            }
-
-            return string.Equals(storedPasswordValue.Trim(), normalizedInput, StringComparison.Ordinal);
         }
 
         private void HandleKickedOutOfRoom(ReasonType reason)
