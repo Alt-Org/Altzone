@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Globalization;
 using Altzone.Scripts.Model.Poco.Game;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -25,7 +26,6 @@ namespace MenuUI.Scripts.SoulHome
         private int _slotRows = 3;
         [SerializeField]
         private int _slotColumns = 8;
-        private int _slotHeight = 6;
         [SerializeField]
         private int _defaultPenalty = 5;
         [SerializeField]
@@ -88,15 +88,18 @@ namespace MenuUI.Scripts.SoulHome
         private Transform _towerCamera;
         private GridNode[,] _grid;
 
-        // Slots cached when they are created, indexed [row, column] like FurnitureSlot.row and FurnitureSlot.column.
-        // Note: the side walls are built column by column, so in the hierarchy their slot is at GetChild(column).GetChild(row).
-        private FurnitureSlot[,] _floorSlots;
-        private FurnitureSlot[,] _backWallSlots;
-        private FurnitureSlot[,] _rightWallSlots;
-        private FurnitureSlot[,] _leftWallSlots;
-        private FurnitureSlot[,] _ceilingSlots;
+        // The slots are generated into the room prefab with GenerateFurnitureSlots editor button,
+        // so they don't have to be created when the room is loaded. Indexed [row, column] like FurnitureSlot.row and FurnitureSlot.column.
+        // the side walls are built column by column, so in the hierarchy their slot is at GetChild(column).GetChild(row).
+        [SerializeField, HideInInspector] private FurnitureSlotGrid _floorSlots;
+        [SerializeField, HideInInspector] private FurnitureSlotGrid _backWallSlots;
+        [SerializeField, HideInInspector] private FurnitureSlotGrid _rightWallSlots;
+        [SerializeField, HideInInspector] private FurnitureSlotGrid _leftWallSlots;
+        [SerializeField, HideInInspector] private FurnitureSlotGrid _ceilingSlots;
         // Local y of each floor row in _floorFurniturePoints
-        private float[] _floorRowHeights;
+        [SerializeField, HideInInspector] private float[] _floorRowHeights;
+        // The slot settings the slots were generated with
+        [SerializeField, HideInInspector] private string _generatedSlotSettings;
 
         private List<FurnitureSlot> _currentSlotValidity;
         private List<Vector2Int> _walkableSlots = new();
@@ -135,7 +138,7 @@ namespace MenuUI.Scripts.SoulHome
         // wall placements use the wall given by grid. Returns null for a wall placement without a wall grid.
         private FurnitureSlot GetSlot(FurniturePlacement place, FurnitureGrid grid, int row, int column)
         {
-            FurnitureSlot[,] slots = place switch
+            FurnitureSlotGrid slots = place switch
             {
                 FurniturePlacement.Floor or FurniturePlacement.FloorByWall or FurniturePlacement.FloorNonblock => _floorSlots,
                 FurniturePlacement.Ceiling => _ceilingSlots,
@@ -191,199 +194,29 @@ namespace MenuUI.Scripts.SoulHome
 
         private void InitializeRoom(bool topRoom)
         {
-            int row = 0;
-            int col = 0;
             _sortingGroup.sortingOrder = _roomInfo.id;
             _roomSprite.sortingOrder = 0;
             _wallPaper.sortingOrder = 1;
-            //Floor Slot generation
-            GameObject furnitureRowObject = new GameObject();
-            float prevBottom = 0;
-            _floorSlots = new FurnitureSlot[_slotRows, _slotColumns];
-            _floorRowHeights = new float[_slotRows];
-            for(int i = 0; i < _slotRows; i++)
-            {
-                GameObject furnitureRow = Instantiate(furnitureRowObject, _floorFurniturePoints);
-                if(_floorAnchorPosition is RectPosition.Center)
-                    furnitureRow.transform.localPosition = new Vector3(0, (_floorDepth / 2) + -1*(_floorDepth/_slotRows * (0.5f + i)), 0);
-                else if(_floorAnchorPosition is RectPosition.Top)
-                    furnitureRow.transform.localPosition = new Vector3(0, prevBottom + -1 * ((_floorDepth / _slotRows + (_floorDepth / _slotRows) * (0.05f * (_slotRows / -2 +0.5f+i)))/2), 0);
-                // The slots sit at y = 0 inside their row, so the row's height is the slots' height.
-                _floorRowHeights[i] = furnitureRow.transform.localPosition.y;
-                furnitureRow.name = (1+i).ToString();
-                col = 0;
-                for (int j = 0; j < _slotColumns; j++)
-                {
-                    GameObject furnitureSlot = Instantiate(_furnitureSlotPrefab, furnitureRow.transform);
-                    furnitureSlot.transform.localPosition = new Vector3((-1 * (_floorWidth * (1+ (_slotMaxGrowthPercentage * (((float)i) / (((float)_slotRows) - 1)) / 100))) / 2 ) + _floorWidth * (1 + (_slotMaxGrowthPercentage * (((float)i) / (((float)_slotRows) - 1)) / 100)) / _slotColumns  * (0.5f + j), 0, 0);
-                    float slotDepth = _floorDepth / _slotRows + (_floorDepth / _slotRows) * (0.05f * (_slotRows / -2 + 0.5f + i));
-                    float slotWidth = (_floorWidth / _slotColumns) * (1 + _slotMaxGrowthPercentage * (((float)i) / (((float)_slotRows) - 1))/100);
-                    furnitureSlot.GetComponent<BoxCollider2D>().size = new Vector2(slotWidth, slotDepth);
-                    furnitureSlot.name = (1 + j).ToString();
-                    FurnitureSlot slot = furnitureSlot.GetComponent<FurnitureSlot>();
-                    slot.InitializeSlot(this, row, col, _roomInfo.Id, FurnitureGrid.Floor, _slotMaxGrowthPercentage, _slotRows, slotWidth, slotDepth);
-                    _floorSlots[row, col] = slot;
-                    furnitureSlot.tag = "FloorFurnitureSlot";
-                    col++;
-                }
-                prevBottom -= _floorDepth / _slotRows + (_floorDepth / _slotRows) * (0.05f * (_slotRows / -2 + 0.5f + i));
-                row++;
-            }
-            //Back Wall Slot generation
-            row = 0;
-            col = 0;
-            prevBottom = 0;
-            float wallWidth = _backWallBounds.size.x;
-            float wallHeight = _backWallBounds.size.y;
-            int wallSlotRows = (int)Mathf.Floor(wallHeight / 2.5f);
-            _slotHeight = wallSlotRows;
-            int wallSlotColumns = _slotColumns;
-            _wallBackFurniturePoints.transform.position = new(_backWallBounds.transform.position.x,
-                                                               _backWallBounds.transform.position.y + _backWallBounds.size.y / 2);
-            _backWallSlots = new FurnitureSlot[wallSlotRows, wallSlotColumns];
-            for (int i = 0; i < wallSlotRows; i++)
-            {
-                GameObject furnitureRow = Instantiate(furnitureRowObject, _wallBackFurniturePoints);
-                if (_floorAnchorPosition is RectPosition.Center)
-                    furnitureRow.transform.localPosition = new Vector3(0, (wallHeight / 2) + -1 * (wallHeight / wallSlotRows * (0.5f + i)), 0);
-                else if (_floorAnchorPosition is RectPosition.Top)
-                    furnitureRow.transform.localPosition = new Vector3(0, prevBottom + -1 * ((wallHeight / wallSlotRows + (wallHeight / wallSlotRows) * (0.05f * (wallSlotRows / -2 + 0.5f + i))) / 2), 0);
-                furnitureRow.name = (1 + i).ToString();
-                col = 0;
-                for (int j = 0; j < wallSlotColumns; j++)
-                {
-                    GameObject furnitureSlot = Instantiate(_furnitureSlotPrefab, furnitureRow.transform);
-                    furnitureSlot.transform.localPosition = new Vector3((-1 * wallWidth / 2) + wallWidth / wallSlotColumns * (0.5f + j), 0, 0);
-                    float slotDepth = wallHeight / wallSlotRows + (wallHeight / wallSlotRows) * (0.05f * (wallSlotRows / -2 + 0.5f + i));
-                    float slotWidth = (wallWidth / wallSlotColumns);
-                    furnitureSlot.GetComponent<BoxCollider2D>().size = new Vector2(slotWidth, slotDepth);
-                    furnitureSlot.name = (1 + j).ToString();
-                    FurnitureSlot slot = furnitureSlot.GetComponent<FurnitureSlot>();
-                    slot.InitializeSlot(this, row, col, _roomInfo.Id, FurnitureGrid.BackWall, _slotMaxGrowthPercentage, wallSlotColumns, slotWidth, slotDepth);
-                    _backWallSlots[row, col] = slot;
-                    furnitureSlot.tag = "WallFurnitureSlot";
-                    col++;
-                }
-                prevBottom -= wallHeight / wallSlotRows + (wallHeight / wallSlotRows) * (0.05f * (wallSlotRows / -2 + 0.5f + i));
-                row++;
-            }
-            //Right Wall Slot generation
-            row = 0;
-            col = 0;
-            wallWidth = _rightSideWallBounds.size.x;
-            wallHeight = _rightSideWallBounds.size.y;
-            wallSlotRows = _slotHeight;
-            wallSlotColumns = _slotRows;
-            _wallRightFurniturePoints.transform.position = new(_rightSideWallBounds.transform.position.x - _rightSideWallBounds.size.x / 2,
-                                                               _rightSideWallBounds.transform.position.y + _rightSideWallBounds.size.y/2);
-            _rightWallSlots = new FurnitureSlot[wallSlotRows, wallSlotColumns];
-            for (int i = 0; i < wallSlotColumns; i++)
-            {
-                GameObject furnitureColumn = Instantiate(furnitureRowObject, _wallRightFurniturePoints);
-                furnitureColumn.transform.localPosition = new Vector3((wallWidth/wallSlotColumns)* (0.5f + i),0, 0);
-                furnitureColumn.name = (1 + i).ToString();
-                row = 0;
-                float columnHeight = wallHeight + (_rightSideWallMaxBounds.size.y-(wallHeight))/ (wallSlotColumns)*(i+0.5f);
-                for (int j = 0; j < wallSlotRows; j++)
-                {
-                    GameObject furnitureSlot = Instantiate(_furnitureSlotPrefab, furnitureColumn.transform);
-                    furnitureSlot.transform.localPosition = new Vector3(0, columnHeight/ wallSlotRows * -1 * (j+0.5f), 0);
-                    float slotDepth = columnHeight / wallSlotRows;
-                    float slotWidth = (wallWidth / wallSlotColumns);
-                    furnitureSlot.GetComponent<BoxCollider2D>().size = new Vector2(slotWidth, slotDepth);
-                    furnitureSlot.name = (1 + j).ToString();
-                    FurnitureSlot slot = furnitureSlot.GetComponent<FurnitureSlot>();
-                    slot.InitializeSlot(this, row, col, _roomInfo.Id, FurnitureGrid.RightWall, _slotMaxGrowthPercentage, wallSlotColumns, slotWidth, slotDepth);
-                    _rightWallSlots[row, col] = slot;
-                    furnitureSlot.tag = "RightWallFurnitureSlot";
-                    row++;
-                }
-                col++;
-            }
-            //Left Wall Slot generation
-            row = 0;
-            col = 0;
-            wallWidth = _leftSideWallBounds.size.x;
-            wallHeight = _leftSideWallBounds.size.y;
-            wallSlotRows = (int)Mathf.Floor(wallHeight / 2.5f);
-            wallSlotColumns = _slotRows;
-            _wallLeftFurniturePoints.transform.position = new(_leftSideWallBounds.transform.position.x + _leftSideWallBounds.size.x / 2,
-                                                               _leftSideWallBounds.transform.position.y + _leftSideWallBounds.size.y / 2);
-            _leftWallSlots = new FurnitureSlot[wallSlotRows, wallSlotColumns];
-            for (int i = 0; i < wallSlotColumns; i++)
-            {
-                GameObject furnitureColumn = Instantiate(furnitureRowObject, _wallLeftFurniturePoints);
-                furnitureColumn.transform.localPosition = new Vector3((wallWidth / wallSlotColumns) * -1 *(0.5f + i), 0, 0);
-                furnitureColumn.name = (1 + i).ToString();
-                row = 0;
-                float columnHeight = wallHeight + (_leftSideWallMaxBounds.size.y - (wallHeight)) / (wallSlotColumns) * (i + 0.5f);
-                for (int j = 0; j < wallSlotRows; j++)
-                {
-                    GameObject furnitureSlot = Instantiate(_furnitureSlotPrefab, furnitureColumn.transform);
-                    furnitureSlot.transform.localPosition = new Vector3(0, columnHeight / wallSlotRows * -1 * (j + 0.5f), 0);
-                    float slotDepth = columnHeight / wallSlotRows;
-                    float slotWidth = (wallWidth / wallSlotColumns);
-                    furnitureSlot.GetComponent<BoxCollider2D>().size = new Vector2(slotWidth, slotDepth);
-                    furnitureSlot.name = (1 + j).ToString();
-                    FurnitureSlot slot = furnitureSlot.GetComponent<FurnitureSlot>();
-                    slot.InitializeSlot(this, row, col, _roomInfo.Id, FurnitureGrid.LeftWall, _slotMaxGrowthPercentage, wallSlotRows, slotWidth, slotDepth);
-                    _leftWallSlots[row, col] = slot;
-                    furnitureSlot.tag = "LeftWallFurnitureSlot";
-                    row++;
-                }
-                col++;
-            }
-            //Ceiling Slot generation
-            col = 0;
-            row = 0;
-            float ceilingWidth = _ceilingBounds.size.x;
-            float ceilingHeight = _ceilingBounds.size.y;
-            int ceilingSlotRows = _slotRows;
-            int ceilingSlotColumns = _slotColumns;
 
-            prevBottom = 0;
-            _ceilingSlots = new FurnitureSlot[ceilingSlotRows, ceilingSlotColumns];
-            for (int i = 0; i < _slotRows; i++)
+            // The slots should already be in the prefab, this is only a fallback so the room still works if they weren't generated.
+            if (!FurnitureSlotsUpToDate)
             {
-                GameObject furnitureRow = Instantiate(furnitureRowObject, _ceilingFurniturePoints);
-                if (_floorAnchorPosition is RectPosition.Center)
-                    furnitureRow.transform.localPosition = new Vector3(0, (ceilingHeight / 2) + -1 * (ceilingHeight / ceilingSlotRows * (0.5f + i)), 0);
-                else if (_floorAnchorPosition is RectPosition.Top)
-                    furnitureRow.transform.localPosition = new Vector3(0, prevBottom + -1 * ((ceilingHeight / ceilingSlotRows + (ceilingHeight / ceilingSlotRows) * (0.05f * (ceilingSlotRows / -2 + 0.5f + i))) / 2), 0);
-                furnitureRow.name = (1 + i).ToString();
-                col = 0;
-                for (int j = 0; j < ceilingSlotColumns; j++)
+                Debug.LogWarning($"{name}: the furniture slots are missing or out of date, so they are created while loading. " +
+                    "Generate them into the room prefab with the Generate Furniture Slots button in the RoomData inspector.", this);
+                GenerateFurnitureSlots((prefab, parent) => Instantiate(prefab, parent), slotObject =>
                 {
-                    GameObject furnitureSlot = Instantiate(_furnitureSlotPrefab, furnitureRow.transform);
-                    furnitureSlot.transform.localPosition = new Vector3((-1 * (ceilingWidth * (1 + (_slotMaxGrowthPercentage * (((float)i) / (((float)ceilingSlotRows) - 1)) / 100))) / 2) + _floorWidth * (1 + (_slotMaxGrowthPercentage * (((float)i) / (((float)ceilingSlotRows) - 1)) / 100)) / ceilingSlotColumns * (0.5f + j), 0, 0);
-                    float slotDepth = ceilingHeight / ceilingSlotRows + (ceilingHeight / ceilingSlotRows) * (0.05f * (ceilingSlotRows / -2 + 0.5f + i));
-                    float slotWidth = (ceilingWidth / ceilingSlotColumns) * (1 + _slotMaxGrowthPercentage * (((float)i) / (((float)ceilingSlotRows) - 1)) / 100);
-                    furnitureSlot.name = (1 + j).ToString();
-                    FurnitureSlot slot = furnitureSlot.GetComponent<FurnitureSlot>();
-                    slot.InitializeSlot(this, row, col, _roomInfo.Id, FurnitureGrid.Floor, _slotMaxGrowthPercentage, ceilingSlotRows, slotWidth, slotDepth);
-                    _ceilingSlots[row, col] = slot;
-                    furnitureSlot.tag = "CeilingFurnitureSlot";
-
-                    float initialHeightOffset = Mathf.Abs(furnitureSlot.transform.position.y - _wallBackFurniturePoints.position.y);
-                    float interactHeight = (_backWallBounds.size.y / ceilingSlotRows);
-                    BoxCollider2D slotCollider = furnitureSlot.GetComponent<BoxCollider2D>();
-                    slotCollider.offset = new(0, -initialHeightOffset - interactHeight * (i+0.5f));
-                    slotCollider.size = new Vector2(slotWidth, interactHeight);
-                    col++;
-                }
-                prevBottom -= ceilingHeight / ceilingSlotRows + (ceilingHeight / ceilingSlotRows) * (0.05f * (ceilingSlotRows / -2 + 0.5f + i));
-                row++;
+                    slotObject.SetActive(false);
+                    Destroy(slotObject);
+                });
             }
 
-
-            Destroy(furnitureRowObject);
             //Check if ladder should be enabled
             if (!topRoom)
             {
                 _ladder.gameObject.SetActive(true);
                 _ladder.GetComponent<SortingGroup>().sortingOrder = 20;
 
-                for (int r = 0; r < _backWallSlots.GetLength(0); r++)
+                for (int r = 0; r < _backWallSlots.Rows; r++)
                 {
                     _backWallSlots[r, 1].Ladder = true;
                     _backWallSlots[r, 2].Ladder = true;
@@ -398,6 +231,288 @@ namespace MenuUI.Scripts.SoulHome
 
             UpdateGrid();
         }
+
+        #region Furniture slot generation
+
+        private int BackWallSlotRows => (int)Mathf.Floor(_backWallBounds.size.y / 2.5f);
+        private int LeftWallSlotRows => (int)Mathf.Floor(_leftSideWallBounds.size.y / 2.5f);
+
+        // True when the generated slots exist and were generated with the current slot settings
+        public bool FurnitureSlotsUpToDate =>
+            _floorSlots != null && _floorSlots.IsComplete(_slotRows, _slotColumns) &&
+            _backWallSlots != null && _backWallSlots.IsComplete(BackWallSlotRows, _slotColumns) &&
+            _rightWallSlots != null && _rightWallSlots.IsComplete(BackWallSlotRows, _slotRows) &&
+            _leftWallSlots != null && _leftWallSlots.IsComplete(LeftWallSlotRows, _slotRows) &&
+            _ceilingSlots != null && _ceilingSlots.IsComplete(_slotRows, _slotColumns) &&
+            _floorRowHeights != null && _floorRowHeights.Length == _slotRows &&
+            _generatedSlotSettings == SlotSettings();
+
+        /// <summary>
+        /// Removes the old furniture slots and creates them again from the slot settings.
+        /// The editor (RoomDataEditor) uses this to save the slots into the room prefab.
+        /// Every slot gets a polygon collider whose edges match its neighbours.
+        /// </summary>
+        public void GenerateFurnitureSlots(Func<GameObject, Transform, GameObject> instantiate, Action<GameObject> destroy)
+        {
+            foreach (Transform points in new[] { _floorFurniturePoints, _wallBackFurniturePoints, _wallRightFurniturePoints, _wallLeftFurniturePoints, _ceilingFurniturePoints })
+            {
+                for (int i = points.childCount - 1; i >= 0; i--) destroy(points.GetChild(i).gameObject);
+            }
+
+            GenerateFloorSlots(instantiate);
+            GenerateBackWallSlots(instantiate);
+            _rightWallSlots = GenerateSideWallSlots(instantiate, true);
+            _leftWallSlots = GenerateSideWallSlots(instantiate, false);
+            // The ceiling slots are used from the back wall, so they're made after it.
+            GenerateCeilingSlots(instantiate);
+
+            _generatedSlotSettings = SlotSettings();
+        }
+
+        private void GenerateFloorSlots(Func<GameObject, Transform, GameObject> instantiate)
+        {
+            int rows = _slotRows;
+            int columns = _slotColumns;
+            float[] rowY = RowPositions(_floorDepth, rows, out float[] rowDepth);
+
+            float SlotWidth(int row) => _floorWidth / columns * WidthGrowth(row, rows);
+            float CenterX(int row, int column) => -_floorWidth * WidthGrowth(row, rows) / 2 + SlotWidth(row) * (0.5f + column);
+
+            _floorRowHeights = rowY;
+            _floorSlots = GenerateRowSlots(instantiate, _floorFurniturePoints, "FloorFurnitureSlot", FurnitureGrid.Floor, rows,
+                rowY, rowDepth, columns, CenterX, SlotWidth, rowY, rowDepth);
+        }
+
+        private void GenerateBackWallSlots(Func<GameObject, Transform, GameObject> instantiate)
+        {
+            float wallWidth = _backWallBounds.size.x;
+            float wallHeight = _backWallBounds.size.y;
+            int rows = BackWallSlotRows;
+            int columns = _slotColumns;
+            _wallBackFurniturePoints.transform.position = new(_backWallBounds.transform.position.x,
+                                                               _backWallBounds.transform.position.y + _backWallBounds.size.y / 2);
+            float[] rowY = RowPositions(wallHeight, rows, out float[] rowHeight);
+
+            float SlotWidth(int row) => wallWidth / columns;
+            float CenterX(int row, int column) => -wallWidth / 2 + SlotWidth(row) * (0.5f + column);
+
+            _backWallSlots = GenerateRowSlots(instantiate, _wallBackFurniturePoints, "WallFurnitureSlot", FurnitureGrid.BackWall, columns,
+                rowY, rowHeight, columns, CenterX, SlotWidth, rowY, rowHeight);
+        }
+
+        private void GenerateCeilingSlots(Func<GameObject, Transform, GameObject> instantiate)
+        {
+            float ceilingWidth = _ceilingBounds.size.x;
+            float ceilingHeight = _ceilingBounds.size.y;
+            int rows = _slotRows;
+            int columns = _slotColumns;
+            float[] rowY = RowPositions(ceilingHeight, rows, out float[] rowDepth);
+
+            float SlotWidth(int row) => ceilingWidth / columns * WidthGrowth(row, rows);
+            float CenterX(int row, int column) => -ceilingWidth * WidthGrowth(row, rows) / 2 + _floorWidth * WidthGrowth(row, rows) / columns * (0.5f + column);
+
+            // The ceiling can't be reached, so each ceiling row is picked from its own band of the back wall, starting from the top of the wall.
+            float wallTop = _ceilingFurniturePoints.InverseTransformPoint(_wallBackFurniturePoints.position).y;
+            float interactHeight = _backWallBounds.size.y / rows;
+            float[] areaY = new float[rows];
+            float[] areaHeight = new float[rows];
+            for (int i = 0; i < rows; i++)
+            {
+                areaY[i] = wallTop - interactHeight * (i + 0.5f);
+                areaHeight[i] = interactHeight;
+            }
+
+            // Ceiling slots use the floor grid
+            _ceilingSlots = GenerateRowSlots(instantiate, _ceilingFurniturePoints, "CeilingFurnitureSlot", FurnitureGrid.Floor, rows,
+                rowY, rowDepth, columns, CenterX, SlotWidth, areaY, areaHeight);
+        }
+
+        /// <summary>
+        /// Creates a grid of slots row by row. Slot (row, column) is placed at (centerX(row, column), rowY[row]) in the space of points.
+        /// Its collider covers the band areaY[row] ± areaHeight[row] / 2, and at the top and bottom of the band its width and center
+        /// are interpolated between the rows, so the collider is a trapezoid that shares its edges with the slots next to it.
+        /// </summary>
+        private FurnitureSlotGrid GenerateRowSlots(Func<GameObject, Transform, GameObject> instantiate, Transform points, string slotTag, FurnitureGrid grid, float maxRow,
+            float[] rowY, float[] slotHeight, int columns, Func<int, int, float> centerX, Func<int, float> slotWidth, float[] areaY, float[] areaHeight)
+        {
+            int rows = rowY.Length;
+            FurnitureSlotGrid slots = new(rows, columns);
+            for (int row = 0; row < rows; row++)
+            {
+                Transform rowObject = CreateSlotGroup(points, row, new Vector3(0, rowY[row], 0));
+                float top = areaY[row] + areaHeight[row] / 2;
+                float bottom = areaY[row] - areaHeight[row] / 2;
+                for (int column = 0; column < columns; column++)
+                {
+                    int slotColumn = column;
+                    FurnitureSlot slot = CreateSlot(instantiate, rowObject, column, new Vector3(centerX(row, column), 0, 0), slotTag);
+
+                    float topX = InterpolateRows(areaY, row, true, top, r => centerX(r, slotColumn));
+                    float topWidth = InterpolateRows(areaY, row, true, top, slotWidth);
+                    float bottomX = InterpolateRows(areaY, row, false, bottom, r => centerX(r, slotColumn));
+                    float bottomWidth = InterpolateRows(areaY, row, false, bottom, slotWidth);
+                    Vector2[] corners =
+                    {
+                        new(topX - topWidth / 2, top),
+                        new(topX + topWidth / 2, top),
+                        new(bottomX + bottomWidth / 2, bottom),
+                        new(bottomX - bottomWidth / 2, bottom),
+                    };
+
+                    slot.InitializeSlot(this, row, column, grid, _slotMaxGrowthPercentage, maxRow, slotWidth(row), slotHeight[row], ToSlotSpace(slot, points, corners));
+                    slots[row, column] = slot;
+                }
+            }
+            return slots;
+        }
+
+        /// <summary>
+        /// Creates the slots of a side wall column by column, the columns get taller towards the front of the room.
+        /// The colliders' heights are interpolated between the columns, so the slots follow the perspective
+        /// </summary>
+        private FurnitureSlotGrid GenerateSideWallSlots(Func<GameObject, Transform, GameObject> instantiate, bool rightWall)
+        {
+            BoxCollider2D bounds = rightWall ? _rightSideWallBounds : _leftSideWallBounds;
+            BoxCollider2D maxBounds = rightWall ? _rightSideWallMaxBounds : _leftSideWallMaxBounds;
+            Transform points = rightWall ? _wallRightFurniturePoints : _wallLeftFurniturePoints;
+            float wallWidth = bounds.size.x;
+            float wallHeight = bounds.size.y;
+            int rows = rightWall ? BackWallSlotRows : LeftWallSlotRows;
+            int columns = _slotRows;
+            // The right wall's columns go right from its inner edge and the left wall's go left.
+            float direction = rightWall ? 1 : -1;
+            points.position = new(bounds.transform.position.x - direction * bounds.size.x / 2,
+                                  bounds.transform.position.y + bounds.size.y / 2);
+
+            float columnWidth = wallWidth / columns;
+            float[] columnX = new float[columns];
+            float[] columnHeight = new float[columns];
+            for (int i = 0; i < columns; i++)
+            {
+                columnX[i] = direction * columnWidth * (0.5f + i);
+                columnHeight[i] = wallHeight + (maxBounds.size.y - wallHeight) / columns * (i + 0.5f);
+            }
+
+            string slotTag = rightWall ? "RightWallFurnitureSlot" : "LeftWallFurnitureSlot";
+            FurnitureGrid grid = rightWall ? FurnitureGrid.RightWall : FurnitureGrid.LeftWall;
+            float maxRow = rightWall ? columns : rows;
+            FurnitureSlotGrid slots = new(rows, columns);
+            for (int column = 0; column < columns; column++)
+            {
+                Transform columnObject = CreateSlotGroup(points, column, new Vector3(columnX[column], 0, 0));
+                float inner = direction * columnWidth * column;
+                float outer = direction * columnWidth * (column + 1);
+                for (int row = 0; row < rows; row++)
+                {
+                    int slotRow = row;
+                    float SlotHeight(int c) => columnHeight[c] / rows;
+                    float CenterY(int c) => -SlotHeight(c) * (slotRow + 0.5f);
+
+                    FurnitureSlot slot = CreateSlot(instantiate, columnObject, row, new Vector3(0, CenterY(column), 0), slotTag);
+
+                    float innerY = InterpolateRows(columnX, column, true, inner, CenterY);
+                    float innerHeight = InterpolateRows(columnX, column, true, inner, SlotHeight);
+                    float outerY = InterpolateRows(columnX, column, false, outer, CenterY);
+                    float outerHeight = InterpolateRows(columnX, column, false, outer, SlotHeight);
+                    Vector2[] corners =
+                    {
+                        new(inner, innerY + innerHeight / 2),
+                        new(outer, outerY + outerHeight / 2),
+                        new(outer, outerY - outerHeight / 2),
+                        new(inner, innerY - innerHeight / 2),
+                    };
+
+                    slot.InitializeSlot(this, row, column, grid, _slotMaxGrowthPercentage, maxRow, columnWidth, SlotHeight(column), ToSlotSpace(slot, points, corners));
+                    slots[row, column] = slot;
+                }
+            }
+            return slots;
+        }
+
+        /// <summary>
+        /// Positions and heights of rows that start from y = 0 and go down, each row a little bigger
+        /// </summary>
+        private float[] RowPositions(float totalHeight, int count, out float[] rowHeights)
+        {
+            float[] positions = new float[count];
+            rowHeights = new float[count];
+            float prevBottom = 0;
+            for (int i = 0; i < count; i++)
+            {
+                rowHeights[i] = totalHeight / count + (totalHeight / count) * (0.05f * (count / -2 + 0.5f + i));
+                positions[i] = _floorAnchorPosition switch
+                {
+                    RectPosition.Center => (totalHeight / 2) - (totalHeight / count * (0.5f + i)),
+                    RectPosition.Top => prevBottom - rowHeights[i] / 2,
+                    _ => 0
+                };
+                prevBottom -= rowHeights[i];
+            }
+            return positions;
+        }
+
+        // How much wider the slots of a floor or ceiling row are than the back row, to give an illusion of depth.
+        private float WidthGrowth(int row, int rows) => 1 + _slotMaxGrowthPercentage * (rows > 1 ? (float)row / (rows - 1) : 0) / 100;
+
+        /// <summary>
+        /// The value of a row's (or column's) property at position, interpolated linearly between the centers of two neighbouring rows,
+        /// or extrapolated past the first and last row. With towardsPrevious the row before index is used, otherwise the row after it.
+        /// Neighbouring slots use the same pair of rows for their shared edge, so their colliders line up exactly.
+        /// </summary>
+        private static float InterpolateRows(float[] centers, int index, bool towardsPrevious, float position, Func<int, float> value)
+        {
+            if (centers.Length < 2) return value(index);
+            int first = Mathf.Clamp(towardsPrevious ? index - 1 : index, 0, centers.Length - 2);
+            float distance = centers[first + 1] - centers[first];
+            if (Mathf.Approximately(distance, 0)) return value(index);
+            return Mathf.LerpUnclamped(value(first), value(first + 1), (position - centers[first]) / distance);
+        }
+
+        private static Vector2[] ToSlotSpace(FurnitureSlot slot, Transform space, Vector2[] points)
+        {
+            for (int i = 0; i < points.Length; i++)
+            {
+                points[i] = slot.transform.InverseTransformPoint(space.TransformPoint(points[i]));
+            }
+            return points;
+        }
+
+        private static Transform CreateSlotGroup(Transform parent, int index, Vector3 localPosition)
+        {
+            Transform group = new GameObject((index + 1).ToString()).transform;
+            group.SetParent(parent, false);
+            group.localPosition = localPosition;
+            return group;
+        }
+
+        private FurnitureSlot CreateSlot(Func<GameObject, Transform, GameObject> instantiate, Transform parent, int index, Vector3 localPosition, string slotTag)
+        {
+            GameObject slotObject = instantiate(_furnitureSlotPrefab, parent);
+            slotObject.transform.localPosition = localPosition;
+            slotObject.name = (index + 1).ToString();
+            slotObject.tag = slotTag;
+            return slotObject.GetComponent<FurnitureSlot>();
+        }
+
+        private string SlotSettings()
+        {
+            List<float> values = new()
+            {
+                _floorWidth, _floorDepth, _slotRows, _slotColumns, _slotMaxGrowthPercentage, (int)_floorAnchorPosition,
+                _floorFurniturePoints.localPosition.x, _floorFurniturePoints.localPosition.y,
+                _ceilingFurniturePoints.localPosition.x, _ceilingFurniturePoints.localPosition.y,
+            };
+            foreach (BoxCollider2D bounds in new[] { _backWallBounds, _rightSideWallBounds, _rightSideWallMaxBounds, _leftSideWallBounds, _leftSideWallMaxBounds, _ceilingBounds })
+            {
+                values.Add(bounds.size.x);
+                values.Add(bounds.size.y);
+                values.Add(bounds.transform.localPosition.x);
+                values.Add(bounds.transform.localPosition.y);
+            }
+            return string.Join(";", values.ConvertAll(value => value.ToString("R", CultureInfo.InvariantCulture)));
+        }
+
+        #endregion
 
         public void UpdateGrid()
         {
@@ -1004,7 +1119,7 @@ namespace MenuUI.Scripts.SoulHome
                 }
                 else if (grid is FurnitureGrid.BackWall or FurnitureGrid.RightWall or FurnitureGrid.LeftWall)
                 {
-                    if (i < 0 || i >= _slotHeight)
+                    if (i < 0 || i >= _backWallSlots.Rows)
                     {
                         continue;
                     }

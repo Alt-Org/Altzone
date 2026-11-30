@@ -651,10 +651,10 @@ namespace MenuUI.Scripts.SoulHome
             float slotWidth = 2.5f;
             foreach (RaycastHit2D hit2 in hitCheckArray)
             {
-                if (hit2.collider.gameObject.CompareTag("FloorFurnitureSlot")) { slotWidth = hit2.collider.gameObject.GetComponent<BoxCollider2D>().size.x; break; }
-                else if (hit2.collider.gameObject.CompareTag("WallFurnitureSlot")) { slotWidth = hit2.collider.gameObject.GetComponent<BoxCollider2D>().size.x; break; }
-                else if (hit2.collider.gameObject.CompareTag("RightWallFurnitureSlot")) { slotWidth = hit2.collider.gameObject.GetComponent<BoxCollider2D>().size.x; break; }
-                else if (hit2.collider.gameObject.CompareTag("LeftWallFurnitureSlot")) { hitLeftWall = true; slotWidth = hit2.collider.gameObject.GetComponent<BoxCollider2D>().size.x; break; }
+                if (hit2.collider.gameObject.CompareTag("FloorFurnitureSlot")) { slotWidth = hit2.collider.gameObject.GetComponent<FurnitureSlot>().width; break; }
+                else if (hit2.collider.gameObject.CompareTag("WallFurnitureSlot")) { slotWidth = hit2.collider.gameObject.GetComponent<FurnitureSlot>().width; break; }
+                else if (hit2.collider.gameObject.CompareTag("RightWallFurnitureSlot")) { slotWidth = hit2.collider.gameObject.GetComponent<FurnitureSlot>().width; break; }
+                else if (hit2.collider.gameObject.CompareTag("LeftWallFurnitureSlot")) { hitLeftWall = true; slotWidth = hit2.collider.gameObject.GetComponent<FurnitureSlot>().width; break; }
             }
 
 
