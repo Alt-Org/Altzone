@@ -1,0 +1,580 @@
+fileFormatVersion: 2
+guid: aa6bc77dc97d1954a97d97758ce217da
+TextureImporter:
+  internalIDToNameTable: []
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 0
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 256
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 3
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 1
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 3
+    buildTarget: Standalone
+    maxTextureSize: 512
+    resizeAlgorithm: 0
+    textureFormat: 10
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 3
+    buildTarget: Windows Store Apps
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 3
+    buildTarget: iPhone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 3
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 3
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 3
+    buildTarget: Server
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: FurnitureRuokahaluPepperChair_0
+      rect:
+        serializedVersion: 2
+        x: 206
+        y: 1719
+        width: 366
+        height: 479
+      alignment: 9
+      pivot: {x: 0.5203046, y: 0.15444571}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7d4f038eb4ddc834aaf65823d483a520
+      internalID: 54383055
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FurnitureRuokahaluPepperChair_1
+      rect:
+        serializedVersion: 2
+        x: 1080
+        y: 1730
+        width: 486
+        height: 473
+      alignment: 9
+      pivot: {x: 0.52919215, y: 0.14149265}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0f6f5e19ca8079449b81d8a66e387135
+      internalID: -1197997769
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FurnitureRuokahaluPepperChair_2
+      rect:
+        serializedVersion: 2
+        x: 2165
+        y: 1731
+        width: 597
+        height: 472
+      alignment: 9
+      pivot: {x: 0.5384757, y: 0.17365381}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 09a8553d74bfbc14abc0c36d8dc3bb91
+      internalID: -1228373115
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FurnitureRuokahaluPepperChair_3
+      rect:
+        serializedVersion: 2
+        x: 2767
+        y: 1731
+        width: 601
+        height: 472
+      alignment: 9
+      pivot: {x: 0.5370951, y: 0.17794774}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 94e0b89ca69386c459064c368568223b
+      internalID: 2110414422
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FurnitureRuokahaluPepperChair_4
+      rect:
+        serializedVersion: 2
+        x: 376
+        y: 888
+        width: 323
+        height: 508
+      alignment: 9
+      pivot: {x: 0.5651285, y: 0.037236974}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 98705ea968644724193183d38bf5385f
+      internalID: 501869878
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FurnitureRuokahaluPepperChair_5
+      rect:
+        serializedVersion: 2
+        x: 756
+        y: 845
+        width: 501
+        height: 551
+      alignment: 9
+      pivot: {x: 0.5207271, y: 0.082483865}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: edcfdd2b45a9df14da6e4588fe077a49
+      internalID: -11691532
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FurnitureRuokahaluPepperChair_7
+      rect:
+        serializedVersion: 2
+        x: 1223
+        y: 856
+        width: 484
+        height: 533
+      alignment: 9
+      pivot: {x: 0.5247561, y: 0.08936543}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 68435c2dd016b3e47aa66f91c0f613f3
+      internalID: 1800707276
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FurnitureRuokahaluPepperChair_9
+      rect:
+        serializedVersion: 2
+        x: 1637
+        y: 843
+        width: 487
+        height: 563
+      alignment: 9
+      pivot: {x: 0.5229635, y: 0.14955434}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1bad25bdfe6eef24490b162b5dad01ca
+      internalID: -1319764173
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FurnitureRuokahaluPepperChair_10
+      rect:
+        serializedVersion: 2
+        x: 2124
+        y: 840
+        width: 486
+        height: 559
+      alignment: 9
+      pivot: {x: 0.5230105, y: 0.14133056}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dccf653aa04f1bb48bbfe61f2eced795
+      internalID: -87789871
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FurnitureRuokahaluPepperChair_11
+      rect:
+        serializedVersion: 2
+        x: 2626
+        y: 850
+        width: 487
+        height: 556
+      alignment: 9
+      pivot: {x: 0.51640254, y: 0.14657867}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 80356a443daccbb408e84f1b69a67ec4
+      internalID: 238163557
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FurnitureRuokahaluPepperChair_17
+      rect:
+        serializedVersion: 2
+        x: 385
+        y: 125
+        width: 317
+        height: 481
+      alignment: 9
+      pivot: {x: 0.46235055, y: 0.039194975}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a74baa6de13e8014384683b070a818ac
+      internalID: -1590521804
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FurnitureRuokahaluPepperChair_18
+      rect:
+        serializedVersion: 2
+        x: 796
+        y: 68
+        width: 452
+        height: 538
+      alignment: 9
+      pivot: {x: 0.48491162, y: 0.111784585}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4de5a39c65cee2e4b9fbe973b93f3a5a
+      internalID: -544043226
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FurnitureRuokahaluPepperChair_19
+      rect:
+        serializedVersion: 2
+        x: 1214
+        y: 68
+        width: 484
+        height: 538
+      alignment: 9
+      pivot: {x: 0.46653458, y: 0.110200025}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e6c0cdfa23c5959488f2f578cbd79328
+      internalID: -1156106864
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FurnitureRuokahaluPepperChair_20
+      rect:
+        serializedVersion: 2
+        x: 1661
+        y: 54
+        width: 484
+        height: 553
+      alignment: 9
+      pivot: {x: 0.47357985, y: 0.13927208}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: afc7987a5fb66fb49b4f63ca3be168ad
+      internalID: -289757303
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FurnitureRuokahaluPepperChair_21
+      rect:
+        serializedVersion: 2
+        x: 2172
+        y: 53
+        width: 481
+        height: 553
+      alignment: 9
+      pivot: {x: 0.47164264, y: 0.14081377}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4eecb962c66003b4f9e68d6c6c5c0773
+      internalID: -296213475
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FurnitureRuokahaluPepperChair_22
+      rect:
+        serializedVersion: 2
+        x: 2646
+        y: 53
+        width: 485
+        height: 553
+      alignment: 9
+      pivot: {x: 0.4701187, y: 0.1438969}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ddf9553cd2c320d45b6147ce2ba29a92
+      internalID: -536886961
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FurnitureRuokahaluPepperChair_6
+      rect:
+        serializedVersion: 2
+        x: 573
+        y: 1725
+        width: 488
+        height: 479
+      alignment: 9
+      pivot: {x: 0.52076596, y: 0.14598335}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: da662a15bbe52204489baa02f65baed0
+      internalID: -446596071
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FurnitureRuokahaluPepperChair_8
+      rect:
+        serializedVersion: 2
+        x: 1562
+        y: 1726
+        width: 593
+        height: 473
+      alignment: 9
+      pivot: {x: 0.5364564, y: 0.18576986}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bfb4454fda62c104bafd8cfa6e70b5b4
+      internalID: -385088085
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    nameFileIdTable:
+      FurnitureRuokahaluPepperChair_0: 54383055
+      FurnitureRuokahaluPepperChair_1: -1197997769
+      FurnitureRuokahaluPepperChair_10: -87789871
+      FurnitureRuokahaluPepperChair_11: 238163557
+      FurnitureRuokahaluPepperChair_12: 2054500621
+      FurnitureRuokahaluPepperChair_13: 125233449
+      FurnitureRuokahaluPepperChair_14: -463847705
+      FurnitureRuokahaluPepperChair_15: -852194716
+      FurnitureRuokahaluPepperChair_16: -1630217556
+      FurnitureRuokahaluPepperChair_17: -1590521804
+      FurnitureRuokahaluPepperChair_18: -544043226
+      FurnitureRuokahaluPepperChair_19: -1156106864
+      FurnitureRuokahaluPepperChair_2: -1228373115
+      FurnitureRuokahaluPepperChair_20: -289757303
+      FurnitureRuokahaluPepperChair_21: -296213475
+      FurnitureRuokahaluPepperChair_22: -536886961
+      FurnitureRuokahaluPepperChair_3: 2110414422
+      FurnitureRuokahaluPepperChair_4: 501869878
+      FurnitureRuokahaluPepperChair_5: -11691532
+      FurnitureRuokahaluPepperChair_6: -446596071
+      FurnitureRuokahaluPepperChair_7: 1800707276
+      FurnitureRuokahaluPepperChair_8: -385088085
+      FurnitureRuokahaluPepperChair_9: -1319764173
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

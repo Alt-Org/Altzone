@@ -863,43 +863,72 @@ namespace MenuUI.Scripts.SoulHome
                     furniture.GetComponent<FurnitureHandling>().TempSlot = _ceilingFurniturePoints.GetChild(row).GetChild(column).GetComponent<FurnitureSlot>();
                 }
 
-                if (handling.HasInteractionSlot)
+                if (grid is FurnitureGrid.Floor && handling.HasInteractionSlot)
                 {
                     Transform targetGrid = GetTargetGrid(grid);
                     handling.ClearInteractionSlots();
 
-                    int W = handling.Furniture.GetFurnitureNormalSize().x;
-                    int H = handling.Furniture.GetFurnitureNormalSize().y;
-
-                    foreach (Vector2Int offset in handling.customInteractionOffsets)
-                    {
-                        Vector2Int rotatedOffset = offset;
-
-                        switch (handling.TempSpriteDirection)
+                    if (handling.Pattern is FurnitureHandling.InteractionPattern.Custom)
+                        foreach (Vector2Int offset in handling.customInteractionOffsets)
                         {
-                            case FurnitureHandling.Direction.Front:
-                                rotatedOffset = offset;
-                                rotatedOffset.x = offset.x;
-                                rotatedOffset.y = -offset.y - H + 1;
-                                break;
+                            Vector2Int target = CorrectInteractOffset(offset, furnitureSize, new(column, row), handling.TempSpriteDirection);
 
-                            case FurnitureHandling.Direction.Right:
-                                rotatedOffset = new Vector2Int(offset.y + H - 1, -offset.x);
-                                break;
-
-                            case FurnitureHandling.Direction.Back:
-                                rotatedOffset = new Vector2Int(-offset.x + W - 1, -offset.y - (H - 1));
-                                break;
-
-                            case FurnitureHandling.Direction.Left:
-                                rotatedOffset = new Vector2Int(-offset.y, offset.x - (W - 1));
-                                break;
+                            SaveSlot(target.x, target.y, handling, targetGrid);
                         }
+                    else if (handling.Pattern is FurnitureHandling.InteractionPattern.FrontRow)
+                    {
+                        for (int i = 0; i < handling.Furniture.FurnitureSize.x; i++)
+                        {
+                            Vector2Int offset = new(i, -handling.Furniture.FurnitureSize.z);
+                            Vector2Int target = CorrectInteractOffset(offset, furnitureSize, new(column, row), handling.TempSpriteDirection);
 
-                        int targetCol = column + rotatedOffset.x;
-                        int targetRow = row + rotatedOffset.y;
+                            SaveSlot(target.x, target.y, handling, targetGrid);
+                        }
+                    }
+                    else if (handling.Pattern is FurnitureHandling.InteractionPattern.Surround)
+                    {
+                        Vector2Int offset;
+                        Vector2Int target;
+                        for (int i = 0; i < handling.Furniture.FurnitureSize.x; i++)
+                        {
+                            offset = new(i, -handling.Furniture.FurnitureSize.z);
+                            target = CorrectInteractOffset(offset, furnitureSize, new(column, row), handling.TempSpriteDirection);
 
-                        SaveSlot(targetCol, targetRow, handling, targetGrid);
+                            SaveSlot(target.x, target.y, handling, targetGrid);
+
+                            offset = new(i, 1);
+                            target = CorrectInteractOffset(offset, furnitureSize, new(column, row), handling.TempSpriteDirection);
+
+                            SaveSlot(target.x, target.y, handling, targetGrid);
+                        }
+                        for (int i = 0; i < handling.Furniture.FurnitureSize.z; i++)
+                        {
+                            offset = new(-1, -i);
+                            target = CorrectInteractOffset(offset, furnitureSize, new(column, row), handling.TempSpriteDirection);
+
+                            SaveSlot(target.x, target.y, handling, targetGrid);
+
+                            offset = new(handling.Furniture.FurnitureSize.x, -i);
+                            target = CorrectInteractOffset(offset, furnitureSize, new(column, row), handling.TempSpriteDirection);
+
+                            SaveSlot(target.x, target.y, handling, targetGrid);
+                        }
+                        offset = new(-1, 1);
+                        target = CorrectInteractOffset(offset, furnitureSize, new(column, row), handling.TempSpriteDirection);
+
+                        SaveSlot(target.x, target.y, handling, targetGrid);
+                        offset = new(-1, -handling.Furniture.FurnitureSize.z);
+                        target = CorrectInteractOffset(offset, furnitureSize, new(column, row), handling.TempSpriteDirection);
+
+                        SaveSlot(target.x, target.y, handling, targetGrid);
+                        offset = new(handling.Furniture.FurnitureSize.x, 1);
+                        target = CorrectInteractOffset(offset, furnitureSize, new(column, row), handling.TempSpriteDirection);
+
+                        SaveSlot(target.x, target.y, handling, targetGrid);
+                        offset = new(handling.Furniture.FurnitureSize.x, -handling.Furniture.FurnitureSize.z);
+                        target = CorrectInteractOffset(offset, furnitureSize, new(column, row), handling.TempSpriteDirection);
+
+                        SaveSlot(target.x, target.y, handling, targetGrid);
                     }
                 }
             }
@@ -953,6 +982,7 @@ namespace MenuUI.Scripts.SoulHome
                         //    ", Slot " + hit2.collider.GetComponent<FurnitureSlot>().row +":"+ hit2.collider.GetComponent<FurnitureSlot>().column);
                         GameObject slot = hit2.collider.gameObject;
                         FurnitureHandling furnitureInfo = furniture.GetComponent<FurnitureHandling>();
+                        furnitureInfo.StoreInteractionSlots();
                         furnitureInfo.ClearInteractionSlots();
                         furnitureInfo.FreeInteractCharacter();
                         FurnitureGrid gridToCheck = FurnitureGrid.None;
@@ -1139,36 +1169,100 @@ namespace MenuUI.Scripts.SoulHome
                 }
             }
 
-            if (handling.HasInteractionSlot)
+            if (grid is FurnitureGrid.Floor && handling.HasInteractionSlot)
             {
-                int W = furnitureSize.x;
-                int H = furnitureSize.y;
-
-                foreach (Vector2Int offset in handling.customInteractionOffsets)
-                {
-                    Vector2Int rotatedOffset = offset;
-                    switch (handling.TempSpriteDirection)
+                if(handling.Pattern is FurnitureHandling.InteractionPattern.Custom)
+                    foreach (Vector2Int offset in handling.customInteractionOffsets)
                     {
-                        case FurnitureHandling.Direction.Front:
-                            rotatedOffset = new Vector2Int(offset.x, -offset.y - H + 1);
-                            break;
+                        Vector2Int target = CorrectInteractOffset(offset, furnitureSize, new(column, row), handling.TempSpriteDirection);
 
-                        case FurnitureHandling.Direction.Right:
-                            rotatedOffset = new Vector2Int(offset.y + H - 1, -offset.x);
-                            break;
-
-                        case FurnitureHandling.Direction.Left:
-                            rotatedOffset = new Vector2Int(-offset.y, offset.x - (W - 1));
-                            break;
+                        HighlightSlot(targetGrid, target.x, target.y, handling, check);
                     }
+                else if(handling.Pattern is FurnitureHandling.InteractionPattern.FrontRow)
+                {
+                    for (int i = 0; i < handling.Furniture.FurnitureSize.x ;i++)
+                    {
+                        Vector2Int offset = new(i, -handling.Furniture.FurnitureSize.z);
+                        Vector2Int target = CorrectInteractOffset(offset, furnitureSize, new(column, row), handling.TempSpriteDirection);
 
-                    int targetCol = column + rotatedOffset.x;
-                    int targetRow = row + rotatedOffset.y;
+                        HighlightSlot(targetGrid, target.x, target.y, handling, check);
+                    }
+                }
+                else if (handling.Pattern is FurnitureHandling.InteractionPattern.Surround)
+                {
+                    Vector2Int offset;
+                    Vector2Int target;
+                    for (int i = 0; i < handling.Furniture.FurnitureSize.x; i++)
+                    {
+                        offset = new(i, -handling.Furniture.FurnitureSize.z);
+                        target = CorrectInteractOffset(offset, furnitureSize, new(column, row), handling.TempSpriteDirection);
 
-                    HighlightSlot(targetGrid, targetCol, targetRow, handling, check);
+                        HighlightSlot(targetGrid, target.x, target.y, handling, check);
+
+                        offset = new(i, 1);
+                        target = CorrectInteractOffset(offset, furnitureSize, new(column, row), handling.TempSpriteDirection);
+
+                        HighlightSlot(targetGrid, target.x, target.y, handling, check);
+                    }
+                    for (int i = 0; i < handling.Furniture.FurnitureSize.z; i++)
+                    {
+                        offset = new(-1, -i);
+                        target = CorrectInteractOffset(offset, furnitureSize, new(column, row), handling.TempSpriteDirection);
+
+                        HighlightSlot(targetGrid, target.x, target.y, handling, check);
+
+                        offset = new(handling.Furniture.FurnitureSize.x, -i);
+                        target = CorrectInteractOffset(offset, furnitureSize, new(column, row), handling.TempSpriteDirection);
+
+                        HighlightSlot(targetGrid, target.x, target.y, handling, check);
+                    }
+                    offset = new(-1, 1);
+                    target = CorrectInteractOffset(offset, furnitureSize, new(column, row), handling.TempSpriteDirection);
+
+                    HighlightSlot(targetGrid, target.x, target.y, handling, check);
+                    offset = new(-1, -handling.Furniture.FurnitureSize.z);
+                    target = CorrectInteractOffset(offset, furnitureSize, new(column, row), handling.TempSpriteDirection);
+
+                    HighlightSlot(targetGrid, target.x, target.y, handling, check);
+                    offset = new(handling.Furniture.FurnitureSize.x, 1);
+                    target = CorrectInteractOffset(offset, furnitureSize, new(column, row), handling.TempSpriteDirection);
+
+                    HighlightSlot(targetGrid, target.x, target.y, handling, check);
+                    offset = new(handling.Furniture.FurnitureSize.x, -handling.Furniture.FurnitureSize.z);
+                    target = CorrectInteractOffset(offset, furnitureSize, new(column, row), handling.TempSpriteDirection);
+
+                    HighlightSlot(targetGrid, target.x, target.y, handling, check);
                 }
             }
+        }
 
+        private Vector2Int CorrectInteractOffset(Vector2Int offset, Vector3Int furnitureSize, Vector2Int slot, FurnitureHandling.Direction direction)
+        {
+            Vector2Int rotatedOffset = offset;
+
+            switch (direction)
+            {
+                case FurnitureHandling.Direction.Front:
+                    rotatedOffset = new Vector2Int(offset.x, -offset.y - furnitureSize.y + 1);
+                    break;
+
+                case FurnitureHandling.Direction.Right:
+                    rotatedOffset = new Vector2Int(offset.y + furnitureSize.x - 1, -offset.x);
+                    break;
+
+                case FurnitureHandling.Direction.Back:
+                    rotatedOffset = new Vector2Int(-offset.x + furnitureSize.x - 1, -offset.y - (furnitureSize.y - 1));
+                    break;
+
+                case FurnitureHandling.Direction.Left:
+                    rotatedOffset = new Vector2Int(-offset.y, offset.x - (furnitureSize.y - 1));
+                    break;
+            }
+
+            int targetCol = slot.x + rotatedOffset.x;
+            int targetRow = slot.y + rotatedOffset.y;
+
+            return new(targetCol, targetRow);
         }
 
         private void HighlightSlot(Transform grid, int col, int row, FurnitureHandling handling, bool check)
