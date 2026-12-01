@@ -220,24 +220,28 @@ namespace MenuUI.Scripts.SoulHome
 
             if (_furniture != null && _furniture.Place is FurniturePlacement.FloorByWall)
             {
-                float height = slot.height * Furniture.GetFurnitureSize().y;
                 if (_tempSpriteDirection is Direction.Left)
                 {
                     FurnitureSlot topSlot = slot.RoomData.GetFurnitureSlot(slot.furnitureGrid,slot.row - Furniture.GetFurnitureSize().y + 1, slot.column);
                     position.x = topSlot.transform.position.x - slot.transform.position.x - topSlot.width / 2;
+                    float offset = topSlot.transform.position.y - slot.transform.position.y;
+                    position.y = (topSlot.height / 2) + offset;
                 }
                 else if (_tempSpriteDirection is Direction.Right)
                 {
                     FurnitureSlot topSlot = slot.RoomData.GetFurnitureSlot(slot.furnitureGrid, slot.row - Furniture.GetFurnitureSize().y+1, slot.column + Furniture.GetFurnitureSize().x-1);
                     position.x = topSlot.transform.position.x - slot.transform.position.x + topSlot.width / 2;
+                    float offset = topSlot.transform.position.y - slot.transform.position.y;
+                    position.y = (topSlot.height / 2) + offset;
                 }
                 else
                 {
                     FurnitureSlot topSlot = slot.RoomData.GetFurnitureSlot(slot.furnitureGrid, slot.row - Furniture.GetFurnitureSize().y+1, slot.column);
                     width = topSlot.width * Furniture.GetFurnitureSize().x;
                     position.x = (width / 2) - topSlot.width / 2;
+                    float offset = topSlot.transform.position.y - slot.transform.position.y;
+                    position.y = (topSlot.height / 2) + offset;
                 }
-                position.y = -1 * (slot.height / 2) + height;
             }
             else
             {
