@@ -43,12 +43,12 @@ TextureImporter:
   nPOTScale: 0
   lightmap: 0
   compressionQuality: 50
-  spriteMode: 1
+  spriteMode: 2
   spriteExtrude: 1
   spriteMeshType: 1
   alignment: 0
   spritePivot: {x: 0.5, y: 0.5}
-  spritePixelsToUnits: 120
+  spritePixelsToUnits: 256
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 1
   alphaUsage: 1
@@ -69,7 +69,7 @@ TextureImporter:
   platformSettings:
   - serializedVersion: 3
     buildTarget: DefaultTexturePlatform
-    maxTextureSize: 256
+    maxTextureSize: 4096
     resizeAlgorithm: 1
     textureFormat: -1
     textureCompression: 1
@@ -160,7 +160,217 @@ TextureImporter:
     forceMaximumCompressionQuality_BC6H_BC7: 0
   spriteSheet:
     serializedVersion: 2
-    sprites: []
+    sprites:
+    - serializedVersion: 2
+      name: FurnitureRuokahaluCarpet_0
+      rect:
+        serializedVersion: 2
+        x: 188
+        y: 2304
+        width: 774
+        height: 421
+      alignment: 9
+      pivot: {x: 0.477054, y: 0.10275189}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 34c92c708bd404b4da590a93d546b4c4
+      internalID: -570244677
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FurnitureRuokahaluCarpet_1
+      rect:
+        serializedVersion: 2
+        x: 2844
+        y: 2305
+        width: 400
+        height: 421
+      alignment: 9
+      pivot: {x: 0.92920226, y: 0.099236496}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a26d1eae0cb9ae24a86350f98d75a257
+      internalID: 739450856
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FurnitureRuokahaluCarpet_2
+      rect:
+        serializedVersion: 2
+        x: 989
+        y: 2305
+        width: 739
+        height: 421
+      alignment: 9
+      pivot: {x: 0.4959943, y: 0.13087562}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c8728145713255540baac4811cc78b69
+      internalID: -1948214542
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FurnitureRuokahaluCarpet_3
+      rect:
+        serializedVersion: 2
+        x: 1804
+        y: 2305
+        width: 576
+        height: 421
+      alignment: 9
+      pivot: {x: 0.64388955, y: 0.10626728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a7006218aa4b07f4aae461e29aced143
+      internalID: 1866079555
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FurnitureRuokahaluCarpet_4
+      rect:
+        serializedVersion: 2
+        x: 2410
+        y: 2305
+        width: 399
+        height: 421
+      alignment: 9
+      pivot: {x: 0.9228595, y: 0.109783255}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cbe89ca60f3e05d4c9387d972a22c63e
+      internalID: -786195150
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FurnitureRuokahaluCarpet_9
+      rect:
+        serializedVersion: 2
+        x: 228
+        y: 1824
+        width: 357
+        height: 421
+      alignment: 9
+      pivot: {x: 0.97260803, y: 0.07111306}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d2f50e882f2aa6140983841404833745
+      internalID: -2007835677
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FurnitureRuokahaluCarpet_11
+      rect:
+        serializedVersion: 2
+        x: 166
+        y: 829
+        width: 2269
+        height: 643
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 71b527bd8ec7b0e42904f55e4f85a3dd
+      internalID: 1825556101
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FurnitureRuokahaluCarpet_12
+      rect:
+        serializedVersion: 2
+        x: 2501
+        y: 829
+        width: 896
+        height: 354
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6bf0daeac85c7504fa5252a2af4ace5d
+      internalID: -423497701
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FurnitureRuokahaluCarpet_13
+      rect:
+        serializedVersion: 2
+        x: 160
+        y: 2
+        width: 686
+        height: 592
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ac30a5e4987e06f449fd43d8e5f82e53
+      internalID: 2053259329
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FurnitureRuokahaluCarpet_14
+      rect:
+        serializedVersion: 2
+        x: 757
+        y: 0
+        width: 2596
+        height: 597
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6c8f52b4d8fd1c6458cd93ba414dea67
+      internalID: -1948277202
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
     outline: []
     physicsShape: []
     bones: []
@@ -171,7 +381,22 @@ TextureImporter:
     edges: []
     weights: []
     secondaryTextures: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      FurnitureRuokahaluCarpet_0: -570244677
+      FurnitureRuokahaluCarpet_1: 739450856
+      FurnitureRuokahaluCarpet_10: -1222436231
+      FurnitureRuokahaluCarpet_11: 1825556101
+      FurnitureRuokahaluCarpet_12: -423497701
+      FurnitureRuokahaluCarpet_13: 2053259329
+      FurnitureRuokahaluCarpet_14: -1948277202
+      FurnitureRuokahaluCarpet_2: -1948214542
+      FurnitureRuokahaluCarpet_3: 1866079555
+      FurnitureRuokahaluCarpet_4: -786195150
+      FurnitureRuokahaluCarpet_5: 1397959011
+      FurnitureRuokahaluCarpet_6: -7571199
+      FurnitureRuokahaluCarpet_7: 487866538
+      FurnitureRuokahaluCarpet_8: -1347306872
+      FurnitureRuokahaluCarpet_9: -2007835677
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

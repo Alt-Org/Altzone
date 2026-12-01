@@ -43,12 +43,12 @@ TextureImporter:
   nPOTScale: 0
   lightmap: 0
   compressionQuality: 50
-  spriteMode: 1
+  spriteMode: 2
   spriteExtrude: 1
   spriteMeshType: 1
   alignment: 0
   spritePivot: {x: 0.5, y: 0.5}
-  spritePixelsToUnits: 120
+  spritePixelsToUnits: 256
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 1
   alphaUsage: 1
@@ -69,7 +69,7 @@ TextureImporter:
   platformSettings:
   - serializedVersion: 3
     buildTarget: DefaultTexturePlatform
-    maxTextureSize: 256
+    maxTextureSize: 4096
     resizeAlgorithm: 1
     textureFormat: -1
     textureCompression: 1
@@ -160,7 +160,364 @@ TextureImporter:
     forceMaximumCompressionQuality_BC6H_BC7: 0
   spriteSheet:
     serializedVersion: 2
-    sprites: []
+    sprites:
+    - serializedVersion: 2
+      name: FurnitureRuokahaluTable_0
+      rect:
+        serializedVersion: 2
+        x: 605
+        y: 2481
+        width: 857
+        height: 575
+      alignment: 9
+      pivot: {x: 0.48847306, y: 0.15639478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f89eadff3a274c44f98192265151d343
+      internalID: 10106342
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FurnitureRuokahaluTable_1
+      rect:
+        serializedVersion: 2
+        x: 1487
+        y: 2481
+        width: 856
+        height: 617
+      alignment: 9
+      pivot: {x: 0.5000001, y: 0.14135861}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 98745c7b200d5544586da645a9aba3e5
+      internalID: 1039242284
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FurnitureRuokahaluTable_2
+      rect:
+        serializedVersion: 2
+        x: 2396
+        y: 2481
+        width: 857
+        height: 617
+      alignment: 9
+      pivot: {x: 0.49538952, y: 0.14135861}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 82ba6553752443b408226fef1f99bbc8
+      internalID: -1715858746
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FurnitureRuokahaluTable_3
+      rect:
+        serializedVersion: 2
+        x: 605
+        y: 1834
+        width: 857
+        height: 617
+      alignment: 9
+      pivot: {x: 0.49308386, y: 0.14776304}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f713560f27e16f04e9410a43a1f43236
+      internalID: 637594093
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FurnitureRuokahaluTable_4
+      rect:
+        serializedVersion: 2
+        x: 1487
+        y: 1834
+        width: 909
+        height: 617
+      alignment: 9
+      pivot: {x: 0.4652238, y: 0.14135861}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2af6f10a45ad6ac4db1c5fe5917b19cf
+      internalID: 642982582
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FurnitureRuokahaluTable_5
+      rect:
+        serializedVersion: 2
+        x: 2447
+        y: 1834
+        width: 806
+        height: 621
+      alignment: 9
+      pivot: {x: 0.45832857, y: 0.1436687}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4fdf586200a8caa4bb55048762716bf0
+      internalID: -1868359867
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FurnitureRuokahaluTable_6
+      rect:
+        serializedVersion: 2
+        x: 349
+        y: 945
+        width: 598
+        height: 636
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4e6247dc05ae9c244918f31f67afb08c
+      internalID: 935168918
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FurnitureRuokahaluTable_7
+      rect:
+        serializedVersion: 2
+        x: 855
+        y: 945
+        width: 599
+        height: 636
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 50d1b5034a7b0784e97555a3fb94bb30
+      internalID: -258435060
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FurnitureRuokahaluTable_8
+      rect:
+        serializedVersion: 2
+        x: 1361
+        y: 945
+        width: 596
+        height: 636
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 71f44b7a8c37abe41b9de60766a809ac
+      internalID: 1953489112
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FurnitureRuokahaluTable_9
+      rect:
+        serializedVersion: 2
+        x: 1883
+        y: 945
+        width: 596
+        height: 636
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d4da53dd65d5c674cbc8253716c42295
+      internalID: -1971504862
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FurnitureRuokahaluTable_10
+      rect:
+        serializedVersion: 2
+        x: 2391
+        y: 945
+        width: 596
+        height: 636
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 590a60b510c80f146b3f2c4a742ca974
+      internalID: 318251113
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FurnitureRuokahaluTable_11
+      rect:
+        serializedVersion: 2
+        x: 2920
+        y: 945
+        width: 585
+        height: 636
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 997d49057ad945a42a64462b6d5fc12a
+      internalID: -1658952146
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FurnitureRuokahaluTable_12
+      rect:
+        serializedVersion: 2
+        x: 350
+        y: 151
+        width: 588
+        height: 627
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 09212703efd05f24b98fb99c0559aec6
+      internalID: 24316217
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FurnitureRuokahaluTable_13
+      rect:
+        serializedVersion: 2
+        x: 872
+        y: 118
+        width: 1094
+        height: 660
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 85c43c0e3486979418e7371d72f28881
+      internalID: -772877887
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FurnitureRuokahaluTable_14
+      rect:
+        serializedVersion: 2
+        x: 1911
+        y: 151
+        width: 589
+        height: 627
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 320b05c9fd7bc0c4c96754474dd99a42
+      internalID: -1906294784
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FurnitureRuokahaluTable_15
+      rect:
+        serializedVersion: 2
+        x: 2432
+        y: 151
+        width: 589
+        height: 627
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 34b2f9c72a896b8478e60e223c1dc0c9
+      internalID: 1558250253
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FurnitureRuokahaluTable_16
+      rect:
+        serializedVersion: 2
+        x: 2955
+        y: 151
+        width: 588
+        height: 627
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6dae946ff057e5d4899fee1338907c6c
+      internalID: -342702398
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
     outline: []
     physicsShape: []
     bones: []
@@ -171,7 +528,24 @@ TextureImporter:
     edges: []
     weights: []
     secondaryTextures: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      FurnitureRuokahaluTable_0: 10106342
+      FurnitureRuokahaluTable_1: 1039242284
+      FurnitureRuokahaluTable_10: 318251113
+      FurnitureRuokahaluTable_11: -1658952146
+      FurnitureRuokahaluTable_12: 24316217
+      FurnitureRuokahaluTable_13: -772877887
+      FurnitureRuokahaluTable_14: -1906294784
+      FurnitureRuokahaluTable_15: 1558250253
+      FurnitureRuokahaluTable_16: -342702398
+      FurnitureRuokahaluTable_2: -1715858746
+      FurnitureRuokahaluTable_3: 637594093
+      FurnitureRuokahaluTable_4: 642982582
+      FurnitureRuokahaluTable_5: -1868359867
+      FurnitureRuokahaluTable_6: 935168918
+      FurnitureRuokahaluTable_7: -258435060
+      FurnitureRuokahaluTable_8: 1953489112
+      FurnitureRuokahaluTable_9: -1971504862
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

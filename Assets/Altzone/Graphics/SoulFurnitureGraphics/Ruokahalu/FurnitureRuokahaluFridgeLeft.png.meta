@@ -43,12 +43,12 @@ TextureImporter:
   nPOTScale: 0
   lightmap: 0
   compressionQuality: 50
-  spriteMode: 1
+  spriteMode: 2
   spriteExtrude: 1
   spriteMeshType: 1
   alignment: 0
   spritePivot: {x: 0.5, y: 0.5}
-  spritePixelsToUnits: 120
+  spritePixelsToUnits: 256
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 1
   alphaUsage: 1
@@ -69,7 +69,7 @@ TextureImporter:
   platformSettings:
   - serializedVersion: 3
     buildTarget: DefaultTexturePlatform
-    maxTextureSize: 256
+    maxTextureSize: 4096
     resizeAlgorithm: 1
     textureFormat: -1
     textureCompression: 1
@@ -160,7 +160,133 @@ TextureImporter:
     forceMaximumCompressionQuality_BC6H_BC7: 0
   spriteSheet:
     serializedVersion: 2
-    sprites: []
+    sprites:
+    - serializedVersion: 2
+      name: FurnitureRuokahaluFridgeLeft_0
+      rect:
+        serializedVersion: 2
+        x: 315
+        y: 1224
+        width: 499
+        height: 900
+      alignment: 9
+      pivot: {x: 0.65, y: 0.005}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c5d7d49ed8d5077498d6c3eb530f3bc9
+      internalID: -188590495
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FurnitureRuokahaluFridgeLeft_1
+      rect:
+        serializedVersion: 2
+        x: 888
+        y: 1223
+        width: 642
+        height: 900
+      alignment: 9
+      pivot: {x: 0.73, y: 0.005}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d81c3d9ff31697c43a5bffbb9684bfe1
+      internalID: 1687522800
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FurnitureRuokahaluFridgeLeft_2
+      rect:
+        serializedVersion: 2
+        x: 1577
+        y: 1224
+        width: 697
+        height: 900
+      alignment: 9
+      pivot: {x: 0.75, y: 0.005}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ce68ebfcf77a9da41b25db1c03cb75c1
+      internalID: -2055031378
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FurnitureRuokahaluFridgeLeft_3
+      rect:
+        serializedVersion: 2
+        x: 2422
+        y: 1223
+        width: 642
+        height: 900
+      alignment: 9
+      pivot: {x: 0.73, y: 0.005}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3728785243c7e304f8ed03751f6a2399
+      internalID: -1632775783
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FurnitureRuokahaluFridgeLeft_5
+      rect:
+        serializedVersion: 2
+        x: 232
+        y: 69
+        width: 634
+        height: 901
+      alignment: 9
+      pivot: {x: 0.73, y: 0.005}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 904e0244427891246a18714a1cf8f05c
+      internalID: -778946754
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FurnitureRuokahaluFridgeLeft_6
+      rect:
+        serializedVersion: 2
+        x: 938
+        y: 71
+        width: 705
+        height: 901
+      alignment: 9
+      pivot: {x: 0.75, y: 0.005}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: eb04510c0fd0d424aa7f7c6d9d1d2c3a
+      internalID: -973901635
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
     outline: []
     physicsShape: []
     bones: []
@@ -171,7 +297,14 @@ TextureImporter:
     edges: []
     weights: []
     secondaryTextures: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      FurnitureRuokahaluFridgeLeft_0: -188590495
+      FurnitureRuokahaluFridgeLeft_1: 1687522800
+      FurnitureRuokahaluFridgeLeft_2: -2055031378
+      FurnitureRuokahaluFridgeLeft_3: -1632775783
+      FurnitureRuokahaluFridgeLeft_4: 1862884917
+      FurnitureRuokahaluFridgeLeft_5: -778946754
+      FurnitureRuokahaluFridgeLeft_6: -973901635
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
