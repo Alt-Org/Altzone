@@ -74,7 +74,7 @@ namespace MenuUi.Scripts.Lobby.InLobby
                     if (roomSlot == null) continue;
 
                     roomSlot.SetServerInfo(room, alternateServerColour);
-                    Button button = buttonObject.GetComponentInChildren<Button>();
+                    Button button = roomSlot.JoinButton;
                     bool hasReplaceableBot = room.bots != null && room.bots.Count > 0;
                     bool canJoin = room.status == InviteStatus.OPEN || (room.status == InviteStatus.READY && hasReplaceableBot);
                     if (button != null)
@@ -110,7 +110,7 @@ namespace MenuUi.Scripts.Lobby.InLobby
 
         private void UpdateButton(RoomSlot slot, LobbyRoomInfo room, bool alternativeStyle, Action<string> onJoinRoom)
         {
-            Button button = slot.transform.GetComponentInChildren<Button>();
+            Button button = slot.JoinButton;
 
             button.onClick.RemoveAllListeners();
             button.interactable = room.IsOpen;

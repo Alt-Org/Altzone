@@ -20,12 +20,15 @@ namespace MenuUi.Scripts.Lobby.InLobby
         [SerializeField] private TMP_Text _roomPlayerCount;
         [SerializeField] private Image _openStatusLockImage;
         [SerializeField] private Image _backgroundImage;
+        [SerializeField] private Button _joinButton;
         [Header("GameObject references")]
         [SerializeField] private Color _mainColour;
         [SerializeField] private Color _alternativeColour;
         [Header("Sprite references")]
         [SerializeField] private Sprite _lockedSprite;
         [SerializeField] private Sprite _unlockedSprite;
+
+        public Button JoinButton { get => _joinButton; }
 
 
         /// <summary>
