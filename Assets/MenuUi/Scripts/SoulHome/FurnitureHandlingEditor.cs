@@ -84,17 +84,20 @@ public class FurnitureHandlingEditor : Editor
 
     private void DrawInteractSection()
     {
-        if (_script.Furniture.Place is not (FurniturePlacement.Floor or FurniturePlacement.FloorByWall or FurniturePlacement.FloorNonblock)) 
-        {
-            EditorGUILayout.HelpBox($"Only Floor Furniture can have interactions.", MessageType.Info);
-            return;
-        }
         EditorGUILayout.Space();
         EditorGUILayout.PropertyField(_usesAnimation);
         if (!_usesAnimation.boolValue) return;
         EditorGUILayout.Space();
         EditorGUILayout.PropertyField(_interactionStyle);
         if(_interactionStyle.enumValueIndex != (int)AnimationTriggerStyle.AvatarInteract) return;
+        else
+        {
+            if (_script.Furniture.Place is not (FurniturePlacement.Floor or FurniturePlacement.FloorByWall or FurniturePlacement.FloorNonblock))
+            {
+                EditorGUILayout.HelpBox($"Only Floor Furniture can have interactions.", MessageType.Info);
+                return;
+            }
+        }
         EditorGUILayout.PropertyField(_pattern);
         EditorGUILayout.Space();
         EditorGUI.BeginDisabledGroup(true);
