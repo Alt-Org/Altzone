@@ -41,17 +41,42 @@ PrefabInstance:
     - target: {fileID: -4477838665465569415, guid: 38ff1b40ed32bfe498bf97cd319e2494,
         type: 3}
       propertyPath: m_SpriteTilingProperty.oldSize.x
-      value: 3.453125
+      value: 2.5847952
       objectReference: {fileID: 0}
     - target: {fileID: -4477838665465569415, guid: 38ff1b40ed32bfe498bf97cd319e2494,
         type: 3}
       propertyPath: m_SpriteTilingProperty.oldSize.y
-      value: 7.133443
+      value: 5.3391814
       objectReference: {fileID: 0}
     - target: {fileID: -724820267442525664, guid: 38ff1b40ed32bfe498bf97cd319e2494,
         type: 3}
       propertyPath: _name
       value: Oven_Ruokahalu
+      objectReference: {fileID: 0}
+    - target: {fileID: -724820267442525664, guid: 38ff1b40ed32bfe498bf97cd319e2494,
+        type: 3}
+      propertyPath: _width
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: -724820267442525664, guid: 38ff1b40ed32bfe498bf97cd319e2494,
+        type: 3}
+      propertyPath: _height
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: -724820267442525664, guid: 38ff1b40ed32bfe498bf97cd319e2494,
+        type: 3}
+      propertyPath: _pattern
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: -724820267442525664, guid: 38ff1b40ed32bfe498bf97cd319e2494,
+        type: 3}
+      propertyPath: _usesAnimation
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -724820267442525664, guid: 38ff1b40ed32bfe498bf97cd319e2494,
+        type: 3}
+      propertyPath: _hasInteractionSlot
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: -724820267442525664, guid: 38ff1b40ed32bfe498bf97cd319e2494,
         type: 3}
@@ -77,6 +102,51 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 1629509093, guid: b2c94894c3a8a8245bb8fcc12ae4a846,
         type: 3}
+    - target: {fileID: -724820267442525664, guid: 38ff1b40ed32bfe498bf97cd319e2494,
+        type: 3}
+      propertyPath: customInteractionOffsets.Array.size
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: -724820267442525664, guid: 38ff1b40ed32bfe498bf97cd319e2494,
+        type: 3}
+      propertyPath: customInteractionOffsets.Array.data[0].x
+      value: -1
+      objectReference: {fileID: 0}
+    - target: {fileID: -724820267442525664, guid: 38ff1b40ed32bfe498bf97cd319e2494,
+        type: 3}
+      propertyPath: customInteractionOffsets.Array.data[0].y
+      value: -2
+      objectReference: {fileID: 0}
+    - target: {fileID: -724820267442525664, guid: 38ff1b40ed32bfe498bf97cd319e2494,
+        type: 3}
+      propertyPath: customInteractionOffsets.Array.data[1].x
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: -724820267442525664, guid: 38ff1b40ed32bfe498bf97cd319e2494,
+        type: 3}
+      propertyPath: customInteractionOffsets.Array.data[1].y
+      value: -2
+      objectReference: {fileID: 0}
+    - target: {fileID: -724820267442525664, guid: 38ff1b40ed32bfe498bf97cd319e2494,
+        type: 3}
+      propertyPath: customInteractionOffsets.Array.data[2].x
+      value: -1
+      objectReference: {fileID: 0}
+    - target: {fileID: -724820267442525664, guid: 38ff1b40ed32bfe498bf97cd319e2494,
+        type: 3}
+      propertyPath: customInteractionOffsets.Array.data[2].y
+      value: -2
+      objectReference: {fileID: 0}
+    - target: {fileID: -724820267442525664, guid: 38ff1b40ed32bfe498bf97cd319e2494,
+        type: 3}
+      propertyPath: customInteractionOffsets.Array.data[3].x
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: -724820267442525664, guid: 38ff1b40ed32bfe498bf97cd319e2494,
+        type: 3}
+      propertyPath: customInteractionOffsets.Array.data[3].y
+      value: -2
+      objectReference: {fileID: 0}
     - target: {fileID: 7323986473366213217, guid: 38ff1b40ed32bfe498bf97cd319e2494,
         type: 3}
       propertyPath: m_LocalPosition.x

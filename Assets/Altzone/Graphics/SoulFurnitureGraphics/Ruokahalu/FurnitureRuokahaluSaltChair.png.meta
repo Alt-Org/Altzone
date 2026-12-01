@@ -1,0 +1,585 @@
+fileFormatVersion: 2
+guid: 722d96c9f91d49f4b88b5b019df08316
+TextureImporter:
+  internalIDToNameTable: []
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 0
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 256
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 3
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 1
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 3
+    buildTarget: Standalone
+    maxTextureSize: 512
+    resizeAlgorithm: 0
+    textureFormat: 10
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 3
+    buildTarget: Windows Store Apps
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 3
+    buildTarget: iPhone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 3
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 3
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 3
+    buildTarget: Server
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: FurnitureRuokahaluSaltChair_0
+      rect:
+        serializedVersion: 2
+        x: 201
+        y: 1730
+        width: 363
+        height: 477
+      alignment: 9
+      pivot: {x: 0.4932173, y: 0.15158778}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1f9ef3c64f193774293158daa4211f9a
+      internalID: -775210063
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FurnitureRuokahaluSaltChair_1
+      rect:
+        serializedVersion: 2
+        x: 566
+        y: 1723
+        width: 500
+        height: 481
+      alignment: 9
+      pivot: {x: 0.5073863, y: 0.1468072}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4fc0808a466bb8946bc3490095cf051b
+      internalID: -33064345
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FurnitureRuokahaluSaltChair_2
+      rect:
+        serializedVersion: 2
+        x: 1079
+        y: 1733
+        width: 514
+        height: 495
+      alignment: 9
+      pivot: {x: 0.5167654, y: 0.1493354}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 379bd8f15ab9d5944a77fcf73f0f36fa
+      internalID: 1260221925
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FurnitureRuokahaluSaltChair_3
+      rect:
+        serializedVersion: 2
+        x: 1610
+        y: 1750
+        width: 496
+        height: 481
+      alignment: 9
+      pivot: {x: 0.50744605, y: 0.14168836}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e892722374f21914590f458a31ffd84d
+      internalID: -727532901
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FurnitureRuokahaluSaltChair_4
+      rect:
+        serializedVersion: 2
+        x: 2137
+        y: 1740
+        width: 591
+        height: 471
+      alignment: 9
+      pivot: {x: 0.53124505, y: 0.16021793}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3aca29c1cc66f9a459ad15b60d2114e4
+      internalID: 2055963906
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FurnitureRuokahaluSaltChair_5
+      rect:
+        serializedVersion: 2
+        x: 2748
+        y: 1740
+        width: 589
+        height: 467
+      alignment: 9
+      pivot: {x: 0.52299106, y: 0.16521603}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 92e54852b3cf16d47b941367c3b20e5a
+      internalID: -299729327
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FurnitureRuokahaluSaltChair_8
+      rect:
+        serializedVersion: 2
+        x: 373
+        y: 886
+        width: 326
+        height: 526
+      alignment: 9
+      pivot: {x: 0.53803223, y: 0.021322155}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c7e2b084428e8e143bcad28dc338936b
+      internalID: 313374467
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FurnitureRuokahaluSaltChair_9
+      rect:
+        serializedVersion: 2
+        x: 744
+        y: 855
+        width: 484
+        height: 547
+      alignment: 9
+      pivot: {x: 0.5137936, y: 0.0780576}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 33544cc4da264ca48a4294d9cc2b8272
+      internalID: 1314470622
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FurnitureRuokahaluSaltChair_11
+      rect:
+        serializedVersion: 2
+        x: 1210
+        y: 857
+        width: 479
+        height: 545
+      alignment: 9
+      pivot: {x: 0.5179199, y: 0.08000914}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5c61443b449e600409e796fdf954370e
+      internalID: -504872254
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FurnitureRuokahaluSaltChair_13
+      rect:
+        serializedVersion: 2
+        x: 1637
+        y: 862
+        width: 469
+        height: 550
+      alignment: 9
+      pivot: {x: 0.51423484, y: 0.14278509}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 587b5b6f8225c964ea047a5851f54c5c
+      internalID: -1896094550
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FurnitureRuokahaluSaltChair_14
+      rect:
+        serializedVersion: 2
+        x: 2116
+        y: 865
+        width: 466
+        height: 547
+      alignment: 9
+      pivot: {x: 0.51637316, y: 0.15303075}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f9bde6d60fc61184a81880ac8d6a4633
+      internalID: -1015913999
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FurnitureRuokahaluSaltChair_15
+      rect:
+        serializedVersion: 2
+        x: 2619
+        y: 865
+        width: 466
+        height: 547
+      alignment: 9
+      pivot: {x: 0.51023346, y: 0.15651801}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 180f1ffb64c7f7f49b62c024ee9ccdf8
+      internalID: -1228473712
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FurnitureRuokahaluSaltChair_22
+      rect:
+        serializedVersion: 2
+        x: 376
+        y: 121
+        width: 312
+        height: 489
+      alignment: 9
+      pivot: {x: 0.43580675, y: 0.03191209}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 152af760d138fbc40b0c99842658aeba
+      internalID: -629642990
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FurnitureRuokahaluSaltChair_23
+      rect:
+        serializedVersion: 2
+        x: 773
+        y: 68
+        width: 483
+        height: 542
+      alignment: 9
+      pivot: {x: 0.48025405, y: 0.11991609}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 43fb41996c9039342a7b07153a23ccc9
+      internalID: -719262501
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FurnitureRuokahaluSaltChair_24
+      rect:
+        serializedVersion: 2
+        x: 1195
+        y: 68
+        width: 486
+        height: 542
+      alignment: 9
+      pivot: {x: 0.49411273, y: 0.11815646}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 53d88e976954d5d46b2639e27ce78724
+      internalID: -883505234
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FurnitureRuokahaluSaltChair_25
+      rect:
+        serializedVersion: 2
+        x: 1645
+        y: 56
+        width: 482
+        height: 554
+      alignment: 9
+      pivot: {x: 0.48021322, y: 0.14019963}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 988295cfc1c81cf408f367f90cdfdc70
+      internalID: 1651953937
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FurnitureRuokahaluSaltChair_26
+      rect:
+        serializedVersion: 2
+        x: 2147
+        y: 56
+        width: 486
+        height: 554
+      alignment: 9
+      pivot: {x: 0.48626333, y: 0.13675657}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 570c6e8a9e7400e4a8434d50669393c1
+      internalID: 1173758956
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FurnitureRuokahaluSaltChair_27
+      rect:
+        serializedVersion: 2
+        x: 2640
+        y: 56
+        width: 486
+        height: 554
+      alignment: 9
+      pivot: {x: 0.4884656, y: 0.13364787}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1d934523a47944d4bac629cc7fae2339
+      internalID: 1166526903
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    nameFileIdTable:
+      FurnitureRuokahaluSaltChair_0: -775210063
+      FurnitureRuokahaluSaltChair_1: -33064345
+      FurnitureRuokahaluSaltChair_10: -700370700
+      FurnitureRuokahaluSaltChair_11: -504872254
+      FurnitureRuokahaluSaltChair_12: -578577310
+      FurnitureRuokahaluSaltChair_13: -1896094550
+      FurnitureRuokahaluSaltChair_14: -1015913999
+      FurnitureRuokahaluSaltChair_15: -1228473712
+      FurnitureRuokahaluSaltChair_16: 367346680
+      FurnitureRuokahaluSaltChair_17: 857350332
+      FurnitureRuokahaluSaltChair_18: 878923304
+      FurnitureRuokahaluSaltChair_19: -253566063
+      FurnitureRuokahaluSaltChair_2: 1260221925
+      FurnitureRuokahaluSaltChair_20: -552012125
+      FurnitureRuokahaluSaltChair_21: -231847289
+      FurnitureRuokahaluSaltChair_22: -629642990
+      FurnitureRuokahaluSaltChair_23: -719262501
+      FurnitureRuokahaluSaltChair_24: -883505234
+      FurnitureRuokahaluSaltChair_25: 1651953937
+      FurnitureRuokahaluSaltChair_26: 1173758956
+      FurnitureRuokahaluSaltChair_27: 1166526903
+      FurnitureRuokahaluSaltChair_3: -727532901
+      FurnitureRuokahaluSaltChair_4: 2055963906
+      FurnitureRuokahaluSaltChair_5: -299729327
+      FurnitureRuokahaluSaltChair_6: -140018151
+      FurnitureRuokahaluSaltChair_7: 352184584
+      FurnitureRuokahaluSaltChair_8: 313374467
+      FurnitureRuokahaluSaltChair_9: 1314470622
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

@@ -1,8 +1,10 @@
 using System.Collections;
 using System.Collections.Generic;
 using Altzone.Scripts.Model.Poco.Game;
+using Altzone.Scripts.ReferenceSheets;
 using UnityEngine;
 using UnityEngine.Rendering;
+using UnityEngine.Serialization;
 
 namespace MenuUI.Scripts.SoulHome
 {
@@ -14,6 +16,19 @@ namespace MenuUI.Scripts.SoulHome
             Left,
             Right,
             Back
+        }
+        public enum InteractionPattern
+        {
+            Surround,     // All surrounding slots
+            FrontRow,     // All slots along the "front" width
+            Custom
+        }
+
+        public enum AnimationTriggerStyle
+        {
+            AvatarInteract,     // All surrounding slots
+            Click,     // All slots along the "front" width
+            Loop
         }
 
         [SerializeField]
@@ -49,7 +64,46 @@ namespace MenuUI.Scripts.SoulHome
         private FurnitureSlot _slot;
         private FurnitureSlot _tempSlot;
 
-        public Furniture Furniture { get => _furniture; set => _furniture = value; }
+        [SerializeField, FormerlySerializedAs("_hasInteractionSlot")]
+        private bool _usesAnimation = false;
+
+        [SerializeField] private AnimationTriggerStyle _interactionStyle = AnimationTriggerStyle.AvatarInteract;
+        [SerializeField] private InteractionPattern _pattern = InteractionPattern.FrontRow;
+        private bool _interactInProgress = false;
+        private SoulHomeAvatarController _interactCharacter = null;
+
+        public List<FurnitureSlot> AssignedInteractionSlots { get; private set; } = new List<FurnitureSlot>();
+        private List<FurnitureSlot> TempInteractionSlots { get; set; } = new List<FurnitureSlot>();
+        private List<FurnitureSlot> OldInteractionSlots { get; set; } = new List<FurnitureSlot>();
+
+        [HideInInspector]
+        public List<Vector2Int> customInteractionOffsets = new List<Vector2Int>();
+
+        [Header("Dimensions (Edit Mode Configurations)")]
+        [SerializeField] private int _width = 1;
+        [SerializeField] private int _height = 1;
+
+        public int Width => _width;
+        public int Height => _height;
+        public Furniture Furniture
+        {
+            get
+            {
+                if(_furniture == null || string.IsNullOrEmpty(_furniture.Name))
+                {
+                    GameFurniture furniture = null;
+                    furniture= StorageFurnitureReference.Instance.GetGameFurniture(_name);
+                    Debug.LogWarning(furniture);
+                    if (furniture == null)
+                    {
+                        return null;
+                    }
+                    _furniture = new(furniture);
+                }
+                return _furniture;
+        }
+            set => _furniture = value;
+        }
         public Vector2 Position { get => _position; set => _position = value; }
         public FurnitureSlot Slot { get => _slot;
             set
@@ -82,6 +136,12 @@ namespace MenuUI.Scripts.SoulHome
         public Sprite FurnitureSpriteLeft { get => _furnitureSpriteLeft; set { if (!Application.isPlaying) _furnitureSpriteLeft = value; } }
         public Sprite FurnitureSpriteBack { get => _furnitureSpriteBack; set { if (!Application.isPlaying) _furnitureSpriteBack = value; } }
         public bool SpriteCanBeFlipped { get => _spriteCanBeFlipped;}
+
+        public bool HasInteractionSlot => _usesAnimation && _interactionStyle is AnimationTriggerStyle.AvatarInteract;
+        public AnimationTriggerStyle InteractionStyle => _interactionStyle;
+
+        public bool InteractInProgress { get => _interactInProgress; }
+        public InteractionPattern Pattern { get => _pattern; }
 
         public delegate void FurnitureRotated(Direction direction);
         public event FurnitureRotated OnFurnitureRotated;
@@ -128,6 +188,10 @@ namespace MenuUI.Scripts.SoulHome
 
         public Vector3Int GetFurnitureSize()
         {
+            if (Furniture == null)
+            {
+                return new Vector3Int(_width, _height, 0);
+            }
             if (Furniture.IsRotated) return Furniture.GetFurnitureSizeRotated();
             return Furniture.GetFurnitureNormalSize();
         }
@@ -156,24 +220,28 @@ namespace MenuUI.Scripts.SoulHome
 
             if (_furniture != null && _furniture.Place is FurniturePlacement.FloorByWall)
             {
-                float height = slot.height * Furniture.GetFurnitureSize().y;
                 if (_tempSpriteDirection is Direction.Left)
                 {
                     FurnitureSlot topSlot = slot.RoomData.GetFurnitureSlot(slot.furnitureGrid,slot.row - Furniture.GetFurnitureSize().y + 1, slot.column);
                     position.x = topSlot.transform.position.x - slot.transform.position.x - topSlot.width / 2;
+                    float offset = topSlot.transform.position.y - slot.transform.position.y;
+                    position.y = (topSlot.height / 2) + offset;
                 }
                 else if (_tempSpriteDirection is Direction.Right)
                 {
                     FurnitureSlot topSlot = slot.RoomData.GetFurnitureSlot(slot.furnitureGrid, slot.row - Furniture.GetFurnitureSize().y+1, slot.column + Furniture.GetFurnitureSize().x-1);
                     position.x = topSlot.transform.position.x - slot.transform.position.x + topSlot.width / 2;
+                    float offset = topSlot.transform.position.y - slot.transform.position.y;
+                    position.y = (topSlot.height / 2) + offset;
                 }
                 else
                 {
                     FurnitureSlot topSlot = slot.RoomData.GetFurnitureSlot(slot.furnitureGrid, slot.row - Furniture.GetFurnitureSize().y+1, slot.column);
                     width = topSlot.width * Furniture.GetFurnitureSize().x;
                     position.x = (width / 2) - topSlot.width / 2;
+                    float offset = topSlot.transform.position.y - slot.transform.position.y;
+                    position.y = (topSlot.height / 2) + offset;
                 }
-                position.y = -1 * (slot.height / 2) + height;
             }
             else
             {
@@ -251,6 +319,7 @@ namespace MenuUI.Scripts.SoulHome
         /// </summary>
         public void RotateFurniture()
         {
+            StoreInteractionSlots();
             if(_tempSpriteDirection == Direction.Front)
             {
                 if (_furnitureSpriteRight != null || (_spriteCanBeFlipped && _furnitureSpriteLeft != null)) _tempSpriteDirection = Direction.Right;
@@ -364,6 +433,169 @@ namespace MenuUI.Scripts.SoulHome
         public void SaveDirection()
         {
             _spriteDirection = _tempSpriteDirection;
+        }
+
+        public void ClearInteractionSlots()
+        {
+            foreach (var slot in TempInteractionSlots)
+            {
+                slot.IsReserved = false;
+                slot.InteractionOwner = null;
+                slot.ClearValidity();
+            }
+            TempInteractionSlots.Clear();
+        }
+
+        public void AddInteractionSlot(FurnitureSlot slot)
+        {
+            if (!TempInteractionSlots.Contains(slot))
+            {
+                slot.IsReserved = true;
+                TempInteractionSlots.Add(slot);
+            }
+        }
+        public void StoreInteractionSlots()
+        {
+            if (OldInteractionSlots == null)
+            {
+                OldInteractionSlots = new(AssignedInteractionSlots);
+                AssignedInteractionSlots.Clear();
+            }
+        }
+
+        public void ResetInteractionSlots()
+        {
+            AssignedInteractionSlots = new(OldInteractionSlots);
+            TempInteractionSlots = new(AssignedInteractionSlots);
+
+            foreach (var slot in OldInteractionSlots)
+            {
+                if (slot.InteractionOwner == this)
+                {
+                    slot.IsReserved = false;
+                    slot.InteractionOwner = null;
+                    slot.ClearValidity();
+                }
+            }
+
+            OldInteractionSlots = null;
+
+            foreach (var slot in AssignedInteractionSlots)
+            {
+                if(slot.InteractionOwner == this)
+                {
+                    slot.IsReserved = true;
+                    slot.InteractionOwner = this;
+                    slot.ClearValidity();
+                }
+            }
+        }
+
+        public void SaveInteractionSlots()
+        {
+            AssignedInteractionSlots = new(TempInteractionSlots);
+
+            foreach (var slot in OldInteractionSlots)
+            {
+                if (slot.InteractionOwner == this)
+                {
+                    slot.IsReserved = false;
+                    slot.InteractionOwner = null;
+                    slot.ClearValidity();
+                }
+            }
+
+            OldInteractionSlots = null;
+
+            foreach (var slot in AssignedInteractionSlots)
+            {
+                if (slot.InteractionOwner == this)
+                {
+                    slot.IsReserved = true;
+                    slot.InteractionOwner = this;
+                    slot.ClearValidity();
+                }
+            }
+        }
+
+        //Get closest interaction slot for npc to path to
+        public FurnitureSlot GetClosestInteractionSlot(Vector3 npcPosition)
+        {
+            if (_interactionStyle is AnimationTriggerStyle.Click || AssignedInteractionSlots == null || AssignedInteractionSlots.Count == 0)
+                return null;
+
+            FurnitureSlot closest = null;
+            float minDistance = float.MaxValue;
+
+            foreach (var slot in AssignedInteractionSlots)
+            {
+                float dist = Vector3.Distance(npcPosition, slot.transform.position);
+                if (dist < minDistance)
+                {
+                    minDistance = dist;
+                    closest = slot;
+                }
+            }
+            return closest;
+        }
+
+        public void SetInteractCharacter(SoulHomeAvatarController avatar)
+        {
+            _interactInProgress = true;
+            _interactCharacter = avatar;
+        }
+
+        public void FreeInteractCharacter()
+        {
+            _interactInProgress = false;
+            _interactCharacter = null;
+        }
+
+        public void StartInteract(SoulHomeAvatarController controller)
+        {
+            if (_interactCharacter != controller) return;
+            if(_interactionStyle is AnimationTriggerStyle.AvatarInteract)
+            StartCoroutine(InteractRoutine(controller));
+        }
+
+        private IEnumerator InteractRoutine(SoulHomeAvatarController controller)
+        {
+            SoulHomeFurnitureAnimator animator = GetComponent<SoulHomeFurnitureAnimator>();
+            bool useAvatar = false;
+            if (animator != null)
+            {
+                animator.TriggerAnimation(AnimationTriggerStyle.AvatarInteract);
+            }
+            else
+            {
+                useAvatar = true;
+            }
+
+            if (useAvatar)
+            {
+                float timeStart = Time.time;
+                GameObject original = controller.gameObject;
+                original.SetActive(false);
+
+                GameObject dummy = Instantiate(original);
+                dummy.SetActive(true);
+
+                dummy.transform.SetParent(this.transform, true);
+                dummy.transform.localPosition = Vector3.zero;
+
+                Animator dummyAnim = dummy.GetComponentInChildren<Animator>();
+                //dummyAnim.Play("");
+
+                //yield return new WaitForEndOfFrame(); // Wait for animator to update
+                //float animLength = dummyAnim.GetCurrentAnimatorStateInfo(0).length;
+                //yield return new WaitForSeconds(animLength);
+
+                //Temporary
+                yield return new WaitUntil(() => timeStart+10 < Time.time || !_interactInProgress);
+                if(_interactInProgress) FreeInteractCharacter();
+                Destroy(dummy);
+                original.SetActive(true);
+            }
         }
 
         public void SetOutline(bool outline)

@@ -94,7 +94,7 @@ namespace MenuUI.Scripts.SoulHome
         public Room RoomInfo { get => _roomInfo;}
         public int SlotRows { get => _slotRows;}
         public int SlotColumns { get => _slotColumns;}
-        public GridNode[,] Grid { get => _grid;}
+        public GridNode[,] MovementGrid { get => _grid;}
         public List<Vector2Int> WalkableSlots { get => _walkableSlots;}
         public SoulHomeController Controller { get => _controller;}
 
@@ -669,7 +669,7 @@ namespace MenuUI.Scripts.SoulHome
 
 
             if(check == null) check = CheckFurniturePosition(row, column, gridtoCheck, furniture.Furniture);
-            SetSlotValidity(row, column, gridtoCheck, furniture.Furniture, (bool)check);
+            SetSlotValidity(row, column, gridtoCheck, furniture, (bool)check);
             return (bool)check;
         }
 
@@ -756,6 +756,7 @@ namespace MenuUI.Scripts.SoulHome
         }
         public void MoveFurniture(int row, int column, FurnitureGrid grid, GameObject furniture, bool hover)
         {
+            FurnitureHandling handling = furniture.GetComponent<FurnitureHandling>();
             if (!hover) {
                 Debug.Log("Set:"+row + ":" + column);
                 Vector3Int furnitureSize = furniture.GetComponent<FurnitureHandling>().GetFurnitureSize();
@@ -861,6 +862,75 @@ namespace MenuUI.Scripts.SoulHome
                 {
                     furniture.GetComponent<FurnitureHandling>().TempSlot = _ceilingFurniturePoints.GetChild(row).GetChild(column).GetComponent<FurnitureSlot>();
                 }
+
+                if (grid is FurnitureGrid.Floor && handling.HasInteractionSlot)
+                {
+                    Transform targetGrid = GetTargetGrid(grid);
+                    handling.ClearInteractionSlots();
+
+                    if (handling.Pattern is FurnitureHandling.InteractionPattern.Custom)
+                        foreach (Vector2Int offset in handling.customInteractionOffsets)
+                        {
+                            Vector2Int target = CorrectInteractOffset(offset, furnitureSize, new(column, row), handling.TempSpriteDirection);
+
+                            SaveSlot(target.x, target.y, handling, targetGrid);
+                        }
+                    else if (handling.Pattern is FurnitureHandling.InteractionPattern.FrontRow)
+                    {
+                        for (int i = 0; i < handling.Furniture.FurnitureSize.x; i++)
+                        {
+                            Vector2Int offset = new(i, -handling.Furniture.FurnitureSize.z);
+                            Vector2Int target = CorrectInteractOffset(offset, furnitureSize, new(column, row), handling.TempSpriteDirection);
+
+                            SaveSlot(target.x, target.y, handling, targetGrid);
+                        }
+                    }
+                    else if (handling.Pattern is FurnitureHandling.InteractionPattern.Surround)
+                    {
+                        Vector2Int offset;
+                        Vector2Int target;
+                        for (int i = 0; i < handling.Furniture.FurnitureSize.x; i++)
+                        {
+                            offset = new(i, -handling.Furniture.FurnitureSize.z);
+                            target = CorrectInteractOffset(offset, furnitureSize, new(column, row), handling.TempSpriteDirection);
+
+                            SaveSlot(target.x, target.y, handling, targetGrid);
+
+                            offset = new(i, 1);
+                            target = CorrectInteractOffset(offset, furnitureSize, new(column, row), handling.TempSpriteDirection);
+
+                            SaveSlot(target.x, target.y, handling, targetGrid);
+                        }
+                        for (int i = 0; i < handling.Furniture.FurnitureSize.z; i++)
+                        {
+                            offset = new(-1, -i);
+                            target = CorrectInteractOffset(offset, furnitureSize, new(column, row), handling.TempSpriteDirection);
+
+                            SaveSlot(target.x, target.y, handling, targetGrid);
+
+                            offset = new(handling.Furniture.FurnitureSize.x, -i);
+                            target = CorrectInteractOffset(offset, furnitureSize, new(column, row), handling.TempSpriteDirection);
+
+                            SaveSlot(target.x, target.y, handling, targetGrid);
+                        }
+                        offset = new(-1, 1);
+                        target = CorrectInteractOffset(offset, furnitureSize, new(column, row), handling.TempSpriteDirection);
+
+                        SaveSlot(target.x, target.y, handling, targetGrid);
+                        offset = new(-1, -handling.Furniture.FurnitureSize.z);
+                        target = CorrectInteractOffset(offset, furnitureSize, new(column, row), handling.TempSpriteDirection);
+
+                        SaveSlot(target.x, target.y, handling, targetGrid);
+                        offset = new(handling.Furniture.FurnitureSize.x, 1);
+                        target = CorrectInteractOffset(offset, furnitureSize, new(column, row), handling.TempSpriteDirection);
+
+                        SaveSlot(target.x, target.y, handling, targetGrid);
+                        offset = new(handling.Furniture.FurnitureSize.x, -handling.Furniture.FurnitureSize.z);
+                        target = CorrectInteractOffset(offset, furnitureSize, new(column, row), handling.TempSpriteDirection);
+
+                        SaveSlot(target.x, target.y, handling, targetGrid);
+                    }
+                }
             }
             if (furniture.GetComponent<FurnitureHandling>().Furniture.Place is FurniturePlacement.Floor or FurniturePlacement.FloorByWall or FurniturePlacement.FloorNonblock)
             {
@@ -912,6 +982,9 @@ namespace MenuUI.Scripts.SoulHome
                         //    ", Slot " + hit2.collider.GetComponent<FurnitureSlot>().row +":"+ hit2.collider.GetComponent<FurnitureSlot>().column);
                         GameObject slot = hit2.collider.gameObject;
                         FurnitureHandling furnitureInfo = furniture.GetComponent<FurnitureHandling>();
+                        furnitureInfo.StoreInteractionSlots();
+                        furnitureInfo.ClearInteractionSlots();
+                        furnitureInfo.FreeInteractCharacter();
                         FurnitureGrid gridToCheck = FurnitureGrid.None;
                         if (slot.CompareTag("FloorFurnitureSlot") && furnitureInfo.Furniture.Place is FurniturePlacement.Floor or FurniturePlacement.FloorByWall or FurniturePlacement.FloorNonblock)
                             {
@@ -1019,8 +1092,9 @@ namespace MenuUI.Scripts.SoulHome
 
         }
 
-        private void SetSlotValidity(int row, int column, FurnitureGrid grid, Furniture furniture, bool check)
+        private void SetSlotValidity(int row, int column, FurnitureGrid grid, FurnitureHandling handling, bool check)
         {
+            Furniture furniture = handling.Furniture;
             Vector3Int furnitureSize = furniture.GetFurnitureSize();
 
             int startRow;
@@ -1032,6 +1106,10 @@ namespace MenuUI.Scripts.SoulHome
 
             startRow = row - (furnitureSize.y - 1);
             endColumn = column + (furnitureSize.x - 1);
+
+            Transform targetGrid = GetTargetGrid(grid);
+
+            if (targetGrid == null) return;
 
             for (int i = startRow; i <= row; i++)
             {
@@ -1068,25 +1146,20 @@ namespace MenuUI.Scripts.SoulHome
                     }
                     if (furniture.Place is FurniturePlacement.Floor or FurniturePlacement.FloorByWall or FurniturePlacement.FloorNonblock)
                     {
-                        _floorFurniturePoints.GetChild(i).GetChild(j).GetComponent<FurnitureSlot>().SetValidity(check);
-                        _currentSlotValidity.Add(_floorFurniturePoints.GetChild(i).GetChild(j).GetComponent<FurnitureSlot>());
+                        targetGrid.GetChild(i).GetChild(j).GetComponent<FurnitureSlot>().SetValidity(check);
+                        _currentSlotValidity.Add(targetGrid.GetChild(i).GetChild(j).GetComponent<FurnitureSlot>());
                     }
                     else if (furniture.Place is FurniturePlacement.Wall)
                     {
                         if (grid is FurnitureGrid.BackWall)
                         {
-                            _wallBackFurniturePoints.GetChild(i).GetChild(j).GetComponent<FurnitureSlot>().SetValidity(check);
-                            _currentSlotValidity.Add(_wallBackFurniturePoints.GetChild(i).GetChild(j).GetComponent<FurnitureSlot>());
+                            targetGrid.GetChild(i).GetChild(j).GetComponent<FurnitureSlot>().SetValidity(check);
+                            _currentSlotValidity.Add(targetGrid.GetChild(i).GetChild(j).GetComponent<FurnitureSlot>());
                         }
-                        if (grid is FurnitureGrid.RightWall)
+                        if (grid is FurnitureGrid.RightWall or FurnitureGrid.LeftWall)
                         {
-                            _wallRightFurniturePoints.GetChild(j).GetChild(i).GetComponent<FurnitureSlot>().SetValidity(check);
-                            _currentSlotValidity.Add(_wallRightFurniturePoints.GetChild(j).GetChild(i).GetComponent<FurnitureSlot>());
-                        }
-                        if (grid is FurnitureGrid.LeftWall)
-                        {
-                            _wallLeftFurniturePoints.GetChild(j).GetChild(i).GetComponent<FurnitureSlot>().SetValidity(check);
-                            _currentSlotValidity.Add(_wallLeftFurniturePoints.GetChild(j).GetChild(i).GetComponent<FurnitureSlot>());
+                            targetGrid.GetChild(j).GetChild(i).GetComponent<FurnitureSlot>().SetValidity(check);
+                            _currentSlotValidity.Add(targetGrid.GetChild(j).GetChild(i).GetComponent<FurnitureSlot>());
                         }
                     }
                     else if (furniture.Place is FurniturePlacement.Ceiling)
@@ -1094,6 +1167,135 @@ namespace MenuUI.Scripts.SoulHome
                         /*if (_wallFurniturePoints.GetChild(i).GetChild(j).GetComponent<FurnitureSlot>().SetValidity(check)*/
                     }
                 }
+            }
+
+            if (grid is FurnitureGrid.Floor && handling.HasInteractionSlot)
+            {
+                if(handling.Pattern is FurnitureHandling.InteractionPattern.Custom)
+                    foreach (Vector2Int offset in handling.customInteractionOffsets)
+                    {
+                        Vector2Int target = CorrectInteractOffset(offset, furnitureSize, new(column, row), handling.TempSpriteDirection);
+
+                        HighlightSlot(targetGrid, target.x, target.y, handling, check);
+                    }
+                else if(handling.Pattern is FurnitureHandling.InteractionPattern.FrontRow)
+                {
+                    for (int i = 0; i < handling.Furniture.FurnitureSize.x ;i++)
+                    {
+                        Vector2Int offset = new(i, -handling.Furniture.FurnitureSize.z);
+                        Vector2Int target = CorrectInteractOffset(offset, furnitureSize, new(column, row), handling.TempSpriteDirection);
+
+                        HighlightSlot(targetGrid, target.x, target.y, handling, check);
+                    }
+                }
+                else if (handling.Pattern is FurnitureHandling.InteractionPattern.Surround)
+                {
+                    Vector2Int offset;
+                    Vector2Int target;
+                    for (int i = 0; i < handling.Furniture.FurnitureSize.x; i++)
+                    {
+                        offset = new(i, -handling.Furniture.FurnitureSize.z);
+                        target = CorrectInteractOffset(offset, furnitureSize, new(column, row), handling.TempSpriteDirection);
+
+                        HighlightSlot(targetGrid, target.x, target.y, handling, check);
+
+                        offset = new(i, 1);
+                        target = CorrectInteractOffset(offset, furnitureSize, new(column, row), handling.TempSpriteDirection);
+
+                        HighlightSlot(targetGrid, target.x, target.y, handling, check);
+                    }
+                    for (int i = 0; i < handling.Furniture.FurnitureSize.z; i++)
+                    {
+                        offset = new(-1, -i);
+                        target = CorrectInteractOffset(offset, furnitureSize, new(column, row), handling.TempSpriteDirection);
+
+                        HighlightSlot(targetGrid, target.x, target.y, handling, check);
+
+                        offset = new(handling.Furniture.FurnitureSize.x, -i);
+                        target = CorrectInteractOffset(offset, furnitureSize, new(column, row), handling.TempSpriteDirection);
+
+                        HighlightSlot(targetGrid, target.x, target.y, handling, check);
+                    }
+                    offset = new(-1, 1);
+                    target = CorrectInteractOffset(offset, furnitureSize, new(column, row), handling.TempSpriteDirection);
+
+                    HighlightSlot(targetGrid, target.x, target.y, handling, check);
+                    offset = new(-1, -handling.Furniture.FurnitureSize.z);
+                    target = CorrectInteractOffset(offset, furnitureSize, new(column, row), handling.TempSpriteDirection);
+
+                    HighlightSlot(targetGrid, target.x, target.y, handling, check);
+                    offset = new(handling.Furniture.FurnitureSize.x, 1);
+                    target = CorrectInteractOffset(offset, furnitureSize, new(column, row), handling.TempSpriteDirection);
+
+                    HighlightSlot(targetGrid, target.x, target.y, handling, check);
+                    offset = new(handling.Furniture.FurnitureSize.x, -handling.Furniture.FurnitureSize.z);
+                    target = CorrectInteractOffset(offset, furnitureSize, new(column, row), handling.TempSpriteDirection);
+
+                    HighlightSlot(targetGrid, target.x, target.y, handling, check);
+                }
+            }
+        }
+
+        private Vector2Int CorrectInteractOffset(Vector2Int offset, Vector3Int furnitureSize, Vector2Int slot, FurnitureHandling.Direction direction)
+        {
+            Vector2Int rotatedOffset = offset;
+
+            switch (direction)
+            {
+                case FurnitureHandling.Direction.Front:
+                    rotatedOffset = new Vector2Int(offset.x, -offset.y - furnitureSize.y + 1);
+                    break;
+
+                case FurnitureHandling.Direction.Right:
+                    rotatedOffset = new Vector2Int(offset.y + furnitureSize.x - 1, -offset.x);
+                    break;
+
+                case FurnitureHandling.Direction.Back:
+                    rotatedOffset = new Vector2Int(-offset.x + furnitureSize.x - 1, -offset.y - (furnitureSize.y - 1));
+                    break;
+
+                case FurnitureHandling.Direction.Left:
+                    rotatedOffset = new Vector2Int(-offset.y, offset.x - (furnitureSize.y - 1));
+                    break;
+            }
+
+            int targetCol = slot.x + rotatedOffset.x;
+            int targetRow = slot.y + rotatedOffset.y;
+
+            return new(targetCol, targetRow);
+        }
+
+        private void HighlightSlot(Transform grid, int col, int row, FurnitureHandling handling, bool check)
+        {
+            if (col >= 0 && col < SlotColumns && row >= 0 && row < SlotRows)
+            {
+                FurnitureSlot interactSlot = grid.GetChild(row).GetChild(col).GetComponent<FurnitureSlot>();
+
+                bool overlapsFurniture = interactSlot.SlotOwner != null && interactSlot.SlotOwner != handling;
+                bool overlapsInteract = interactSlot.InteractionOwner != null && interactSlot.InteractionOwner != handling;
+
+                bool isValid = !overlapsFurniture && !overlapsInteract && check;
+
+
+                if (isValid)
+                {
+                    interactSlot.SetValidity(isValid, true);
+                }
+                else if (!isValid)
+                {
+                    interactSlot.SetValidity(false, true);
+                }
+                AddToValidityList(interactSlot);
+            }
+        }
+
+        private void SaveSlot(int col, int row, FurnitureHandling handling, Transform grid)
+        {
+            if (col >= 0 && col < SlotColumns && row >= 0 && row < SlotRows)
+            {
+                FurnitureSlot slot = grid.GetChild(row).GetChild(col).GetComponent<FurnitureSlot>();
+                handling.AddInteractionSlot(slot);
+                slot.InteractionOwner = handling;
             }
         }
 
@@ -1104,6 +1306,30 @@ namespace MenuUI.Scripts.SoulHome
                 slot.ClearValidity();
             }
             _currentSlotValidity.Clear();
+        }
+
+        public Transform GetTargetGrid(FurnitureGrid grid)
+        {
+            Transform targetGrid = null;
+            switch (grid)
+            {
+                case FurnitureGrid.Floor:
+                    targetGrid = _floorFurniturePoints;
+                    break;
+                case FurnitureGrid.BackWall:
+                    targetGrid = _wallBackFurniturePoints;
+                    break;
+                case FurnitureGrid.RightWall:
+                    targetGrid = _wallRightFurniturePoints;
+                    break;
+                case FurnitureGrid.LeftWall:
+                    targetGrid = _wallLeftFurniturePoints;
+                    break;
+                case FurnitureGrid.Ceiling:
+                    targetGrid = _ceilingFurniturePoints;
+                    break;
+            }
+            return targetGrid;
         }
 
         public FurnitureSlot GetFurnitureSlot(FurnitureGrid grid,int row, int column)
@@ -1204,6 +1430,14 @@ namespace MenuUI.Scripts.SoulHome
                 furniture.transform.SetParent(_ceilingFurniturePoints.GetChild(prevRow).GetChild(prevColumn));
             }
             furniture.GetComponent<FurnitureHandling>().SetScale();
+        }
+
+        private void AddToValidityList(FurnitureSlot slot)
+        {
+            if (slot != null && !_currentSlotValidity.Contains(slot))
+            {
+                _currentSlotValidity.Add(slot);
+            }
         }
     }
 }
