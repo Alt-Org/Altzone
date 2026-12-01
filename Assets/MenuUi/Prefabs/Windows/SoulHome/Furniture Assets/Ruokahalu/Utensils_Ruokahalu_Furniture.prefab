@@ -50,6 +50,16 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -724820267442525664, guid: 38ff1b40ed32bfe498bf97cd319e2494,
         type: 3}
+      propertyPath: _usesAnimation
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -724820267442525664, guid: 38ff1b40ed32bfe498bf97cd319e2494,
+        type: 3}
+      propertyPath: _interactionStyle
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: -724820267442525664, guid: 38ff1b40ed32bfe498bf97cd319e2494,
+        type: 3}
       propertyPath: _furnitureSpriteLeft
       value: 
       objectReference: {fileID: 1194871455, guid: 54885701c542fdb4c941ade662cdf2e1,
@@ -151,5 +161,61 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 7560384329901659850, guid: 38ff1b40ed32bfe498bf97cd319e2494,
+        type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 3102004674468611571}
+    - targetCorrespondingSourceObject: {fileID: 7560384329901659850, guid: 38ff1b40ed32bfe498bf97cd319e2494,
+        type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7991324734881083655}
   m_SourcePrefab: {fileID: 100100000, guid: 38ff1b40ed32bfe498bf97cd319e2494, type: 3}
+--- !u!1 &4348317004258277318 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7560384329901659850, guid: 38ff1b40ed32bfe498bf97cd319e2494,
+    type: 3}
+  m_PrefabInstance: {fileID: 6103417887105294604}
+  m_PrefabAsset: {fileID: 0}
+--- !u!95 &3102004674468611571
+Animator:
+  serializedVersion: 5
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4348317004258277318}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 406ac1b7b3f922e428f5949d8428a18a, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &7991324734881083655
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4348317004258277318}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 423b0c0cfc776f4428994353ae2644e3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _animator: {fileID: 3102004674468611571}
+  _frontAnimation: {fileID: 7400000, guid: 81f7d62de81570c45a0639da861b45b8, type: 2}
+  _leftAnimation: {fileID: 7400000, guid: 6800cbd23f6cd064d8a9c38bfa398921, type: 2}
+  _rightAnimation: {fileID: 7400000, guid: 63aa09d02ed9eb947a695d3dead2b6dd, type: 2}
+  _frontResetAnimation: {fileID: 7400000, guid: 34f43af50fe395b449595a160723279f,
+    type: 2}
+  _leftResetAnimation: {fileID: 7400000, guid: 8339c7dc020e47344bfba1180ef2fbe3, type: 2}
+  _rightResetAnimation: {fileID: 7400000, guid: 80cc1e4a14ac9a44482d5e74bfb27cb3,
+    type: 2}
