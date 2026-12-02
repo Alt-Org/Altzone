@@ -31,6 +31,12 @@ namespace MenuUi.Scripts.Lobby.InRoom
             {
                 throw new UnityException($"invalid positionIndex: {positionIndex}");
             }
+            if (LobbyManager.IsServerCustomMatchmakingActive)
+            {
+                int serverPosition = ToServerPosition(positionIndex);
+                if (serverPosition >= 0) LobbyManager.Instance.RequestServerCustomPosition(serverPosition);
+                return;
+            }
             this.Publish(new LobbyManager.ReadyToggleEvent(PositionMap[positionIndex], false));
             this.Publish(new LobbyManager.PlayerPosEvent(PositionMap[positionIndex]));
         }
@@ -42,6 +48,12 @@ namespace MenuUi.Scripts.Lobby.InRoom
             {
                 throw new UnityException($"invalid positionIndex: {positionIndex}");
             }
+            if (LobbyManager.IsServerCustomMatchmakingActive)
+            {
+                int serverPosition = ToServerPosition(positionIndex);
+                if (serverPosition >= 0) LobbyManager.Instance.RequestServerCustomBot(serverPosition);
+                return;
+            }
             this.Publish(new LobbyManager.BotToggleEvent(PositionMap[positionIndex], value));
         }
 
@@ -52,7 +64,21 @@ namespace MenuUi.Scripts.Lobby.InRoom
             {
                 throw new UnityException($"invalid positionIndex: {positionIndex}");
             }
+            if (LobbyManager.IsServerCustomMatchmakingActive)
+            {
+                LobbyManager.Instance.RequestServerCustomReady();
+                return;
+            }
             this.Publish(new LobbyManager.ReadyToggleEvent(PositionMap[positionIndex], value));
+        }
+
+        private static int ToServerPosition(int uiPosition)
+        {
+            if (LobbyManager.CurrentServerMatchmakingRoom?.teamSize == 1)
+            {
+                return uiPosition == 0 ? 0 : uiPosition == 2 ? 1 : -1;
+            }
+            return uiPosition;
         }
 
         [System.Serializable]
