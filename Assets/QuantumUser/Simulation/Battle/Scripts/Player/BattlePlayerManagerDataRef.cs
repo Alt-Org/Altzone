@@ -1,6 +1,6 @@
 //! @file BattlePlayerManagerDataRef.cs
 //! <summary>
-//! Contains @cref{Battle.QSimulation.Game,BattleEntityManager.Data} private class which is used internally by
+//! Contains @cref{Battle.QSimulation.Player,BattlePlayerManager.Data} private class which is used internally by
 //! @cref{Battle.QSimulation.Game,BattleEntityManager} to access <b>%Player</b> related <b>%Data</b>.
 //! </summary>
 
@@ -17,7 +17,7 @@ namespace Battle.QSimulation.Player
     public unsafe partial class BattlePlayerManager
     {
         /// <summary>
-        /// Private class used internally by <see cref="BattlePlayerManager"/> for accessing <b>%Player</b> related <b>%Data</b>.
+        /// Private class used internally by <see cref="BattlePlayerManager"/> for accessing <b>%Data</b> related to <b>%Players</b>.
         /// </summary>
         ///
         /// This class handles both constant **%Data** access that is not affected by the current state of the game and **%Data** access that is affected by it.<br/>
@@ -63,7 +63,7 @@ namespace Battle.QSimulation.Player
 
             //! @anchor BattlePlayerManager-Data-PlayerCountMethods
             //! @name Player Count Methods
-            //! Methods for retrieving and setting the %Player Count
+            //! Methods for **Retrieving** and **Setting** the %Player Count
             //! @{
             #region PlayerCount Methods
 
@@ -91,7 +91,7 @@ namespace Battle.QSimulation.Player
 
             //! @anchor BattlePlayerManager-Data-PlayerIndexMethods
             //! @name Player Index Methods
-            //! Methods for retrieving the @ref BattlePlayerManager-PlayerIndex "{Player Index}"
+            //! Methods for **Retrieving** the @ref BattlePlayerManager-PlayerIndex "{Player Index}"
             //! @{
             #region PlayerIndex Methods
 
@@ -146,7 +146,7 @@ namespace Battle.QSimulation.Player
 
             //! @anchor BattlePlayerManager-Data-PlayerSlotMethods
             //! @name Player Slot and Team Methods
-            //! Methods for retrieving [{Player Slots and Teams}](#page-concepts-player-slots-teams).
+            //! Methods for **Retrieving** [{Player Slots and Teams}](#page-concepts-player-slots-teams) related data.
             //! @{
             #region Slot and Team Methods
 
@@ -261,7 +261,7 @@ namespace Battle.QSimulation.Player
 
             //! @anchor BattlePlayerManager-Data-PlayerDataMethods
             //! @name PlayerData Methods
-            //! Methods for retrieving [{Player Data}](#page-concepts-player-data).
+            //! Methods for **Retrieving** [{Player Data}](#page-concepts-player-data).
             //! @{
             #region PlayerData Methods
 

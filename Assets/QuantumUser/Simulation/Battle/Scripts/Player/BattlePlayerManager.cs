@@ -367,6 +367,10 @@ namespace Battle.QSimulation.Player
             }
         }
 
+        //! @anchor BattlePlayerManager-StaticMethods-CharacterSpawnDespawn
+        //! @name Character Spawn/Despawn Methods
+        //! Methods for **Spawning** and **Despawning** [{Player Character Entities}](#page-concepts-player-character-and-shield-entity).
+        //! @{
         #region Public - Static Methods - Spawn/Despawn
 
         /// <summary>
@@ -492,6 +496,13 @@ namespace Battle.QSimulation.Player
         }
 
         #endregion Public - Static Methods - Spawn/Despawn
+        //! @}
+
+        //! @anchor BattlePlayerManager-StaticMethods-SlotsAndTeams
+        //! @name Player Slot and Team Methods
+        //! Methods for **Retrieving** [{Player Slots and Teams}](#page-concepts-player-slots-teams) related data.
+        //! @{
+        #region Public - Static Methods - Slots and Teams
 
         /// <summary>
         /// Retrieves the <b>{%Player Slot}</b> corresponding to the given <paramref name="playerRef"/>.
@@ -541,6 +552,15 @@ namespace Battle.QSimulation.Player
         /// <returns>The <b>{TeamNumber}</b> of the <b>{Opposing Team}</b>.</returns>
         public static BattleTeamNumber GetOpposingTeam(BattleTeamNumber team) => Data.GetOpposingTeam(team);
 
+        #endregion Public - Static Methods - Slots and Teams
+        //! @}
+
+        //! @anchor BattlePlayerManager-StaticMethods-PlayerData
+        //! @name Player Data Methods
+        //! Methods for **Retrieving** [{Player Data}](#page-concepts-player-data).
+        //! @{
+        #region Public - Static Methods - Player Data
+
         /// <summary>
         /// Retrieves <b>{%Player %Data}</b> based on <paramref name="slot"/>.
         /// </summary>
@@ -570,6 +590,9 @@ namespace Battle.QSimulation.Player
                 yield return Data.GetPlayerData(dataRef, playerIndex);
             }
         }
+
+        #endregion Public - Static Methods - Player Data
+        //! @}
 
         #endregion Public - Static Methods
 

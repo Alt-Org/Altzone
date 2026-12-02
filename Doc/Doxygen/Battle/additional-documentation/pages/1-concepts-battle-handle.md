@@ -75,7 +75,7 @@ for an **Entity Type** from any **Entity** that is associated with it.
 ## Managed Entity Handle {#page-concepts-battle-handle-managed-entity-handle}
 
 The @cref{Battle.QSimulation.Game,BattleManagedEntityHandle} is a type of [{Entity Type Handle}](#page-concepts-battle-handle-entity-type-handle)
-used to handle [{Managed entities}](#page-concepts-entity-management-managed-entities).  
+used to handle [{Managed Entities}](#page-concepts-entity-management-managed-entities).  
 The @cref{Battle.QSimulation.Game,BattleManagedEntityHandle} also contains the @cref{Battle.QSimulation.Game.BattleManagedEntityHandle,IComposite} interface
 that is implemented by [{Managed Composite Type Handles}](#page-concepts-battle-handle-managed-composite-type-handle).
 

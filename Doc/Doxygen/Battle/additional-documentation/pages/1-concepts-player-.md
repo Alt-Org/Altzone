@@ -8,7 +8,7 @@ This documentation is not entirely up to date. Player code was modified for test
 **%Quantum** handles recognizing **Players** through a [PlayerRef🡵](https://doc-api.photonengine.com/en/quantum/current/struct_quantum_1_1_player_ref.html),
 but we prefer to use [{PlayerSlot}](#page-concepts-player-slots-teams) as defined by us whenever possible.  
 Each **Player** has an assigned [{Slot}](#page-concepts-player-slots-teams) and a [{Team}](#page-concepts-player-slots-teams).  
-Each **Player** has [{Player Data}](#page-concepts-player-data) which **is not connected to any specific character** under the **Player**'s control.  
+Each **Player** has [{Player Data}](#page-concepts-player-data) which **is not related to any specific character** under the **Player**'s control.  
 Each **Player** has a [{PlayState}](#page-concepts-player-playstate).
 
 Each **Player** controls multiple [{Character Entities}](#page-concepts-player-character-and-shield-entity) which also have some data associated with them.  
@@ -73,6 +73,8 @@ The enums for **Player Slots** and **Teams** are defined in [{Quantum Simulation
 Each **Player Slot** has a **Player Teammate Slot**, which is the other **Player Slot** on the same **Team**.  
 Each **Team** has an **Opposing Team**, which is the other **Team**.
 
+**Slots**, **Teammate Slots**, **Teams** and **Opposing Teams** can be **Retrieved** from the [{PlayerManager}](#page-concepts-player-simulation-management-playermanager).
+
 (The following graph does not indicate how the **Player's** are actually placed on the arena.)
 
 ```dot
@@ -135,9 +137,10 @@ digraph PlayerSlotsAndTeams {
 
 ## Player Data {#page-concepts-player-data}
 
-**Player Data** not connected to individual [{Player Character Entities}](#page-concepts-player-character-and-shield-entity) is contained in the
-@cref{Quantum,BattlePlayerData} struct. It is defined in and generated from BattlePlayerData.qtn, and extended in BattlePlayerData.cs.  
-The [{PlayerManagerData}](#page-concepts-player-simulation-management-playermanagerdata) **%Quantum Singleton Component** contains a list of each player's **Player Data**
+**Player Data** related to the **Player** itself and not related to individual [{Player Character Entities}](#page-concepts-player-character-and-shield-entity) is contained in the
+@cref{Quantum,BattlePlayerData} struct.  
+It is defined in and generated from BattlePlayerData.qtn, and extended in BattlePlayerData.cs.  
+The [{PlayerManagerDataQSingleton}](#page-concepts-player-simulation-management-playermanager-player-manager-data) contains a list of each player's **Player Data**
 which can be accessed through the [{PlayerManager}](#page-concepts-player-simulation-management-playermanager).  
 In practice, the **Player Data** can be handled using a [{PlayerHandle}](#page-concepts-player-simulation-management-playerhandle)
 by **Creating** one from **Player Data** or based on [{PlayerSlot}](#page-concepts-player-slots-teams),
@@ -154,7 +157,7 @@ The **Player Data** is split into 2 different levels, the **Gameplay Level** and
 Accessed and modified as needed in "low level" management and abstraction code. On this level, all data is mutable.  
 In practice, contains all **Player Data**, meaning everything on the **Gameplay Level** and additional **Low Level** only data which is hidden from the **Gameplay Level**.
 
-The individual @cref{Quantum,BattlePlayerData} structs in [{PlayerManagerData}](#page-concepts-player-simulation-management-playermanagerdata)
+The individual @cref{Quantum,BattlePlayerData} structs in [{PlayerManagerDataQSingleton}](#page-concepts-player-simulation-management-playermanager-player-manager-data)
 are accessed through a @cref{Quantum,BattlePlayerData.Ref} that acts as a reference to one of them.  
 The @cref{Quantum,BattlePlayerData.Ref} struct is also a wrapper which only exposes **Gameplay Level** data directly but also grants access to the **Low Level**,
 allowing full access to the underlying @cref{Quantum,BattlePlayerData} struct for "low level" management and abstraction code.
@@ -169,16 +172,6 @@ which is detached from [{Player Character Entities}](#page-concepts-player-chara
 Each [{PlayerSlot}](#page-concepts-player-slots-teams) has a **Player PlayState** associated with it including slots that have no player.  
 The general [{PlayState}](#page-concepts-entity-management-registered-entities-playstate) applies to
 the individual [{Player Character And Shield Entities}](#page-concepts-player-character-and-shield-entity).
-
-<br/>
-
-## Player Manager Data {#page-concepts-player-manager-data}
-
-**Player data** not connected to individual [{Player Character Entities}](#page-concepts-player-character-and-shield-entity) is handled
-by [{PlayerManager}](#page-concepts-player-simulation-management-playermanager).  
-The [{PlayerManagerData}](#page-concepts-player-simulation-management-playermanagerdata) **%Quantum Singleton Component** is used to store **Player Data**.  
-The [{PlayerHandle}](#page-concepts-player-simulation-management-playerhandle) struct allows the code to access **Player Manager Data** of specific individual **Players**.  
-**Player Manager Data** is defined and used in [{Simulation}](#page-concepts-player-simulation).
 
 <br/>
 
@@ -680,14 +673,6 @@ This section contains **%Quantum** simulation side **Player** management related
 
 <br/>
 
-#### PlayerManagerData (%Quantum Singleton) {#page-concepts-player-simulation-management-playermanagerdata}
-
-The @cref{Quantum,BattlePlayerManagerDataQSingleton} struct is a **%Quantum Singleton Component** defined in and generated from BattlePlayerManagerData.qtn
-containing all our defined data for **Players**. [{PlayerHandle}](#page-concepts-player-simulation-management-playerhandle) is used to access this data for each individual **Player**.  
-The data contained in this **%Quantum Singleton Component** is used by the [{PlayerManager}](#page-concepts-player-simulation-management-playermanager).
-
-<br/>
-
 #### PlayerManager {#page-concepts-player-simulation-management-playermanager}
 
 The @cref{Battle.QSimulation.Player,BattlePlayerManager} handles player management, allowing other classes to focus on gameplay logic.  
@@ -697,22 +682,56 @@ also contains [{Playerhandle}](#page-concepts-player-simulation-management-playe
 
 See [{Joining and Initializing}](#page-concepts-player-initializing) for more info.
 
-##### Player Entity Management {#page-concepts-player-simulation-management-playermanager-player-entity-management}
+##### Data Related To Players {#page-concepts-player-simulation-management-playermanager-data-related-to-players}
+
+The [{Player Slot}](#page-concepts-player-slots-teams) corresponding to a **%Quantum %PlayerRef** can be **Retrieved** using the
+@cref{Battle.QSimulation.Player.BattlePlayerManager,GetSlot} method.  
+The [{Teammate}](#page-concepts-player-slots-teams) of a **Player** can be **Retrieved** using the @cref{Battle.QSimulation.Player.BattlePlayerManager,GetTeammateSlot} method.  
+The [{Team}](#page-concepts-player-slots-teams) a **%Player** is on can be **Retrieved** using the @cref{Battle.QSimulation.Player.BattlePlayerManager,GetTeam} method.  
+The [{Opposing Team}](#page-concepts-player-slots-teams) of a [{Team}](#page-concepts-player-slots-teams) can be **Retrieved** using the
+@cref{Battle.QSimulation.Player.BattlePlayerManager,GetOpposingTeam} method.
+
+An individual [{Player's Data}](#page-concepts-player-data) can be **Retrieved** using the @cref{Battle.QSimulation.Player.BattlePlayerManager,GetPlayerData} method.
+
+The [{PlayerHandle}](#page-concepts-player-simulation-management-playerhandle) struct can also be used to access an individual [{Player's Data}](#page-concepts-player-data).
+
+##### Player Character Entity Management {#page-concepts-player-simulation-management-playermanager-player-entity-management}
 
 **Characters** can be [{Alive}](#page-concepts-player-character-entity-character-state) or [{Dead}](#page-concepts-player-character-entity-character-state)
 and [{InPlay}](#page-concepts-entity-management-registered-entities-playstate) or [{OutOfPlay}](#page-concepts-entity-management-registered-entities-playstate).
 
-A **Character** can be **Spawned** using @clink{SpawnPlayerCharacter:Battle.QSimulation.Player.BattlePlayerManager.SpawnPlayerCharacter(Frame, BattlePlayerSlot, int, bool)}.
+A **Character** can be **Spawned** using the @clink{SpawnPlayerCharacter:Battle.QSimulation.Player.BattlePlayerManager.SpawnPlayerCharacter(Frame, BattlePlayerSlot, int, bool)} method.
 ([{InPlay}](#page-concepts-entity-management-registered-entities-playstate))  
 The **Character** is spawned based on it's chosen [{Spawn Behaviour}](#page-concepts-player-character-entity-spawn-behaviour).  
 If a **Character** is [{Dead}](#page-concepts-player-character-entity-character-state), it cannot be **Spawned**.
 
-A **Character** can be **Despawned** using @clink{DespawnPlayerCharacter:Battle.QSimulation.Player.BattlePlayerManager.DespawnPlayerCharacter(Frame, Battle.QSimulation.Game.BattlePlayerHandle, int, bool)}.
+A **Character** can be **Despawned** using the
+@clink{DespawnPlayerCharacter:Battle.QSimulation.Player.BattlePlayerManager.DespawnPlayerCharacter(Frame, Battle.QSimulation.Game.BattlePlayerHandle, int, bool)} method.
 ([{OutOfPlay}](#page-concepts-entity-management-registered-entities-playstate))  
 
 The @clink{SpawnPlayerCharacter:Battle.QSimulation.Player.BattlePlayerManager.SpawnPlayerCharacter(Frame, BattlePlayerSlot, int, bool)}
 and @clink{DespawnPlayerCharacter:Battle.QSimulation.Player.BattlePlayerManager.DespawnPlayerCharacter(Frame, Battle.QSimulation.Game.BattlePlayerHandle, int, bool)}
 methods also affect the [{Player PlayState}](#page-concepts-player-playstate) of the **Player** the **Character** belongs to.
+
+##### Player Manager Data {#page-concepts-player-simulation-management-playermanager-player-manager-data}
+
+The [{PlayerManager}](#page-concepts-player-simulation-management-playermanager) internally uses the @cref{Battle.QSimulation.Player,BattlePlayerManager.Data}
+struct to handle [{Data related to Players}](#page-concepts-player-simulation-management-playermanager-data-related-to-players).
+
+The @cref{Quantum,BattlePlayerManagerDataQSingleton} struct is a **%Quantum Singleton Component** defined in and generated from @ref BattlePlayerManagerData.qtn,
+which is used to store **Data** that is affected by the current state of the game.  
+There is also **%Data** that is constant and not affected by the current state of the game.
+
+The @cref{Battle.QSimulation.Player,BattlePlayerManager.Data} struct handles all **%Data** regardless of if it is affected by the current state of the game or not.
+
+The @cref{Quantum,BattlePlayerManagerDataQSingleton} is accessed using the
+@cref{Battle.QSimulation.Player,BattlePlayerManager.Data.Ref} wrapper struct.  
+In practice, the @cref{Battle.QSimulation.Player,BattlePlayerManager.Data.Ref} struct is given as an argument to @cref{Battle.QSimulation.Player,BattlePlayerManager.Data}
+methods that need to access the @cref{Quantum,BattlePlayerManagerDataQSingleton}.
+
+**Player data** not connected to individual [{Player Character Entities}](#page-concepts-player-character-and-shield-entity) is handled
+by [{PlayerManager}](#page-concepts-player-simulation-management-playermanager).  
+**Player Manager Data** is defined and used in [{Simulation}](#page-concepts-player-simulation).
 
 <br/>
 
