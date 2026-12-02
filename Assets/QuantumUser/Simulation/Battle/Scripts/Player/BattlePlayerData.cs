@@ -35,7 +35,7 @@ namespace Quantum
             //! @{
             #region Attributes
 
-            /// <summary>PlayerRef used to identify the player in %Quantum.</summary>
+            /// <summary><b>PlayerRef</b> used to identify the <b>%Player</b> in <b>%Quantum</b>.</summary>
             ///
             /// Part of @ref BattlePlayerDataRef-Attributes "Immutable Attributes"
             ///
@@ -43,7 +43,7 @@ namespace Quantum
             public PlayerRef PRef
             { [MethodImpl(MethodImplOptions.AggressiveInlining)] get => Low_Level.PRef; }
 
-            /// <summary>Which PlayerSlot the player is in.</summary>
+            /// <summary>Which <b>{PlayerSlot}</b> the <b>%Player</b> is in.</summary>
             ///
             /// Part of @ref BattlePlayerDataRef-Attributes "Immutable Attributes"
             ///
@@ -52,7 +52,7 @@ namespace Quantum
             public BattlePlayerSlot Slot
             { [MethodImpl(MethodImplOptions.AggressiveInlining)] get => Low_Level.Slot; }
 
-            /// <summary>Which Team the player is on.</summary>
+            /// <summary>Which <b>{Team}</b> the <b>%Player</b> is on.</summary>
             ///
             /// Part of @ref BattlePlayerDataRef-Attributes "Immutable Attributes"
             ///
@@ -61,7 +61,7 @@ namespace Quantum
             public BattleTeamNumber Team
             { [MethodImpl(MethodImplOptions.AggressiveInlining)] get => Low_Level.Team; }
 
-            /// <summary>Whether the player is a bot or not.</summary>
+            /// <summary>Whether the <b>%Player</b> is a bot or not.</summary>
             ///
             /// Part of @ref BattlePlayerDataRef-Attributes "Immutable Attributes"
             ///
@@ -69,7 +69,7 @@ namespace Quantum
             public bool IsBot
             { [MethodImpl(MethodImplOptions.AggressiveInlining)] get => Low_Level.IsBot; }
 
-            /// <summary>Whether the player has abandoned the game or not.</summary>
+            /// <summary>Whether the <b>%Player</b> has abandoned the game or not.</summary>
             ///
             /// Part of @ref BattlePlayerDataRef-Attributes "Immutable Attributes"
             ///
@@ -77,7 +77,7 @@ namespace Quantum
             public bool IsAbandoned
             { [MethodImpl(MethodImplOptions.AggressiveInlining)] get => Low_Level.IsAbandoned; }
 
-            /// <summary>The player's current play state.</summary>
+            /// <summary>The <b>%Player's</b> current <b>{PlayState}</b>.</summary>
             ///
             /// Part of @ref BattlePlayerDataRef-Attributes "Immutable Attributes"
             ///
@@ -86,12 +86,13 @@ namespace Quantum
             public BattlePlayerPlayState PlayState
             { [MethodImpl(MethodImplOptions.AggressiveInlining)] get => Low_Level.PlayState; }
 
-            /// <summary>Player's currently selected character's character number.</summary>
+            /// <summary>The <b>{Character Number}</b> of the <b>%Player's</b> currently <b>{Selected Character}</b>.</summary>
             ///
             /// Part of @ref BattlePlayerDataRef-Attributes "Immutable Attributes"
             ///
             /// See [{Player Data}](#page-concepts-player-data) for more info.<br/>
-            /// See [{Player Character Number}](#page-concepts-player-character-entity-character-number) for more info.
+            /// See [{Player Character Number}](#page-concepts-player-character-entity-character-number) for more info.<br/>
+            /// See [{Selected Character}](#page-concepts-player-character-entity-selected-character) for more info.
             public int SelectedCharacterNumber
             { [MethodImpl(MethodImplOptions.AggressiveInlining)] get => Low_Level.SelectedCharacterNumber; }
 
@@ -115,7 +116,7 @@ namespace Quantum
             public ref QBoolean StateAllowCharacterSwapping
             { [MethodImpl(MethodImplOptions.AggressiveInlining)] get => ref Low_Level.StateAllowCharacterSwapping; }
 
-            /// <summary>Whether the player has given up or not.</summary>
+            /// <summary>Whether the <b>%Player</b> has given up or not.</summary>
             ///
             /// Part of @ref BattlePlayerDataRef-State "Mutable State"
             ///
@@ -123,7 +124,7 @@ namespace Quantum
             public ref QBoolean StatePlayerGiveUp
             { [MethodImpl(MethodImplOptions.AggressiveInlining)] get => ref Low_Level.StatePlayerGiveUp; }
 
-            /// <summary>Player's respawn timer.</summary>
+            /// <summary><b>%Player's</b> respawn timer.</summary>
             ///
             /// Part of @ref BattlePlayerDataRef-State "Mutable State"
             ///
@@ -161,6 +162,11 @@ namespace Quantum
                 _index = index;
             }
 
+            /// <summary>
+            /// Sets <b>{%Player PlayState}</b> to <see cref="BattlePlayerPlayState.OutOfPlayRespawning">OutOfPlayRespawning</see>.
+            /// </summary>
+            ///
+            /// See [{Player PlayState}](#page-concepts-player-playstate) for more info.
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             public void SetOutOfPlayRespawning()
             {
@@ -172,6 +178,11 @@ namespace Quantum
                 Low_Level.PlayState = BattlePlayerPlayState.OutOfPlayRespawning;
             }
 
+            /// <summary>
+            /// Sets <b>{%Player PlayState}</b> to <see cref="BattlePlayerPlayState.OutOfPlayFinal">OutOfPlayFinal</see>.
+            /// </summary>
+            ///
+            /// See [{Player PlayState}](#page-concepts-player-playstate) for more info.
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             public void SetOutOfPlayFinal()
             {
@@ -200,12 +211,30 @@ namespace Quantum
 
         #region Public Static Methods
 
+        /// <summary>
+        /// Checks if a given <b>{Character Number}</b> is valid.
+        /// </summary>
+        ///
+        /// See [{Player Character Number}](#page-concepts-player-character-entity-character-number) for more info.
+        ///
+        /// <param name="characterNumber">The character number to verify.</param>
+        ///
+        /// <returns>True if the given character number is valid, false if it is not.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static bool IsValidCharacterNumber(int characterNumber)
         {
             return characterNumber >= 0 && characterNumber < BattlePlayerManager.PlayerCharacterCount;
         }
 
+        /// <summary>
+        /// Asserts that the given <b>{Character Number}</b> is valid.
+        /// </summary>
+        ///
+        /// See [{Player Character Number}](#page-concepts-player-character-entity-character-number) for more info.<br/>
+        /// See @ref BattleDebugLogger-LogMethodsDoc "{Error Message Source}" for more info.
+        ///
+        /// <param name="source">Specifies the <b>{Source}</b> of the assert <b>Error Message</b>.</param>
+        /// <param name="characterNumber"><b>{Character Number}</b> to be asserted.</param>
         [Conditional("UNITY_EDITOR")]
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void DevAssertIsValidCharacterNumber(string source, int characterNumber)
@@ -213,11 +242,33 @@ namespace Quantum
             BattleDebugLogger.DevAssertFormat(source, IsValidCharacterNumber(characterNumber), "Invalid characterNumber = {0}", characterNumber);
         }
 
+        /// <summary>
+        /// Checks if a given <b>{Shield Number}</b> is valid.
+        /// </summary>
+        ///
+        /// See [{Shield Number}](#page-concepts-player-character-entity-shield-number) for more info.<br/>
+        /// See [{PlayerHandle}](#page-concepts-player-simulation-management-playerhandle) for more info.
+        ///
+        /// <param name="playerHandle"><b>{PlayerHandle}</b> of the <b>%Player</b> who owns the shield.</param>
+        /// <param name="shieldNumber">The character number to verify.</param>
+        ///
+        /// <returns>True if the given shield number is valid, false if it is not.</returns>
         public static bool IsValidShieldNumber(BattlePlayerHandle playerHandle, int shieldNumber)
         {
             return shieldNumber >= 0 && shieldNumber < playerHandle.LoadedCharacterData->ShieldCount;
         }
 
+        /// <summary>
+        /// Asserts that the given <b>{Shield Number}</b> is valid.
+        /// </summary>
+        ///
+        /// See [{Shield Number}](#page-concepts-player-character-entity-shield-number) for more info.<br/>
+        /// See @ref BattleDebugLogger-LogMethodsDoc "{Error Message Source}" for more info.<br/>
+        /// See [{PlayerHandle}](#page-concepts-player-simulation-management-playerhandle) for more info.
+        ///
+        /// <param name="source">Specifies the <b>{Source}</b> of the assert <b>Error Message</b>.</param>
+        /// <param name="playerHandle"><b>{PlayerHandle}</b> of the <b>%Player</b> who owns the shield.</param>
+        /// <param name="shieldNumber"><b>{Shield Number}</b> to be asserted.</param>
         [Conditional("UNITY_EDITOR")]
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void DevAssertIsValidShieldNumber(string source, BattlePlayerHandle playerHandle, int shieldNumber)

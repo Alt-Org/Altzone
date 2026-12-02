@@ -349,6 +349,19 @@ namespace Battle.QSimulation.Player
             return BattlePlayerShieldHandle.Create(f, BattleEntityManager.Get(f, GetShieldGroupID(f, playerHandle), shieldNumber));
         }
 
+        /// <summary>
+        /// Private helper method for retrieving a <b>Shield's</b> <b>{EntityGroupID}</b> based on <paramref name="playerHandle"/>.
+        /// </summary>
+        ///
+        /// See [{Entity Group}]#page-concepts-entity-management-entity-group) for more info.<br/>
+        /// See [{Entity ID}](#page-concepts-entity-management-entity-id) for more info.<br/>
+        /// See [{PlayerHandle}](#page-concepts-player-simulation-management-playerhandle) for more info.<br/>
+        /// See [{Shield Entity}](#page-concepts-player-character-and-shield-entity) for more info.
+        ///
+        /// <param name="f">Current simulation frame.</param>
+        /// <param name="playerHandle">{PlayerHandle} of the <b>%Player</b> the <b>{Shield Entity}</b> belongs to.</param>
+        ///
+        /// <returns>The retrieved <b>{EntityGroupID}</b></returns>
         private static BattleEntityID GetShieldGroupID(Frame f, BattlePlayerHandle playerHandle)
         {
             return playerHandle.PlayerData.Low_Level.ShieldEntityGroupIDs[playerHandle.LoadedCharacterData->Number];
