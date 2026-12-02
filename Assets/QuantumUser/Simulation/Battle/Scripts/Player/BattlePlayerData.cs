@@ -23,14 +23,16 @@ namespace Quantum
     public unsafe partial struct BattlePlayerData
     {
         /// <summary>
-        /// A reference and wrapper to the <see cref="BattlePlayerData">BattlePlayerData</see> struct that exposes <b>Gameplay Level</b> data and grants access to the <b>Low Level</b> data.
-        /// </summary>
+        /// A reference and wrapper to the <see cref="BattlePlayerData">BattlePlayerData</see> struct that directly
+        /// exposes <b>Gameplay Level</b> data and grants access to the <b>Low Level</b> data if needed.
+        /// </summary
+        ///
         /// See [{Player Data}](#page-concepts-player-data) for more info.
         public struct Ref
         {
             //! @anchor BattlePlayerDataRef-Attributes
             //! @name Immutable Attributes
-            //! Immutable data accessed but not meant to be modified by gameplay logic.<br/>
+            //! Immutable "attribute" data accessed but not meant to be modified by gameplay logic.<br/>
             //!
             //! See [{Player Data}](#page-concepts-player-data) for more info.
             //!
@@ -103,7 +105,7 @@ namespace Quantum
 
             //! @anchor BattlePlayerDataRef-State
             //! @name Mutable State
-            //! Mutable data accessed and modified as needed by gameplay logic.<br/>
+            //! Mutable "state" data accessed and modified as needed by gameplay logic.<br/>
             //!
             //! See [{Player Data}](#page-concepts-player-data) for more info.
             //!
@@ -151,13 +153,22 @@ namespace Quantum
             ///
             /// Part of @ref BattlePlayerDataRef-LowLevel "Low Level"
             ///
-            /// <br/>See [{Player Data}](#page-concepts-player-data) for more info.
+            /// See [{Player Data}](#page-concepts-player-data) for more info.
             public ref BattlePlayerData Low_Level
             { [MethodImpl(MethodImplOptions.AggressiveInlining)] get => ref _playerManagerData->PlayerArray[_index]; }
 
             #endregion Low Level
             //! @}
 
+            /// <summary>
+            /// Constructor for <see cref="BattlePlayerData.Ref"/>.
+            /// </summary>
+            ///
+            /// See [{Player Data}](#page-concepts-player-data) for more info<br/>
+            /// See @ref BattlePlayerManager-PlayerIndex "{Player Index}" for more info.
+            ///
+            /// <param name="playerManagerData">Pointer to <see cref="BattlePlayerManagerDataQSingleton"/> which contains <b>{%Player Data}</b>.</param>
+            /// <param name="index">The <b>{%Player Index}</b> of the <b>{%Player Data}.</b></param>
             public Ref(BattlePlayerManagerDataQSingleton* playerManagerData, int index)
             {
                 _playerManagerData = playerManagerData;
@@ -196,8 +207,20 @@ namespace Quantum
                 Low_Level.PlayState = BattlePlayerPlayState.OutOfPlayFinal;
             }
 
+            /// <summary>
+            /// Private internal pointer to <see cref="BattlePlayerManagerDataQSingleton"/>,
+            /// which contains the underlying <b>{%Player Data}</b>.
+            /// </summary>
+            ///
+            /// See [{Player Data}](#page-concepts-player-data) for more info.
             private BattlePlayerManagerDataQSingleton* _playerManagerData;
 
+            /// <summary>
+            /// The <b>{%Player Index}</b> of the underlying <b>{%Player Data}</b>.
+            /// </summary>
+            ///
+            /// See @ref BattlePlayerManager-PlayerIndex "{Player Index}" for more info.<br/>
+            /// See [{Player Data}](#page-concepts-player-data) for more info
             private int _index;
         }
 

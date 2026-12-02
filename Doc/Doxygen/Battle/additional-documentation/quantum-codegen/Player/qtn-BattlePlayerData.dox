@@ -24,16 +24,16 @@
 // {
     /// @var PlayerRef Quantum::BattlePlayerData::PRef
     /// <summary>
-    /// PlayerRef used to identify the player in %Quantum.  
-    /// { @clink{Gameplay Level:Quantum.BattlePlayerData.Ref.PRef} access, **Low Level** modification }
+    /// <b>PlayerRef</b> used to identify the <b>%Player</b> in <b>%Quantum</b>.  
+    /// { @clink{Gameplay Level Access:Quantum.BattlePlayerData.Ref.PRef} , **Low Level** modification }
     /// </summary>
     ///
     /// See [{Player Data}](#page-concepts-player-data) for more info.
 
     /// @var BattlePlayerSlot Quantum::BattlePlayerData::Slot
     /// <summary>
-    /// Which PlayerSlot the player is in.  
-    /// { @clink{Gameplay Level:Quantum.BattlePlayerData.Ref.Slot} access, **Low Level** modification }
+    /// Which <b>{PlayerSlot}</b> the <b>%Player</b> is in.  
+    /// { @clink{Gameplay Level Access:Quantum.BattlePlayerData.Ref.Slot}, **Low Level** modification }
     /// </summary>
     ///
     /// See [{Player Data}](#page-concepts-player-data) for more info.  
@@ -41,8 +41,8 @@
 
     /// @var BattleTeamNumber Quantum::BattlePlayerData::Team
     /// <summary>
-    /// Which Team the player is on.  
-    /// { @clink{Gameplay Level:Quantum.BattlePlayerData.Ref.Team} access, **Low Level** modification }
+    /// Which <b>{Team}</b> the <b>%Player</b> is on.  
+    /// { @clink{Gameplay Level Access:Quantum.BattlePlayerData.Ref.Team}, **Low Level** modification }
     /// </summary>
     ///
     /// See [{Player Data}](#page-concepts-player-data) for more info.  
@@ -50,24 +50,24 @@
 
     /// @var bool Quantum::BattlePlayerData::IsBot
     /// <summary>
-    /// Whether the player is a bot or not.  
-    /// { @clink{Gameplay Level:Quantum.BattlePlayerData.Ref.IsBot} access, **Low Level** modification }
+    /// Whether the <b>%Player</b> is a bot or not.  
+    /// { @clink{Gameplay Level Access:Quantum.BattlePlayerData.Ref.IsBot}, **Low Level** modification }
     /// </summary>
     ///
     /// See [{Player Data}](#page-concepts-player-data) for more info.
 
     /// @var bool Quantum::BattlePlayerData::IsAbandoned
     /// <summary>
-    /// Whether the player has abandoned the game or not.  
-    /// { @clink{Gameplay Level:Quantum.BattlePlayerData.Ref.IsAbandoned} access, **Low Level** modification }
+    /// Whether the <b>%Player</b> has abandoned the game or not.  
+    /// { @clink{Gameplay Level Access:Quantum.BattlePlayerData.Ref.IsAbandoned}, **Low Level** modification }
     /// </summary>
     ///
     /// See [{Player Data}](#page-concepts-player-data) for more info.
 
     /// @var BattlePlayerPlayState Quantum::BattlePlayerData::PlayState
     /// <summary>
-    /// The player's current play state.  
-    /// { @clink{Gameplay Level:Quantum.BattlePlayerData.Ref.PlayState} access, **Low Level** modification }
+    /// The <b>%Player's</b> current <b>{PlayState}</b>.  
+    /// { @clink{Gameplay Level Access:Quantum.BattlePlayerData.Ref.PlayState}, **Low Level** modification }
     /// </summary>
     ///
     /// See [{Player Data}](#page-concepts-player-data) for more info.  
@@ -80,7 +80,7 @@
     /// @var bool Quantum::BattlePlayerData::StateAllowCharacterSwapping
     /// <summary>
     /// Whether character swapping is allowed or not.  
-    /// { @clink{Gameplay Level:Quantum.BattlePlayerData.Ref.StateAllowCharacterSwapping} access and modification }
+    /// { @clink{Gameplay Level Access:Quantum.BattlePlayerData.Ref.StateAllowCharacterSwapping} and modification }
     /// </summary>
     ///
     /// Part of @ref BattlePlayerData-StateFields "State Fields"
@@ -89,8 +89,8 @@
 
     /// @var bool Quantum::BattlePlayerData::StatePlayerGiveUp
     /// <summary>
-    /// Whether the player has given up or not.  
-    /// { @clink{Gameplay Level:Quantum.BattlePlayerData.Ref.StatePlayerGiveUp} access and modification }
+    /// Whether the <b>%Player</b> has given up or not.  
+    /// { @clink{Gameplay Level Access:Quantum.BattlePlayerData.Ref.StatePlayerGiveUp} and modification }
     /// </summary>
     ///
     /// Part of @ref BattlePlayerData-StateFields "State Fields"
@@ -99,8 +99,8 @@
 
     /// @var FrameTimer Quantum::BattlePlayerData::StateRespawnTimer
     /// <summary>
-    /// Player's respawn timer.  
-    /// { @clink{Gameplay Level:Quantum.BattlePlayerData.Ref.StateRespawnTimer} access and modification }
+    /// <b>%Player's</b> respawn timer.  
+    /// { @clink{Gameplay Level Access:Quantum.BattlePlayerData.Ref.StateRespawnTimer} and modification }
     /// </summary>
     ///
     /// Part of @ref BattlePlayerData-StateFields "State Fields"
@@ -116,8 +116,8 @@
 
     /// @var int Quantum::BattlePlayerData::SelectedCharacterNumber
     /// <summary>
-    /// Player's currently selected character's character number.  
-    /// { @clink{Gameplay Level:Quantum.BattlePlayerData.Ref.SelectedCharacterNumber} access, **Low Level** modification }
+    /// The <b>{Character Number}</b> of the <b>%Player's</b> currently <b>{Selected Character}</b>.  
+    /// { @clink{Gameplay Level Access:Quantum.BattlePlayerData.Ref.SelectedCharacterNumber}, **Low Level** modification }
     /// </summary>
     ///
     /// Part of @ref BattlePlayerData-CharacterFields "Character Fields"
@@ -164,7 +164,7 @@
 
     /// @var array Quantum::BattlePlayerData::ShieldEntityGroupIDs
     /// <summary>
-    /// Array of entity group IDs for all shields of this player.  
+    /// Array of entity group IDs for all shields of this <b>%Player</b>.  
     /// { **Low Level** only }  
     /// Public getter for internal @cref{Quantum.BattlePlayerData,_ShieldEntityGroupIDs_} array.
     /// </summary>
