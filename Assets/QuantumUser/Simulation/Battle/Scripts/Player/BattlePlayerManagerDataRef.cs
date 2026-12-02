@@ -1,3 +1,8 @@
+//! @file BattlePlayerManagerDataRef.cs
+//! <summary>
+//! Contains @cref{Battle.QSimulation.Game,BattleEntityManager.Data} private class which is used internally by
+//! @cref{Battle.QSimulation.Game,BattleEntityManager} to access <b>%Player</b> related <b>%Data</b>.
+//! </summary>
 
 // System usings
 using System.Runtime.CompilerServices;

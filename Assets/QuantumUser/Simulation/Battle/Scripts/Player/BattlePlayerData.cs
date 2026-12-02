@@ -1,6 +1,8 @@
 //! @file BattlePlayerData.cs
 //! <summary>
-//! TO-DO ADD DOCUMENTATION
+//! Contains @cref{Quantum,BattlePlayerData} partial struct that adds constants, static methods and
+//! @cref{Quantum,BattlePlayerData.Ref} struct to the %Quantum component.<br/>
+//! The @cref{Quantum,BattlePlayerData.Ref} struct acts as a reference and wrapper to the @cref{Quantum,BattlePlayerData} struct.
 //! </summary>
 
 // System usings

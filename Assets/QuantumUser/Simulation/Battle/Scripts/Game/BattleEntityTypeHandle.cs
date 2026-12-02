@@ -1,3 +1,7 @@
+//! @file BattleEntityTypeHandle.cs
+//! <summary>
+//! Contains [{Entity Type Handle}](#page-concepts-battle-handle-entity-type-handle) structs for specific **Types of Entities**.
+//! <summary>
 
 // System usings
 using System.Runtime.CompilerServices;
@@ -20,7 +24,6 @@ namespace Battle.QSimulation.Game
     /// This **Type Handle** differs from the usual implementation, as it wraps the **EntityRef**
     /// and the @cref{Quantum,BattleManagedEntityQComponent} instead of containing a collection of data.<br/>
     /// The BattleManagedEntityHandle can be used as an **EntityRef** and exposes the data of the underlying @cref{Quantum,BattleManagedEntityQComponent}.
-    ///
     ///
     /// See [{Entity Type Handle}](#page-concepts-battle-handle-entity-type-handle) for more info.<br/>
     /// See [{Managed entities}](#page-concepts-entity-management-managed-entities) for more info.

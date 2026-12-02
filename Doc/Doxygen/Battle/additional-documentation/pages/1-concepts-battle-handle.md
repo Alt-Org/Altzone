@@ -28,8 +28,8 @@ struct Battle(name)Handle
 
 ## Entity Type Handle {#page-concepts-battle-handle-entity-type-handle}
 
-An **Entity Type Handle** is a [{Battle Handle}](#page-concepts-battle-handle)
-for a collection of data that is composed of an **%Quantum EntityRef** and pointers to **%Quantum Components** that the **Entity** uses.
+An **Entity Type Handle** is a [{Battle Handle}](#page-concepts-battle-handle), a collection of data for a specific **Type of Entity**
+that is composed of an **%Quantum EntityRef** and pointers to **%Quantum Components** that the **Entity** uses.
 
 Each **Entity Type Handle** usually has a [{Create method}](#page-concepts-battle-handle)
 that takes an **EntityRef** as an [{Identifier}](#page-concepts-battle-handle) used to fetch the **Components**.
@@ -84,7 +84,7 @@ that is implemented by [{Managed Composite Type Handles}](#page-concepts-battle-
 ## Managed Composite Entity Type Handle {#page-concepts-battle-handle-managed-composite-type-handle}
 
 A **Managed Composite Entity Type Handles** is an [{Entity Type Handle}](#page-concepts-battle-handle-entity-type-handle)
-for a [{Managed entity}](#page-concepts-entity-management-managed-entities) of a more **specific type**.  
+for a more specific **Type of** [{Managed Entity}](#page-concepts-entity-management-managed-entities).  
 A **Managed Composite Entity Type Handles** contains a [{Managed Entity Handle}](#page-concepts-battle-handle-managed-entity-handle)
 instead of directly containing a **%Quantum EntityRef**, forming the **Composite**, and implements the @cref{Battle.QSimulation.Game,BattleManagedEntityHandle.IComposite} interface.
 
