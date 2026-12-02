@@ -196,8 +196,6 @@ namespace Quantum
                 Low_Level.PlayState = BattlePlayerPlayState.OutOfPlayFinal;
             }
 
-            public int GetIndex() => _index;
-
             private BattlePlayerManagerDataQSingleton* _playerManagerData;
 
             private int _index;
