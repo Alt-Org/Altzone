@@ -15,9 +15,12 @@ namespace Altzone.Scripts.MQTT
         public string ownerPlayerId { get; set; }
         public string clanId { get; set; }
         public List<MQTTMatchPlayers> players { get; set; }
+        public Dictionary<string, int> playerPositions { get; set; }
+        public List<string> readyPlayerIds { get; set; }
         public List<MQTTBots> bots { get; set; }
         public int teamSize { get; set; }
         public bool allowBots { get; set; }
+        public int stateVersion { get; set; }
         public string createdAt { get; set; }
         public string updatedAt { get; set; }
         public string readyAt { get; set; }
@@ -34,9 +37,12 @@ namespace Altzone.Scripts.MQTT
         public string clanId { get; set; }
         public string roomId { get; set; }
         public List<string> players { get; set; }
+        public Dictionary<string, int> playerPositions { get; set; }
+        public List<string> readyPlayerIds { get; set; }
         public List<MQTTBots> bots { get; set; }
         public int teamSize { get; set; }
         public bool allowBots { get; set; }
+        public int stateVersion { get; set; }
         public string createdAt { get; set; }
         public string updatedAt { get; set; }
         public string readyAt { get; set; }
@@ -48,6 +54,7 @@ namespace Altzone.Scripts.MQTT
     public class MQTTMatchInvite
     {
         public string id { get; set; }
+        public string roomId { get; set; }
         public MatchType matchType { get; set; }
         public int gameType { get; set; }
         public InviteStatus status { get; set; }
@@ -120,6 +127,7 @@ namespace Altzone.Scripts.MQTT
         public string botId { get; set; }
         public string displayName { get; set; }
         public bool isBot { get; set; }
+        public int? position { get; set; }
     }
 
     [Serializable]

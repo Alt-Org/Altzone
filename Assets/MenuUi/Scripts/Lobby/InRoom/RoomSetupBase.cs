@@ -85,6 +85,15 @@ namespace MenuUi.Scripts.Lobby.InRoom
 
         private IEnumerator OnEnableInRoom()
         {
+            if (LobbyManager.IsServerCustomMatchmakingActive)
+            {
+                InitializeSlots();
+                UpdateStatus();
+                _firstOnEnable = false;
+                _onEnableCoroutineHolder = null;
+                yield break;
+            }
+
             yield return new WaitUntil(() => PhotonRealtimeClient.InRoom);
 
             // Getting the local player

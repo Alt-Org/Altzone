@@ -66,7 +66,6 @@ public class InRoomPlayerSlot : MonoBehaviour
     /// <param name="stats">The stats for all three characters in an int array. Order: Hp, Speed, CharacterSize, Attack, Defence.</param>
     public void SetCharacters(string playerId, string playerName, int[] selectedCharacterIds, bool ownSlot, bool isMasterClient, bool masterRights)
     {
-        if (_playerId == playerId) return;
         if (selectedCharacterIds == null)
         {
             _playerId = string.Empty;
@@ -103,17 +102,35 @@ public class InRoomPlayerSlot : MonoBehaviour
         _botButton.SetIsOnWithoutNotify(false);
         _masterClient.gameObject.SetActive(isMasterClient);
 
+        if (selectedCharacterIds != null
+            && selectedCharacterIds.Length > 0
+            && selectedCharacterIds[0] == (int)CharacterID.None)
+        {
+            SetCharacterIcon(selectedCharacterIds);
+            _botButton.gameObject.SetActive(_customRoom && masterRights);
+            return;
+        }
+
+        SetCharacterIcon(selectedCharacterIds);
+    }
+
+    public void SetCharacterIcon(int[] selectedCharacterIds)
+    {
+        if (selectedCharacterIds == null || selectedCharacterIds.Length == 0)
+        {
+            _slotButton.GetComponent<Image>().sprite = _freePlayerSprite;
+            return;
+        }
+
         if (selectedCharacterIds[0] == (int)CharacterID.None)
         {
             _slotButton.GetComponent<Image>().sprite = _freePlayerSprite;
             _botButton.GetComponent<Image>().sprite = _botSprite;
-            _botButton.gameObject.SetActive(true);
             return;
         }
 
         PlayerCharacterPrototype charInfo = PlayerCharacterPrototypes.GetCharacter(selectedCharacterIds[0].ToString());
-
-        _slotButton.GetComponent<Image>().sprite = charInfo.GalleryImage;
+        if (charInfo != null) _slotButton.GetComponent<Image>().sprite = charInfo.GalleryImage;
         _botButton.gameObject.SetActive(false);
     }
 
@@ -154,6 +171,18 @@ public class InRoomPlayerSlot : MonoBehaviour
         {
             OnActivateReadyPanel?.Invoke();
         }
+    }
+
+    public void SetReadyControlVisible(bool visible)
+    {
+        _readyToggle.gameObject.SetActive(visible);
+    }
+
+    public void SetServerRoomPermissions(bool isOwner, bool allowBots)
+    {
+        _masterClient.gameObject.SetActive(isOwner && !string.IsNullOrEmpty(_playerId) && _playerId != BOT_ID);
+        _botButton.SetIsOnWithoutNotify(_playerId == BOT_ID);
+        _botButton.gameObject.SetActive(isOwner && allowBots && (string.IsNullOrEmpty(_playerId) || _playerId == BOT_ID));
     }
 
     private void ToggleBot(bool value)

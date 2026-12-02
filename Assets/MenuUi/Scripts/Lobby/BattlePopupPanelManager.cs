@@ -73,23 +73,13 @@ public class BattlePopupPanelManager : MonoBehaviour
         switch (gameType)
         {
             case MatchmakingType.Custom:
-                // If already in a room, prefer showing the correct custom waiting room based on room's custom game mode
-                if (PhotonRealtimeClient.InRoom)
+                if (LobbyManager.IsServerCustomMatchmakingActive)
                 {
-                    try
-                    {
-                        int mode = PhotonRealtimeClient.LobbyCurrentRoom.GetCustomProperty(PhotonBattleRoom.GameTypeKey, (int)GameType.BattlePingPong);
-                        SwitchCustomRoom((GameType)mode);
-                    }
-                    catch
-                    {
-                        ShowMainPanel();
-                    }
+                    _custom2v2WaitingRoom.SetActive(true);
+                    _topPanel.SetActive(false);
+                    return;
                 }
-                else
-                {
-                    ShowMainPanel();
-                }
+                ShowMainPanel();
                 break;
             case MatchmakingType.FriendLobby:
             case MatchmakingType.Clan2v2:
@@ -219,24 +209,16 @@ public class BattlePopupPanelManager : MonoBehaviour
         return null;
     }
 
-    private void SwitchCustomRoom(GameType mode)
-    {
-        switch (mode)
-        {
-            case GameType.BattlePingPong:
-            case GameType.BattleFlipperGame:
-                _custom2v2WaitingRoom.SetActive(true);
-                _topPanel.SetActive(false);
-                break;
-            default:
-                ShowMainPanel();
-                break;
-        }
-    }
-
     public void SwitchToMatchmakingPanel(bool isLeader)
     {
         Debug.Log($"BattlePopupPanelManager.SwitchToMatchmakingPanel: isLeader={isLeader}");
+        if (LobbyManager.IsServerCustomMatchmakingActive)
+        {
+            ClosePanels();
+            _custom2v2WaitingRoom.SetActive(true);
+            _topPanel.SetActive(false);
+            return;
+        }
         ClosePanels();
         _matchmakingPanel.SetCancelButton(isLeader);
         _matchmakingPanel.gameObject.SetActive(true);

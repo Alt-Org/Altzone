@@ -109,7 +109,6 @@ namespace Altzone.Scripts.Lobby
         // Holder for the background Photon Service coroutine (single instance)
         private Coroutine _serviceHolder = null;
         private Coroutine _verifyPositionsHolder = null;
-        private Coroutine _canBattleStartCheckHolder = null;
 
         private string _lastAutoInviteRoomName = string.Empty;
         private float _lastAutoInviteJoinTime = -100f;
@@ -147,6 +146,7 @@ namespace Altzone.Scripts.Lobby
         private bool _serverMatchStartHandled;
         private bool _serverMatchStartConfirmedByBackend;
         private bool _serverInviteJoinInFlight;
+        private bool _serverCustomRoomActionInFlight;
         private string _pendingServerInviteRoomId = string.Empty;
         private MQTTMatchRoomData _serverRoomData;
         private MqttMatchSet _serverMatchData;
@@ -188,6 +188,9 @@ namespace Altzone.Scripts.Lobby
         }
 
         public static bool IsServerMatchmakingActive => Instance != null && Instance._serverMatchmakingActive;
+        public static bool IsServerCustomMatchmakingActive => IsServerMatchmakingActive && Instance._serverRoomData?.matchType == MatchType.CUSTOM;
+        public static bool HasServerMatchAssignment => Instance?._serverMatchData != null;
+        public static MQTTMatchRoomData CurrentServerMatchmakingRoom => Instance?._serverRoomData;
         public static int ServerMatchmakingPlayerCount => Instance?._serverRoomData?.players?.Count ?? 0;
         public static bool IsLocalServerMatchmakingOwner => Instance?._serverRoomData?.ownerPlayerId == ServerManager.Instance?.Player?._id;
         public static string[] ServerMatchmakingPlayerNames => Instance?._serverRoomData?.players?
@@ -286,6 +289,9 @@ namespace Altzone.Scripts.Lobby
         public delegate void MatchmakingRoomEntered(bool isLeader);
         public static event MatchmakingRoomEntered OnMatchmakingRoomEntered;
 
+        public delegate void ServerMatchmakingRoomDataChanged(MQTTMatchRoomData room);
+        public static event ServerMatchmakingRoomDataChanged OnServerMatchmakingRoomDataChanged;
+
         public delegate void RoomLeaderChanged(bool isLeader);
         public static event RoomLeaderChanged OnRoomLeaderChanged;
 
@@ -341,56 +347,6 @@ namespace Altzone.Scripts.Lobby
         {
             // BattleID can remain set after match end, so rely on transient runtime flags instead.
             return !_gamePlayedOut && (_countdownActive || _startGameHolder != null || _startQuantumHolder != null);
-        }
-
-        private void QueueCustomBattleStartCheck()
-        {
-            if (_canBattleStartCheckHolder != null) return;
-            if (!PhotonRealtimeClient.InRoom || PhotonRealtimeClient.CurrentRoom == null) return;
-            if (PhotonRealtimeClient.LocalPlayer == null || !PhotonRealtimeClient.LocalPlayer.IsMasterClient) return;
-
-            MatchmakingType gameType;
-            try
-            {
-                gameType = (MatchmakingType)PhotonRealtimeClient.CurrentRoom.GetCustomProperty<int>(PhotonBattleRoom.MatchmakingKey);
-            }
-            catch
-            {
-                return;
-            }
-
-            if (gameType != MatchmakingType.Custom) return;
-            _canBattleStartCheckHolder = StartCoroutine(CheckIfBattleCanStart());
-        }
-
-        private IEnumerator CheckIfBattleCanStart()
-        {
-            try
-            {
-                yield return new WaitUntil(() => _posChangeQueue.Count == 0 && !_playerPosChangeInProgress);
-                if (!PhotonRealtimeClient.InRoom || PhotonRealtimeClient.CurrentRoom == null) yield break;
-                if (PhotonRealtimeClient.LocalPlayer == null || !PhotonRealtimeClient.LocalPlayer.IsMasterClient) yield break;
-                if (_startGameHolder != null || _startQuantumHolder != null) yield break;
-
-                Room room = PhotonRealtimeClient.CurrentRoom;
-                //if (room.PlayerCount != room.MaxPlayers) yield break;
-                yield return null;
-                if (CheckIfAllPlayersInPosition())
-                {
-                    if (CheckIfAllPlayersAreReady())
-                    {
-                        MatchmakingType gameType = (MatchmakingType)room.GetCustomProperty<int>(PhotonBattleRoom.MatchmakingKey);
-                        if (gameType == MatchmakingType.Custom)
-                        {
-                            OnStartPlayingEvent(new StartPlayingEvent());
-                        }
-                    }
-                }
-            }
-            finally
-            {
-                _canBattleStartCheckHolder = null;
-            }
         }
 
         public bool JoinFriendLobbyRoom(string roomName)
@@ -596,11 +552,6 @@ namespace Altzone.Scripts.Lobby
                 _matchmakingHolder = null;
             }
 
-            if (_canBattleStartCheckHolder != null)
-            {
-                StopCoroutine(_canBattleStartCheckHolder);
-                _canBattleStartCheckHolder = null;
-            }
         }
 
         #endregion
@@ -790,7 +741,13 @@ namespace Altzone.Scripts.Lobby
 
 
         #region Matchmaking
-        private IEnumerator StartServerMatchmaking(MatchmakingType matchmakingType, GameType gameType, bool isPremadeInRoom, int teamSize)
+        private IEnumerator StartServerMatchmaking(
+            MatchmakingType matchmakingType,
+            GameType gameType,
+            bool isPremadeInRoom,
+            int teamSize,
+            string customRoomId = null,
+            bool allowBots = true)
         {
             _currentMatchmakingGameType = matchmakingType;
             _currentGameType = gameType;
@@ -799,6 +756,7 @@ namespace Altzone.Scripts.Lobby
             _serverPhotonReadyInFlight = false;
             _serverMatchStartHandled = false;
             _serverMatchStartConfirmedByBackend = false;
+            _serverRoomData = null;
             _serverMatchData = null;
 
             string automaticInvitePlayerId = null;
@@ -849,10 +807,11 @@ namespace Altzone.Scripts.Lobby
                             createSucceeded = success;
                             matchmakingRoom = room;
                         },
+                        roomId: matchmakingType == MatchmakingType.Custom ? customRoomId : null,
                         teamSize: teamSize,
-                        allowBots: matchmakingType is MatchmakingType.Random2v2
-                            or MatchmakingType.Clan2v2
-                            or MatchmakingType.Custom,
+                        allowBots: matchmakingType == MatchmakingType.Custom
+                            ? allowBots
+                            : matchmakingType is MatchmakingType.Random2v2 or MatchmakingType.Clan2v2,
                         automaticInvitePlayerId: isPremadeInRoom ? automaticInvitePlayerId : null));
 
                     if (!createSucceeded || matchmakingRoom == null)
@@ -899,30 +858,16 @@ namespace Altzone.Scripts.Lobby
                     yield break;
                 }
 
-                _serverRoomData = new MQTTMatchRoomData
-                {
-                    id = matchmakingRoom.id,
-                    matchType = matchmakingRoom.matchType,
-                    gameType = matchmakingRoom.gameType,
-                    status = matchmakingRoom.status,
-                    ownerPlayerId = matchmakingRoom.ownerPlayerId,
-                    clanId = matchmakingRoom.clanId,
-                    teamSize = matchmakingRoom.teamSize,
-                    allowBots = matchmakingRoom.allowBots,
-                    createdAt = matchmakingRoom.createdAt,
-                    updatedAt = matchmakingRoom.updatedAt,
-                    readyAt = matchmakingRoom.readyAt,
-                    players = matchmakingRoom.players?
-                        .Select(playerId => new MQTTMatchPlayers { playerId = playerId })
-                        .ToList() ?? new List<MQTTMatchPlayers>(),
-                    bots = matchmakingRoom.bots ?? new List<MQTTBots>()
-                };
-
+                bool firstRoomEntry = _serverRoomData?.id != matchmakingRoom.id;
+                bool previousOwner = _serverRoomData?.ownerPlayerId == ServerManager.Instance.Player?._id;
+                ApplyServerRoomResponse(matchmakingRoom);
                 bool isOwner = matchmakingRoom.ownerPlayerId == ServerManager.Instance.Player?._id;
-                NotifyMatchmakingRoomEntered(isOwner);
-                OnRoomLeaderChanged?.Invoke(isOwner);
+                if (firstRoomEntry) NotifyMatchmakingRoomEntered(isOwner);
+                if (firstRoomEntry || previousOwner != isOwner) OnRoomLeaderChanged?.Invoke(isOwner);
 
-                if (isOwner && matchmakingRoom.status == InviteStatus.READY)
+                if (isOwner
+                    && matchmakingRoom.status == InviteStatus.READY
+                    && matchmakingRoom.matchType != MatchType.CUSTOM)
                 {
                     bool hasReplaceableBot = matchmakingRoom.matchType is MatchType.RANDOM or MatchType.CLAN
                         && matchmakingRoom.bots != null
@@ -946,6 +891,29 @@ namespace Altzone.Scripts.Lobby
             {
                 _matchmakingHolder = null;
             }
+        }
+
+        public IEnumerator StartServerCustomRoom(
+            string customRoomId,
+            GameType gameType,
+            int teamSize,
+            bool allowBots,
+            Action<bool> callback)
+        {
+            if (_serverMatchmakingActive || _matchmakingHolder != null)
+            {
+                callback?.Invoke(false);
+                yield break;
+            }
+
+            yield return StartCoroutine(StartServerMatchmaking(
+                MatchmakingType.Custom,
+                gameType,
+                false,
+                teamSize,
+                customRoomId,
+                allowBots));
+            callback?.Invoke(_serverMatchmakingActive && _serverRoomData?.matchType == MatchType.CUSTOM);
         }
 
         private IEnumerator TryJoinOpenClanMatchmakingRoom(
@@ -1011,13 +979,75 @@ namespace Altzone.Scripts.Lobby
             callback?.Invoke(joinSucceeded, joinedRoom);
         }
 
-        private IEnumerator JoinServerMatchmakingRoom(string roomId)
+        private void ApplyServerRoomResponse(MatchmakingRoomResponse room)
+        {
+            if (room == null || !_serverMatchmakingActive) return;
+            if (_serverRoomData != null && _serverRoomData.id != room.id) return;
+            if (_serverRoomData != null
+                && _serverRoomData.id == room.id
+                && room.stateVersion < _serverRoomData.stateVersion) return;
+            _serverRoomData = new MQTTMatchRoomData
+            {
+                id = room.id,
+                matchType = room.matchType,
+                gameType = room.gameType,
+                status = room.status,
+                ownerPlayerId = room.ownerPlayerId,
+                clanId = room.clanId,
+                teamSize = room.teamSize,
+                allowBots = room.allowBots,
+                stateVersion = room.stateVersion,
+                createdAt = room.createdAt,
+                updatedAt = room.updatedAt,
+                readyAt = room.readyAt,
+                playerPositions = room.playerPositions,
+                readyPlayerIds = room.readyPlayerIds ?? new List<string>(),
+                players = room.players?
+                    .Select(playerId => new MQTTMatchPlayers
+                    {
+                        playerId = playerId,
+                        name = playerId == ServerManager.Instance?.Player?._id
+                            ? ServerManager.Instance?.Player?.name
+                            : null
+                    })
+                    .ToList() ?? new List<MQTTMatchPlayers>(),
+                bots = room.bots ?? new List<MQTTBots>()
+            };
+            OnServerMatchmakingRoomDataChanged?.Invoke(_serverRoomData);
+        }
+
+        public IEnumerator JoinServerMatchmakingRoom(
+            string roomId,
+            string customRoomId = null,
+            bool resolveCustomRoomId = false)
         {
             if (string.IsNullOrWhiteSpace(roomId) || _serverInviteJoinInFlight) yield break;
 
             _serverInviteJoinInFlight = true;
             try
             {
+                if (resolveCustomRoomId && string.IsNullOrWhiteSpace(customRoomId))
+                {
+                    bool roomFetched = false;
+                    MatchmakingRoomResponse roomDetails = null;
+                    yield return StartCoroutine(ServerManager.Instance.MatchmakingGetRoom(roomId, (success, room) =>
+                    {
+                        roomFetched = success;
+                        roomDetails = room;
+                    }));
+
+                    if (!roomFetched
+                        || roomDetails?.matchType != MatchType.CUSTOM
+                        || string.IsNullOrWhiteSpace(roomDetails.roomId))
+                    {
+                        Debug.LogWarning($"Could not resolve the custom room guard for invited room '{roomId}'.");
+                        OnFriendLobbyJoinFailed?.Invoke(roomId, -1, "custom matchmaking room details unavailable");
+                        yield break;
+                    }
+
+                    customRoomId = roomDetails.roomId;
+                }
+
                 if (PhotonRealtimeClient.InRoom)
                 {
                     PhotonRealtimeClient.LeaveRoom();
@@ -1030,7 +1060,7 @@ namespace Altzone.Scripts.Lobby
                 {
                     success = joined;
                     joinedRoom = room;
-                }));
+                }, customRoomId));
 
                 if (!success || joinedRoom == null)
                 {
@@ -1038,14 +1068,118 @@ namespace Altzone.Scripts.Lobby
                     yield break;
                 }
 
+                bool firstRoomEntry = !_serverMatchmakingActive || _serverRoomData?.id != joinedRoom.id;
+                bool previousOwner = _serverRoomData?.ownerPlayerId == ServerManager.Instance.Player?._id;
                 _serverMatchmakingActive = true;
                 _currentMatchmakingGameType = (MatchmakingType)joinedRoom.matchType;
                 _currentGameType = (GameType)joinedRoom.gameType;
-                NotifyMatchmakingRoomEntered(joinedRoom.ownerPlayerId == ServerManager.Instance.Player?._id);
+                ApplyServerRoomResponse(joinedRoom);
+                bool isOwner = joinedRoom.ownerPlayerId == ServerManager.Instance.Player?._id;
+                if (firstRoomEntry) NotifyMatchmakingRoomEntered(isOwner);
+                if (firstRoomEntry || previousOwner != isOwner) OnRoomLeaderChanged?.Invoke(isOwner);
             }
             finally
             {
                 _serverInviteJoinInFlight = false;
+            }
+        }
+
+        public void RequestServerCustomPosition(int zeroBasedPosition)
+        {
+            if (IsServerCustomMatchmakingActive && !_serverCustomRoomActionInFlight)
+            {
+                _serverCustomRoomActionInFlight = true;
+                StartCoroutine(ChangeServerCustomPosition(zeroBasedPosition));
+            }
+        }
+
+        public void RequestServerCustomReady()
+        {
+            if (IsServerCustomMatchmakingActive && !_serverCustomRoomActionInFlight)
+            {
+                _serverCustomRoomActionInFlight = true;
+                StartCoroutine(ToggleServerCustomReady());
+            }
+        }
+
+        public void RequestServerCustomBot(int zeroBasedPosition)
+        {
+            if (IsServerCustomMatchmakingActive && !_serverCustomRoomActionInFlight)
+            {
+                _serverCustomRoomActionInFlight = true;
+                StartCoroutine(ToggleServerCustomBot(zeroBasedPosition));
+            }
+        }
+
+        private IEnumerator ChangeServerCustomPosition(int position)
+        {
+            try
+            {
+                bool success = false;
+                MatchmakingRoomResponse room = null;
+                yield return StartCoroutine(ServerManager.Instance.MatchmakingChangeRoomPosition(position, (ok, result) =>
+                {
+                    success = ok;
+                    room = result;
+                }));
+                if (success) ApplyServerRoomResponse(room);
+                else
+                {
+                    OnServerMatchmakingRoomDataChanged?.Invoke(_serverRoomData);
+                    Debug.LogWarning($"Could not move to custom room slot {position}.");
+                }
+            }
+            finally
+            {
+                _serverCustomRoomActionInFlight = false;
+            }
+        }
+
+        private IEnumerator ToggleServerCustomReady()
+        {
+            try
+            {
+                bool success = false;
+                MatchmakingRoomResponse room = null;
+                yield return StartCoroutine(ServerManager.Instance.MatchmakingToggleRoomReady((ok, result) =>
+                {
+                    success = ok;
+                    room = result;
+                }));
+                if (success) ApplyServerRoomResponse(room);
+                else
+                {
+                    OnServerMatchmakingRoomDataChanged?.Invoke(_serverRoomData);
+                    Debug.LogWarning("Could not update custom room readiness.");
+                }
+            }
+            finally
+            {
+                _serverCustomRoomActionInFlight = false;
+            }
+        }
+
+        private IEnumerator ToggleServerCustomBot(int position)
+        {
+            try
+            {
+                bool success = false;
+                MatchmakingRoomResponse room = null;
+                yield return StartCoroutine(ServerManager.Instance.MatchmakingToggleRoomBot(position, (ok, result) =>
+                {
+                    success = ok;
+                    room = result;
+                }));
+                if (success) ApplyServerRoomResponse(room);
+                else
+                {
+                    OnServerMatchmakingRoomDataChanged?.Invoke(_serverRoomData);
+                    Debug.LogWarning($"Could not toggle the custom room bot in slot {position}.");
+                }
+            }
+            finally
+            {
+                _serverCustomRoomActionInFlight = false;
             }
         }
 
@@ -1157,14 +1291,24 @@ namespace Altzone.Scripts.Lobby
             if (room == null || string.IsNullOrWhiteSpace(room.id)) return;
             if (!string.IsNullOrWhiteSpace(ServerManager.Instance.ActiveMatchmakingRoomId)
                 && room.id != ServerManager.Instance.ActiveMatchmakingRoomId) return;
+            if (_serverRoomData != null
+                && _serverRoomData.id == room.id
+                && room.stateVersion < _serverRoomData.stateVersion) return;
+
+            bool firstEntry = !_serverMatchmakingActive || _serverRoomData?.id != room.id;
+            bool wasOwner = _serverRoomData?.ownerPlayerId == ServerManager.Instance.Player?._id;
 
             _serverMatchmakingActive = true;
             _serverRoomData = room;
+            OnServerMatchmakingRoomDataChanged?.Invoke(room);
             bool isOwner = room.ownerPlayerId == ServerManager.Instance.Player?._id;
-            NotifyMatchmakingRoomEntered(isOwner);
-            OnRoomLeaderChanged?.Invoke(isOwner);
+            if (firstEntry) NotifyMatchmakingRoomEntered(isOwner);
+            if (firstEntry || wasOwner != isOwner) OnRoomLeaderChanged?.Invoke(isOwner);
 
-            if (isOwner && room.status == InviteStatus.READY && !_serverRoomStartInFlight)
+            if (isOwner
+                && room.status == InviteStatus.READY
+                && room.matchType != MatchType.CUSTOM
+                && !_serverRoomStartInFlight)
             {
                 bool hasReplaceableBot = room.matchType is MatchType.RANDOM or MatchType.CLAN
                     && room.bots != null
@@ -1203,7 +1347,7 @@ namespace Altzone.Scripts.Lobby
             {
                 _pendingServerInviteRoomId = string.Empty;
                 Debug.Log($"Automatically joining matchmaking room '{invite.id}' with the already accepted premade teammate.");
-                StartCoroutine(JoinServerMatchmakingRoom(invite.id));
+                StartCoroutine(JoinServerMatchmakingRoom(invite.id, invite.roomId));
                 return;
             }
 
@@ -1493,7 +1637,18 @@ namespace Altzone.Scripts.Lobby
         private IEnumerator StopServerMatchmaking()
         {
             bool left = false;
-            yield return StartCoroutine(ServerManager.Instance.MatchmakingLeaveRoom(success => left = success));
+            if (_serverRoomData?.matchType == MatchType.CUSTOM
+                && _serverRoomData.ownerPlayerId == ServerManager.Instance.Player?._id
+                && !string.IsNullOrWhiteSpace(_serverRoomData.id))
+            {
+                yield return StartCoroutine(ServerManager.Instance.MatchmakingCancelRoom(
+                    _serverRoomData.id,
+                    success => left = success));
+            }
+            else
+            {
+                yield return StartCoroutine(ServerManager.Instance.MatchmakingLeaveRoom(success => left = success));
+            }
             if (!left) Debug.LogWarning("Backend matchmaking leave failed or the match was already assigned.");
 
             if (PhotonRealtimeClient.InRoom) PhotonRealtimeClient.LeaveRoom();
@@ -1514,8 +1669,10 @@ namespace Altzone.Scripts.Lobby
             _serverMatchStartHandled = false;
             _serverMatchStartConfirmedByBackend = false;
             _pendingServerInviteRoomId = string.Empty;
+            _serverCustomRoomActionInFlight = false;
             _serverRoomData = null;
             _serverMatchData = null;
+            OnServerMatchmakingRoomDataChanged?.Invoke(null);
         }
 
         /// <summary>
@@ -1542,11 +1699,6 @@ namespace Altzone.Scripts.Lobby
                 _startQuantumHolder = null;
             }
 
-            if (_canBattleStartCheckHolder != null)
-            {
-                StopCoroutine(_canBattleStartCheckHolder);
-                _canBattleStartCheckHolder = null;
-            }
         }
 
         private bool RoomHasSameSideCapacityForPremade(LobbyRoomInfo room)
@@ -1896,7 +2048,9 @@ namespace Altzone.Scripts.Lobby
                 data.SelectedMatchmakingType,
                 data.SelectedGameType,
                 data.IsPremadeInRoom,
-                data.TeamSize));
+                data.TeamSize,
+                data.CustomRoomId,
+                data.AllowBots));
         }
 
         private void OnStopMatchmakingEvent(StopMatchmakingEvent data)
@@ -3475,7 +3629,6 @@ namespace Altzone.Scripts.Lobby
                     PhotonRealtimeClient.LobbyCurrentRoom?.SetCustomProperties(emptyPosition, expectedValue);
                 }
                 _posChangeQueue.Remove(otherPlayer.UserId);
-                QueueCustomBattleStartCheck();
             }
 
             LobbyOnPlayerLeftRoom?.Invoke(new(otherPlayer));
@@ -3542,7 +3695,6 @@ namespace Altzone.Scripts.Lobby
                 {
                     _verifyPositionsHolder = StartCoroutine(VerifyRoomPositionsLoop());
                 }
-                if (roomType == MatchmakingType.Custom) QueueCustomBattleStartCheck();
                 return;
             }
 
@@ -3671,8 +3823,6 @@ namespace Altzone.Scripts.Lobby
         public void OnEvent(EventData photonEvent)
         {
             if(photonEvent.Code != 103) Debug.Log($"Received PhotonEvent {photonEvent.Code}");
-
-            bool isCustomRoom = false;
 
             switch (photonEvent.Code)
             {
@@ -3808,16 +3958,6 @@ namespace Altzone.Scripts.Lobby
                     }
                     else Debug.LogError($"Player {photonEvent.Sender} not found in room");
 
-                    isCustomRoom = false;
-                    try
-                    {
-                        if (PhotonRealtimeClient.CurrentRoom != null && PhotonRealtimeClient.CurrentRoom.CustomProperties != null
-                                    && PhotonRealtimeClient.CurrentRoom.CustomProperties.ContainsKey(PhotonBattleRoom.MatchmakingKey))
-                            isCustomRoom = (MatchmakingType)PhotonRealtimeClient.CurrentRoom.GetCustomProperty<int>(PhotonBattleRoom.MatchmakingKey) == MatchmakingType.Custom;
-                    }
-                    catch { }
-
-                    if (isCustomRoom) QueueCustomBattleStartCheck();
                     break;
 
             }
@@ -3860,10 +4000,6 @@ namespace Altzone.Scripts.Lobby
                         room.SetCustomProperty(PhotonBattleRoom.PremadeUsername2Key, newPlayer.NickName);
                     }
                 }
-                else if (roomType == MatchmakingType.Custom)
-                {
-                    QueueCustomBattleStartCheck();
-                }
             }
             catch { }
 
@@ -3884,34 +4020,10 @@ namespace Altzone.Scripts.Lobby
                 TryStartServerMatchGameplay();
             }
 
-            if (PhotonRealtimeClient.LocalPlayer.IsMasterClient)
-            {
-                bool isCustomRoom = false;
-                try
-                {
-                    if (PhotonRealtimeClient.CurrentRoom != null && PhotonRealtimeClient.CurrentRoom.CustomProperties != null
-                            && PhotonRealtimeClient.CurrentRoom.CustomProperties.ContainsKey(PhotonBattleRoom.MatchmakingKey))
-                        isCustomRoom = (MatchmakingType)PhotonRealtimeClient.CurrentRoom.GetCustomProperty<int>(PhotonBattleRoom.MatchmakingKey) == MatchmakingType.Custom;
-                    if (isCustomRoom) QueueCustomBattleStartCheck();
-                }
-                catch { }
-            }
             LobbyOnRoomPropertiesUpdate?.Invoke(new(propertiesThatChanged));
         }
         public void OnPlayerPropertiesUpdate(Player targetPlayer, PhotonHashtable changedProps)
         {
-            if (PhotonRealtimeClient.LocalPlayer.IsMasterClient && changedProps.ContainsKey(PhotonBattleRoom.PlayerReadyKey))
-            {
-                bool isCustomRoom = false;
-                try
-                {
-                    if (PhotonRealtimeClient.CurrentRoom != null && PhotonRealtimeClient.CurrentRoom.CustomProperties != null
-                            && PhotonRealtimeClient.CurrentRoom.CustomProperties.ContainsKey(PhotonBattleRoom.MatchmakingKey))
-                        isCustomRoom = (MatchmakingType)PhotonRealtimeClient.CurrentRoom.GetCustomProperty<int>(PhotonBattleRoom.MatchmakingKey) == MatchmakingType.Custom;
-                    if (isCustomRoom) QueueCustomBattleStartCheck();
-                }
-                catch { }
-            }
             LobbyOnPlayerPropertiesUpdate?.Invoke(new(targetPlayer),new(changedProps));
         }
         public void OnMasterClientSwitched(Player newMasterClient)
@@ -3928,7 +4040,6 @@ namespace Altzone.Scripts.Lobby
                 return;
             }
 
-            if (isLocalMaster) QueueCustomBattleStartCheck();
         }
 
         #endregion
@@ -4021,13 +4132,23 @@ namespace Altzone.Scripts.Lobby
             public readonly GameType SelectedGameType;
             public readonly bool IsPremadeInRoom;
             public readonly int TeamSize;
+            public readonly string CustomRoomId;
+            public readonly bool AllowBots;
 
-            public StartMatchmakingEvent(MatchmakingType matchmakingType, GameType gameType, bool isPremadeInRoom = false, int teamSize = 2)
+            public StartMatchmakingEvent(
+                MatchmakingType matchmakingType,
+                GameType gameType,
+                bool isPremadeInRoom = false,
+                int teamSize = 2,
+                string customRoomId = null,
+                bool allowBots = true)
             {
                 SelectedMatchmakingType = matchmakingType;
                 SelectedGameType = gameType;
                 IsPremadeInRoom = isPremadeInRoom;
                 TeamSize = Mathf.Clamp(teamSize, 1, 2);
+                CustomRoomId = customRoomId;
+                AllowBots = allowBots;
             }
 
             public override string ToString()
