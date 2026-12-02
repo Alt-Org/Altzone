@@ -367,6 +367,102 @@ namespace Battle.QSimulation.Player
             }
         }
 
+        //! @anchor BattlePlayerManager-StaticMethods-SlotsAndTeams
+        //! @name Player Slot and Team Methods
+        //! Methods for **Retrieving** [{Player Slots and Teams}](#page-concepts-player-slots-teams) related data.
+        //! @{
+        #region Public - Static Methods - Slots and Teams
+
+        /// <summary>
+        /// Retrieves the <b>{%Player Slot}</b> corresponding to the given <paramref name="playerRef"/>.
+        /// </summary>
+        ///
+        /// See [{Player Slot}](#page-concepts-player-slots-teams) for more info.
+        ///
+        /// <param name="f">The current simulation frame.</param>
+        /// <param name="playerRef"><b>PlayerRef</b> of the <b>%Player</b> whose <b>{%Player Slot}</b> is to be retrieved.</param>
+        ///
+        /// <returns>The retrieved <b>{%Player Slot}</b>.</returns>
+        public static BattlePlayerSlot GetSlot(Frame f, PlayerRef playerRef) => Data.GetSlot(Data.GetRef(f), playerRef);
+
+        /// <summary>
+        /// Retrieves the <b>{%Player Teammate Slot}</b> of the given <paramref name="slot"/>.
+        /// </summary>
+        ///
+        /// See [{Player Slot}](#page-concepts-player-slots-teams) for more info.<br/>
+        /// See [{Player Teams}](#page-concepts-player-slots-teams) for more info.
+        ///
+        /// <param name="slot"><b>{PlayerSlot}</b> of the <b>%Player</b> whose <b>{%Player Teammate Slot}</b> is to be retrieved.</param>
+        ///
+        /// <returns>The retrieved <b>{%Player Slot}</b>.</returns>
+        public static BattlePlayerSlot GetTeammateSlot(BattlePlayerSlot slot) => Data.GetTeammateSlot(slot);
+
+        /// <summary>
+        /// Retrieves the <b>{TeamNumber}</b> of the given <paramref name="slot"/>.
+        /// </summary>
+        ///
+        /// See [{Player Teams}](#page-concepts-player-slots-teams) for more info.<br/>
+        /// See [{Player Slot}](#page-concepts-player-slots-teams) for more info.
+        ///
+        /// <param name="slot"><b>{PlayerSlot}</b> of the <b>%Player</b> whose <b>{TeamNumber}</b> is to be retrieved.</param>
+        ///
+        /// <returns>The retrieved <b>{TeamNumber}</b>.</returns>
+        public static BattleTeamNumber GetTeam(BattlePlayerSlot slot) => Data.GetTeam(slot);
+
+        /// <summary>
+        /// Retrieves the <b>{Opposing Team}</b> of the given <paramref name="team"/>.
+        /// </summary>
+        ///
+        /// See [{Player Teams}](#page-concepts-player-slots-teams) for more info.<br/>
+        /// See [{Opposing Team}](#page-concepts-player-slots-teams) for more info.
+        ///
+        /// <param name="team"><b>{TeamNumber}</b> of the <b>{Team}</b> whose <b>{Opposing Team}</b> is to be retrieved.</param>
+        ///
+        /// <returns>The <b>{TeamNumber}</b> of the <b>{Opposing Team}</b>.</returns>
+        public static BattleTeamNumber GetOpposingTeam(BattleTeamNumber team) => Data.GetOpposingTeam(team);
+
+        #endregion Public - Static Methods - Slots and Teams
+        //! @}
+
+        //! @anchor BattlePlayerManager-StaticMethods-PlayerData
+        //! @name Player Data Methods
+        //! Methods for **Retrieving** [{Player Data}](#page-concepts-player-data).
+        //! @{
+        #region Public - Static Methods - Player Data
+
+        /// <summary>
+        /// Retrieves <b>{%Player %Data}</b> based on <paramref name="slot"/>.
+        /// </summary>
+        ///
+        /// See [{Player Data}](#page-concepts-player-data) for more info.<br/>
+        /// See [{Player Slot}](#page-concepts-player-slots-teams) for more info.
+        ///
+        /// <param name="f">The current simulation frame..</param>
+        /// <param name="slot"><b>{%Player Slot}</b> of the <b>%Player</b> whose <b>{%Player %Data}</b> is to be retrieved.</param>
+        ///
+        /// <returns>The retrieved <b>{%Player %Data}</b>.</returns>
+        public static BattlePlayerData.Ref GetPlayerData(Frame f, BattlePlayerSlot slot) => Data.GetPlayerData(Data.GetRef(f), Data.GetPlayerIndex(slot));
+
+        /// <summary>
+        ///
+        /// </summary>
+        ///
+        /// <param name="f">Current simulation frame.</param>
+        ///
+        /// <returns></returns>
+        public static IEnumerable<BattlePlayerData.Ref> GetPlayerDataIterator(Frame f)
+        {
+            Data.Ref dataRef = Data.GetRef(f);
+
+            for (int playerIndex = 0; playerIndex < Constants.BATTLE_PLAYER_SLOT_COUNT; playerIndex++)
+            {
+                yield return Data.GetPlayerData(dataRef, playerIndex);
+            }
+        }
+
+        #endregion Public - Static Methods - Player Data
+        //! @}
+
         //! @anchor BattlePlayerManager-StaticMethods-CharacterSpawnDespawn
         //! @name Character Spawn/Despawn Methods
         //! Methods for **Spawning** and **Despawning** [{Player Character Entities}](#page-concepts-player-character-and-shield-entity).
@@ -496,102 +592,6 @@ namespace Battle.QSimulation.Player
         }
 
         #endregion Public - Static Methods - Spawn/Despawn
-        //! @}
-
-        //! @anchor BattlePlayerManager-StaticMethods-SlotsAndTeams
-        //! @name Player Slot and Team Methods
-        //! Methods for **Retrieving** [{Player Slots and Teams}](#page-concepts-player-slots-teams) related data.
-        //! @{
-        #region Public - Static Methods - Slots and Teams
-
-        /// <summary>
-        /// Retrieves the <b>{%Player Slot}</b> corresponding to the given <paramref name="playerRef"/>.
-        /// </summary>
-        ///
-        /// See [{Player Slot}](#page-concepts-player-slots-teams) for more info.
-        ///
-        /// <param name="f">The current simulation frame.</param>
-        /// <param name="playerRef"><b>PlayerRef</b> of the <b>%Player</b> whose <b>{%Player Slot}</b> is to be retrieved.</param>
-        ///
-        /// <returns>The retrieved <b>{%Player Slot}</b>.</returns>
-        public static BattlePlayerSlot GetSlot(Frame f, PlayerRef playerRef) => Data.GetSlot(Data.GetRef(f), playerRef);
-
-        /// <summary>
-        /// Retrieves the <b>{%Player Teammate Slot}</b> of the given <paramref name="slot"/>.
-        /// </summary>
-        ///
-        /// See [{Player Slot}](#page-concepts-player-slots-teams) for more info.<br/>
-        /// See [{Player Teams}](#page-concepts-player-slots-teams) for more info.
-        ///
-        /// <param name="slot"><b>{PlayerSlot}</b> of the <b>%Player</b> whose <b>{%Player Teammate Slot}</b> is to be retrieved.</param>
-        ///
-        /// <returns>The retrieved <b>{%Player Slot}</b>.</returns>
-        public static BattlePlayerSlot GetTeammateSlot(BattlePlayerSlot slot) => Data.GetTeammateSlot(slot);
-
-        /// <summary>
-        /// Retrieves the <b>{TeamNumber}</b> of the given <paramref name="slot"/>.
-        /// </summary>
-        ///
-        /// See [{Player Teams}](#page-concepts-player-slots-teams) for more info.<br/>
-        /// See [{Player Slot}](#page-concepts-player-slots-teams) for more info.
-        ///
-        /// <param name="slot"><b>{PlayerSlot}</b> of the <b>%Player</b> whose <b>{TeamNumber}</b> is to be retrieved.</param>
-        ///
-        /// <returns>The retrieved <b>{TeamNumber}</b>.</returns>
-        public static BattleTeamNumber GetTeam(BattlePlayerSlot slot) => Data.GetTeam(slot);
-
-        /// <summary>
-        /// Retrieves the <b>{Opposing Team}</b> of the given <paramref name="team"/>.
-        /// </summary>
-        ///
-        /// See [{Player Teams}](#page-concepts-player-slots-teams) for more info.<br/>
-        /// See [{Opposing Team}](#page-concepts-player-slots-teams) for more info.
-        ///
-        /// <param name="team"><b>{TeamNumber}</b> of the <b>{Team}</b> whose <b>{Opposing Team}</b> is to be retrieved.</param>
-        ///
-        /// <returns>The <b>{TeamNumber}</b> of the <b>{Opposing Team}</b>.</returns>
-        public static BattleTeamNumber GetOpposingTeam(BattleTeamNumber team) => Data.GetOpposingTeam(team);
-
-        #endregion Public - Static Methods - Slots and Teams
-        //! @}
-
-        //! @anchor BattlePlayerManager-StaticMethods-PlayerData
-        //! @name Player Data Methods
-        //! Methods for **Retrieving** [{Player Data}](#page-concepts-player-data).
-        //! @{
-        #region Public - Static Methods - Player Data
-
-        /// <summary>
-        /// Retrieves <b>{%Player %Data}</b> based on <paramref name="slot"/>.
-        /// </summary>
-        ///
-        /// See [{Player Data}](#page-concepts-player-data) for more info.<br/>
-        /// See [{Player Slot}](#page-concepts-player-slots-teams) for more info.
-        ///
-        /// <param name="f">The current simulation frame..</param>
-        /// <param name="slot"><b>{%Player Slot}</b> of the <b>%Player</b> whose <b>{%Player %Data}</b> is to be retrieved.</param>
-        ///
-        /// <returns>The retrieved <b>{%Player %Data}</b>.</returns>
-        public static BattlePlayerData.Ref GetPlayerData(Frame f, BattlePlayerSlot slot) => Data.GetPlayerData(Data.GetRef(f), Data.GetPlayerIndex(slot));
-
-        /// <summary>
-        ///
-        /// </summary>
-        ///
-        /// <param name="f">Current simulation frame.</param>
-        ///
-        /// <returns></returns>
-        public static IEnumerable<BattlePlayerData.Ref> GetPlayerDataIterator(Frame f)
-        {
-            Data.Ref dataRef = Data.GetRef(f);
-
-            for (int playerIndex = 0; playerIndex < Constants.BATTLE_PLAYER_SLOT_COUNT; playerIndex++)
-            {
-                yield return Data.GetPlayerData(dataRef, playerIndex);
-            }
-        }
-
-        #endregion Public - Static Methods - Player Data
         //! @}
 
         #endregion Public - Static Methods
