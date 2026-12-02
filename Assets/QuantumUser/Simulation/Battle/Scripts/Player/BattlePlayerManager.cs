@@ -444,12 +444,14 @@ namespace Battle.QSimulation.Player
         public static BattlePlayerData.Ref GetPlayerData(Frame f, BattlePlayerSlot slot) => Data.GetPlayerData(Data.GetRef(f), Data.GetPlayerIndex(slot));
 
         /// <summary>
-        ///
+        /// Iterator for Retrieving the <b>{%Player Data}</b> of each <b>%Player</b>.
         /// </summary>
+        ///
+        /// See [{Player Data}](#page-concepts-player-data) for more info.
         ///
         /// <param name="f">Current simulation frame.</param>
         ///
-        /// <returns></returns>
+        /// <returns>Each Retrieved <b>{%Player Data}</b>.</returns>
         public static IEnumerable<BattlePlayerData.Ref> GetPlayerDataIterator(Frame f)
         {
             Data.Ref dataRef = Data.GetRef(f);
