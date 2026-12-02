@@ -1,4 +1,5 @@
-﻿using Altzone.Scripts.Model.Poco.Game;
+﻿#if UNITY_EDITOR
+using Altzone.Scripts.Model.Poco.Game;
 using MenuUI.Scripts.SoulHome;
 using UnityEditor;
 using UnityEngine;
@@ -165,3 +166,4 @@ public class FurnitureHandlingEditor : Editor
         }
     }
 }
+#endif
