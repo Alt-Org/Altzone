@@ -43,24 +43,18 @@ namespace MenuUi.Scripts.Window
                 if (targetIndex == 1)
                 {
                     windowManager.GoBack();
-                    yield return new WaitUntil(() => windowManager.FindIndex(_naviTarget) == 0);
-                    OverlayPanelCheck.Instance?.UpdateButtonContent();
                     yield break;
                 }
                 if (targetIndex > 1)
                 {
                     windowManager.Unwind(naviTarget);
                     windowManager.GoBack();
-                    yield return new WaitUntil(() => windowManager.FindIndex(_naviTarget) == 0);
-                    OverlayPanelCheck.Instance?.UpdateButtonContent();
                     yield break;
                 }
             }
             if (_useNonDefaultWindow == true)
                 DataCarrier.AddData(DataCarrier.RequestedWindow, _targetWindow);
             windowManager.ShowWindow(naviTarget);
-            yield return new WaitUntil(() => windowManager.FindIndex(_naviTarget) == 0);
-            OverlayPanelCheck.Instance?.UpdateButtonContent();
         }
 #if UNITY_EDITOR
         [CustomEditor(typeof(WindowNavigation))]

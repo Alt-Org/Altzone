@@ -54,6 +54,7 @@ namespace MenuUi.Scripts.Window
         {
             Debug.Log($"Show {window._windowDef}", window._windowInst);
             window._windowInst.SetActive(true);
+            OverlayPanelCheck.Instance?.UpdateButtonContent();
         }
 
         public void Hide(MyWindow window)
