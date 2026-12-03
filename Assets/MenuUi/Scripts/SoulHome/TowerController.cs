@@ -38,8 +38,6 @@ namespace MenuUI.Scripts.SoulHome
 
         [Tooltip("Rooms kept awake above and below the ones the camera sees. Characters in the other rooms are put to sleep."), SerializeField]
         private int _awakeRoomMargin = 1;
-        [Tooltip("Rooms created ahead above and below the ones the camera sees. Rooms further away aren't created until the camera gets this close."), SerializeField]
-        private int _loadRoomMargin = 2;
 
         private readonly List<RoomData> _sleepRooms = new();
         private readonly List<Bounds> _sleepRoomBounds = new();
@@ -297,7 +295,7 @@ namespace MenuUI.Scripts.SoulHome
         }
 
         // Puts the rooms outside the camera view (plus a margin) to sleep, see RoomData.Sleeping,
-        // and has the rooms that aren't created yet created when the camera gets near them, see SoulHomeLoad.LoadRoomsInRange.
+        // and keeps creating the rooms that don't exist yet, see SoulHomeLoad.UpdateRoomLoading.
         private void UpdateRoomsAroundView()
         {
             // The rooms are destroyed and created again while Soulhome reloads.
@@ -329,7 +327,7 @@ namespace MenuUI.Scripts.SoulHome
             }
 
             // Done after the sleep update, so a new room is cached on the next frame, after its characters have run Start.
-            _loadScript.LoadRoomsInRange(viewMin - roomHeight * _loadRoomMargin, viewMax + roomHeight * _loadRoomMargin);
+            _loadScript.UpdateRoomLoading(viewMin, viewMax);
         }
 
         // The rooms don't move after loading, so their bounds are read only once.

@@ -27,7 +27,8 @@ namespace MenuUI.Scripts.SoulHome {
         [Tooltip("Instead of getting furniture from the server, generate random furniture."), SerializeField] private bool _ignoreFurniture;
         [Tooltip("Is the representation isometric or not?"), SerializeField] private bool _isometric;
         [Tooltip("Use random colours when using random info"), SerializeField] private bool _randomColour;
-        [Tooltip("Rooms created while the tower loads, counted from the bottom where the camera starts. The rest are created when the camera gets near them, see TowerController."), SerializeField] private int _initialRoomCount = 3;
+        [Tooltip("Rooms created at the start. The rest are created in the background"), SerializeField] private int _initialRoomCount = 3;
+        [Tooltip("Milliseconds per frame the loading may use"), SerializeField] private float _frameBudgetMs = 5f;
 
         [SerializeField] private GameObject _roomPositions;
         [SerializeField] private GameObject _roomPrefab;
@@ -58,8 +59,14 @@ namespace MenuUI.Scripts.SoulHome {
         private RoomData[] _loadedRooms;
         private int _loadedRoomCount = 0;
         private Bounds _firstRoomBounds;
+        // Rooms whose characters are still waiting to be spawned, once per character. See UpdateRoomLoading.
+        private readonly Queue<int> _pendingAvatarRooms = new();
 
-        private long _frameTimeStart;
+        private readonly System.Diagnostics.Stopwatch _frameStopwatch = new();
+        private int _frameBudgetFrame = -1;
+        // Changes when the soulhome is cleared, so a room still being created for the old soulhome is thrown away.
+        private int _loadGeneration = 0;
+        private BackgroundRoom _backgroundRoom;
 
         public bool LoadFinished { get => _loadFinished;}
         public int LoadedRoomCount { get => _loadedRoomCount;}
@@ -154,11 +161,13 @@ namespace MenuUI.Scripts.SoulHome {
             _furnitureList = null;
             _loadedRooms = null;
             _loadedRoomCount = 0;
+            _pendingAvatarRooms.Clear();
+            _backgroundRoom = null;
+            _loadGeneration++;
         }
 
         private IEnumerator TrackedCoroutine(IEnumerator coroutine)
         {
-            _frameTimeStart = DateTime.Now.Ticks;
             _runningCoroutines++;
             try
             {
@@ -188,14 +197,12 @@ namespace MenuUI.Scripts.SoulHome {
             //CoroutineWithData cd = new CoroutineWithData(this, GetSoulHomeData());
             //yield return cd.coroutine;
                 yield return StartCoroutine(GetSoulHomeData(ServerManager.Instance.Clan, data => {
-                    Debug.Log("result is " + ServerManager.Instance.Clan._id);
                     if (data != "fail")
                     {
-                        Debug.Log("result is " + data);
                         json = data.ToString();
                         _soulHomeRooms = JsonUtility.FromJson<SoulHome>(json);
                     }
-                    else Debug.Log("result is " + data);
+                    else Debug.LogWarning("Couldn't get the soulhome data from the server.");
                 }));
             //Debug.Log("result is " + cd.result);
             //json = cd.result.ToString();
@@ -245,11 +252,7 @@ namespace MenuUI.Scripts.SoulHome {
 
                     soulHome.Room.Add(room);
                 }
-                if (FrameCheck())
-                {
-                    yield return null;
-                    _frameTimeStart = DateTime.Now.Ticks;
-                }
+                while (OverFrameBudget()) yield return null;
                 StartCoroutine(GetFurniture());
                 yield return new WaitUntil(()=> _furnitureFetchFinished == true);
                 //Debug.LogWarning("Test");
@@ -263,7 +266,6 @@ namespace MenuUI.Scripts.SoulHome {
                 }
 
                 json = JsonUtility.ToJson(soulHome);
-                Debug.Log(json);
                 _soulHomeRooms = JsonUtility.FromJson<SoulHome>(json);
             }
 
@@ -291,12 +293,8 @@ namespace MenuUI.Scripts.SoulHome {
             int initialRooms = Mathf.Min(Mathf.Max(_initialRoomCount, 1), roomCount);
             for (int i = 0; i < initialRooms; i++)
             {
+                while (OverFrameBudget()) yield return null;
                 LoadRoom(i);
-                if (FrameCheck())
-                {
-                    yield return null;
-                    _frameTimeStart = DateTime.Now.Ticks;
-                }
             }
             SetSoulhomeHeight();
             _roomsReady = true;
@@ -304,8 +302,13 @@ namespace MenuUI.Scripts.SoulHome {
 
         private void LoadRoom(int index)
         {
+            FinishRoom(index, Instantiate(_roomPrefab, _roomPositions.transform.GetChild(index)));
+        }
+
+        // Sets up a created room. Done in the same frame the room appears
+        private void FinishRoom(int index, GameObject roomObject)
+        {
             Room room = _soulHomeRooms.Room[index];
-            GameObject roomObject = Instantiate(_roomPrefab, _roomPositions.transform.GetChild(index));
             if (_isometric)
             {
                 roomObject.transform.Find("Floor").gameObject.GetComponent<Image>().color = room.Floor;
@@ -328,28 +331,119 @@ namespace MenuUI.Scripts.SoulHome {
         private bool IsRoomLoaded(int index) => _loadedRooms != null && index >= 0 && index < _loadedRooms.Length && _loadedRooms[index] != null;
 
         /// <summary>
-        /// Called by the <see cref="TowerController"/> every frame with the world Y range around the camera view.
-        /// Creates the missing room in that range that's closest to the middle of it, one room per call so the frame time stays even while scrolling.
+        /// Called by the TowerController every frame with the world Y range the camera sees.
+        /// The rooms in view that don't exist yet are created right away.
+        /// Within the frame budget, the characters of new rooms are spawned one at a time and the rest of the rooms are created in the background
         /// </summary>
-        public void LoadRoomsInRange(float minY, float maxY)
+        public void UpdateRoomLoading(float viewMin, float viewMax)
         {
-            if (!_loadFinished || _loadedRooms == null || _loadedRoomCount >= _loadedRooms.Length) return;
+            if (!_loadFinished || _loadedRooms == null) return;
 
-            // Every room is the same size, so the bounds of the others are the first room's bounds moved to their position.
-            float firstRoomY = _roomPositions.transform.GetChild(0).position.y;
-            float centerY = (minY + maxY) / 2;
-            int closestRoom = -1;
-            float closestDistance = float.MaxValue;
+            // Starts measuring this frame's loading time, so the rooms in view below count towards the budget.
+            OverFrameBudget();
 
             for (int i = 0; i < _loadedRooms.Length; i++)
             {
-                if (_loadedRooms[i] != null) continue;
+                if (IsRoomLoaded(i) || !RoomInRange(i, viewMin, viewMax)) continue;
 
-                float offset = _roomPositions.transform.GetChild(i).position.y - firstRoomY;
-                float bottom = _firstRoomBounds.min.y + offset;
-                float top = _firstRoomBounds.max.y + offset;
-                if (top < minY || bottom > maxY) continue;
+                if (_backgroundRoom != null && _backgroundRoom.Index == i) FinishBackgroundRoomNow();
+                else
+                {
+                    LoadRoom(i);
+                    QueueAvatars(i);
+                }
+            }
 
+            float viewCenter = (viewMin + viewMax) / 2;
+            while (!OverFrameBudget())
+            {
+                if (_pendingAvatarRooms.Count > 0)
+                {
+                    SpawnAvatarInRoom(_pendingAvatarRooms.Dequeue());
+                    continue;
+                }
+                // One background room at a time. Creation spread over the next frames, see InstantiateAsync.
+                if (_backgroundRoom == null)
+                {
+                    int nextRoom = FindClosestMissingRoom(viewCenter);
+                    if (nextRoom >= 0)
+                    {
+                        StartBackgroundRoom(nextRoom);
+                        continue;
+                    }
+                }
+                break;
+            }
+        }
+
+        private void QueueAvatars(int roomIndex)
+        {
+            if (roomIndex >= _roomAmount) return;
+            for (int j = 0; j < AvatarsPerRoom; j++) _pendingAvatarRooms.Enqueue(roomIndex);
+        }
+
+        private void StartBackgroundRoom(int index)
+        {
+            // Given in world space, so the room lands where Instantiate(prefab, parent) would put it relative to its room position.
+            Transform parent = _roomPositions.transform.GetChild(index);
+            Transform prefab = _roomPrefab.transform;
+            BackgroundRoom backgroundRoom = new()
+            {
+                Index = index,
+                Generation = _loadGeneration,
+                Operation = InstantiateAsync(_roomPrefab, parent, parent.TransformPoint(prefab.localPosition), parent.rotation * prefab.localRotation),
+            };
+            _backgroundRoom = backgroundRoom;
+            backgroundRoom.Operation.completed += _ => OnBackgroundRoomCreated(backgroundRoom);
+        }
+
+        // A background room is needed before Unity has finished creating it, so it's finished in this frame.
+        private void FinishBackgroundRoomNow()
+        {
+            BackgroundRoom backgroundRoom = _backgroundRoom;
+            backgroundRoom.Operation.WaitForCompletion();
+            // Normally the completed event has already run by now, this makes sure the room is set up either way.
+            OnBackgroundRoomCreated(backgroundRoom);
+        }
+
+        private void OnBackgroundRoomCreated(BackgroundRoom backgroundRoom)
+        {
+            if (backgroundRoom.Handled) return;
+            backgroundRoom.Handled = true;
+            if (_backgroundRoom == backgroundRoom) _backgroundRoom = null;
+
+            GameObject roomObject = backgroundRoom.Operation.Result[0];
+            // The soulhome was reloaded (or closed) while the room was being created, so the room isn't needed anymore.
+            if (this == null || backgroundRoom.Generation != _loadGeneration || IsRoomLoaded(backgroundRoom.Index))
+            {
+                Destroy(roomObject);
+                return;
+            }
+
+            // Makes sure the room sits in its room position like a room made with Instantiate(prefab, parent).
+            // Only moved when it's off, because moving the room also moves all of its slot colliders.
+            Transform roomTransform = roomObject.transform;
+            Transform prefabTransform = _roomPrefab.transform;
+            if (roomTransform.localPosition != prefabTransform.localPosition || roomTransform.localRotation != prefabTransform.localRotation)
+                roomTransform.SetLocalPositionAndRotation(prefabTransform.localPosition, prefabTransform.localRotation);
+            if (roomTransform.localScale != prefabTransform.localScale) roomTransform.localScale = prefabTransform.localScale;
+
+            FinishRoom(backgroundRoom.Index, roomObject);
+            QueueAvatars(backgroundRoom.Index);
+        }
+
+        // The missing room closest to centerY that isn't being created already, or -1 if there's none.
+        private int FindClosestMissingRoom(float centerY)
+        {
+            if (_loadedRoomCount >= _loadedRooms.Length) return -1;
+
+            int closestRoom = -1;
+            float closestDistance = float.MaxValue;
+            for (int i = 0; i < _loadedRooms.Length; i++)
+            {
+                if (_loadedRooms[i] != null || (_backgroundRoom != null && _backgroundRoom.Index == i)) continue;
+
+                RoomRange(i, out float bottom, out float top);
                 float distance = Mathf.Abs((bottom + top) / 2 - centerY);
                 if (distance < closestDistance)
                 {
@@ -357,13 +451,46 @@ namespace MenuUI.Scripts.SoulHome {
                     closestRoom = i;
                 }
             }
-            if (closestRoom < 0) return;
+            return closestRoom;
+        }
 
-            LoadRoom(closestRoom);
-            if (closestRoom < _roomAmount)
+        private bool RoomInRange(int index, float minY, float maxY)
+        {
+            RoomRange(index, out float bottom, out float top);
+            return top >= minY && bottom <= maxY;
+        }
+
+        // Every room is the same size, so the bounds of the others are the first room's bounds moved to their position.
+        private void RoomRange(int index, out float bottom, out float top)
+        {
+            float offset = _roomPositions.transform.GetChild(index).position.y - _roomPositions.transform.GetChild(0).position.y;
+            bottom = _firstRoomBounds.min.y + offset;
+            top = _firstRoomBounds.max.y + offset;
+        }
+
+        /// <summary>
+        /// True when the loading has used up this frame's budget, see _frameBudgetMs. The time is measured from the first call in a frame,
+        /// so call this before each loading step, like, while (OverFrameBudget()) yield return null
+        /// The first call in a frame always returns false, so the loading always makes some progress.
+        /// </summary>
+        private bool OverFrameBudget()
+        {
+            if (_frameBudgetFrame != Time.frameCount)
             {
-                for (int j = 0; j < AvatarsPerRoom; j++) SpawnAvatarInRoom(closestRoom);
+                _frameBudgetFrame = Time.frameCount;
+                _frameStopwatch.Restart();
+                return false;
             }
+            return _frameStopwatch.Elapsed.TotalMilliseconds > _frameBudgetMs;
+        }
+
+        // A room being created in the background with InstantiateAsync.
+        private class BackgroundRoom
+        {
+            public int Index;
+            public int Generation;
+            public AsyncInstantiateOperation<GameObject> Operation;
+            public bool Handled;
         }
 
         public void SetSoulhomeHeight()
@@ -400,7 +527,6 @@ namespace MenuUI.Scripts.SoulHome {
 
         private IEnumerator GetSoulHomeData(ServerClan clan, Action<string> callback)
         {
-            Debug.Log(ServerManager.Instance.AccessToken);
             yield return StartCoroutine(WebRequests.Get(SERVER_ADDRESS+"?search=_id=\"" + clan._id + "\"", ServerManager.Instance.AccessToken, request =>
             {
                 if (request.result == UnityWebRequest.Result.Success)
@@ -440,7 +566,6 @@ namespace MenuUI.Scripts.SoulHome {
             List<Furniture> items = new List<Furniture>();
             if (clanFurnitureList.Count == 0)
             {
-                Debug.Log($"found clan items {items.Count}");
                 _furnitureFetchFinished = true;
                 yield break;
             }
@@ -448,9 +573,9 @@ namespace MenuUI.Scripts.SoulHome {
             // Find actual furniture pieces for the UI.
             ReadOnlyCollection<GameFurniture> allItems = null;
             yield return store.GetAllGameFurnitureYield(result => allItems = result);
-            Debug.Log($"all items {allItems.Count}");
             foreach (var clanFurniture in clanFurnitureList)
             {
+                while (OverFrameBudget()) yield return null;
                 var gameFurnitureId = clanFurniture.GameFurnitureName;
                 var furniture = allItems.FirstOrDefault(x => x.Name == gameFurnitureId);
                 if (furniture == null)
@@ -459,11 +584,6 @@ namespace MenuUI.Scripts.SoulHome {
                 }
                 Furniture storageFurniture = new(clanFurniture, furniture/*, _furnitureReference.GetFurnitureInfo(clanFurniture.GameFurnitureName)*/);
                 items.Add(storageFurniture);
-                if (FrameCheck())
-                {
-                    yield return null;
-                    _frameTimeStart = DateTime.Now.Ticks;
-                }
             }
             _furnitureList = items;
             _furnitureFetchFinished = true;
@@ -485,21 +605,12 @@ namespace MenuUI.Scripts.SoulHome {
                     j = 1;
                     foreach(GameFurniture furniture in allItems)
                     {
+                        while (OverFrameBudget()) yield return null;
                         Furniture storageFurniture = new(new(i*1000+j.ToString(), furniture.Name), furniture);
                         _soulHomeController.AddFurniture(storageFurniture);
                         j++;
-                        if (FrameCheck())
-                        {
-                            yield return null;
-                            _frameTimeStart = DateTime.Now.Ticks;
-                        }
                     }
                     i++;
-                    if (FrameCheck())
-                    {
-                        yield return null;
-                        _frameTimeStart = DateTime.Now.Ticks;
-                    }
                 }
             }
             else
@@ -521,17 +632,13 @@ namespace MenuUI.Scripts.SoulHome {
 
             for (int i = 0; i < _roomAmount; i++)
             {
-                // The characters of the rooms that aren't created yet are spawned with the room, see LoadRoomsInRange.
+                // The characters of the rooms that aren't created yet are spawned after the room, see UpdateRoomLoading.
                 if (!IsRoomLoaded(i)) continue;
 
                 for (int j = 0; j < AvatarsPerRoom; j++)
                 {
+                    while (OverFrameBudget()) yield return null;
                     SpawnAvatarInRoom(i);
-                    if (FrameCheck())
-                    {
-                        yield return null;
-                        _frameTimeStart = DateTime.Now.Ticks;
-                    }
                 }
             }
             _loadFinished = true;
@@ -544,13 +651,5 @@ namespace MenuUI.Scripts.SoulHome {
             avatarObject.GetComponent<SoulHomeAvatarController>().InitializeAvatar(_clanPlayerFetcher.Players[roomIndex], _clanPlayerFetcher);
         }
 
-        private bool FrameCheck()
-        {
-            if ((new TimeSpan(DateTime.Now.Ticks - _frameTimeStart)).TotalSeconds > 1f/60f)
-            {
-                return true;
-            }
-            return false;
-        }
     }
 }

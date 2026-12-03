@@ -389,7 +389,7 @@ namespace MenuUI.Scripts.SoulHome
             return upperRoom != null ? upperRoom : lowerRoom;
         }
 
-        // Room positions above the clan's room count are left empty, and so are the rooms the camera hasn't gotten near yet (see SoulHomeLoad.LoadRoomsInRange).
+        // Room positions above the clan's room count are left empty, and so are the rooms that haven't been created yet (see SoulHomeLoad.UpdateRoomLoading).
         private RoomData GetRoomAt(Transform roomPositions, int index)
         {
             if (index < 0 || index >= roomPositions.childCount) return null;
