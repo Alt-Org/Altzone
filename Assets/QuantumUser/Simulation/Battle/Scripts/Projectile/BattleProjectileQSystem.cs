@@ -89,8 +89,10 @@ namespace Battle.QSimulation.Projectile
         #region Public - Control Methods
 
         /// <summary>
-        /// Creates a projectile entity and initializes its components.
+        /// Creates a <b>Projectile Entity</b> and initializes its components.
         /// </summary>
+        ///
+        /// Internally uses the @cref{Battle.QSimulation.Projectile.BattleProjectileQSystem,CreateProjectileTriggerEntity} method.
         ///
         /// <param name="f">Current simulation frame.</param>
         public static void CreateProjectile(Frame f)
@@ -441,6 +443,14 @@ namespace Battle.QSimulation.Projectile
             return BattleProjectileHandle.Create(f, BattleEntityManager.Get(f, entityId));
         }
 
+        /// <summary>
+        /// Private method for creating the <b>Projectile Trigger Entity</b> used by <see cref="CreateProjectile(Frame)"/>.
+        /// </summary>
+        ///
+        /// <param name="f">Current simulation frame.</param>
+        /// <param name="projectileCollider">Pointer to main <b>Projectile Entity's Collider</b>.</param>
+        ///
+        /// <returns>The created <b>Entity</b>.</returns>
         private static EntityRef CreateProjectileTriggerEntity(Frame f, PhysicsCollider2D* projectileCollider)
         {
             EntityRef projectileTriggerEntityRef = f.Create();
