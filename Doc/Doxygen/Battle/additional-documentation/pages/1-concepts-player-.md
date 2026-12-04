@@ -673,14 +673,40 @@ This section contains **%Quantum** simulation side **Player** management related
 
 <br/>
 
-#### PlayerManager {#page-concepts-player-simulation-management-playermanager}
+#### PlayerManager (static class) {#page-concepts-player-simulation-management-playermanager}
 
-The @cref{Battle.QSimulation.Player,BattlePlayerManager} handles player management, allowing other classes to focus on gameplay logic.  
-Provides static methods to **Initialize**, spawn, despawn, and query player-related data.  
-Handles **Initializing Players** that are present in the game, as well as spawning and despawning [{Player Character Entities}](#page-concepts-player-character-and-shield-entity) and
-also contains [{Playerhandle}](#page-concepts-player-simulation-management-playerhandle) struct.
+The @cref{Battle.QSimulation.Player,BattlePlayerManager} handles **%Player Management**, allowing other classes to focus on gameplay logic.  
+This includes:
+  - Handling **%Player**-related [{Initialization/Startup}](#page-concepts-player-simulation-management-playermanager-initializationstartup-connectingdisconnecting)
+  - Handling [{Player Connecting/Disconnecting}](#page-concepts-player-simulation-management-playermanager-initializationstartup-connectingdisconnecting)
+  - Handling [{Data Related To Players}](#page-concepts-player-simulation-management-playermanager-data-related-to-players)
+  - Handling [{Player Character Entity Management}](#page-concepts-player-simulation-management-playermanager-player-entity-management)
 
-See [{Joining and Initializing}](#page-concepts-player-initializing) for more info.
+The @cref{Battle.QSimulation.Player,BattlePlayerManager} needs to be initialized by calling the
+@cref{Battle.QSimulation.Player.BattlePlayerManager,Init} method, which is done by the @cref{Battle.QSimulation.Game,BattleGameControlQSystem}.
+
+##### Game Initialization/Startup and Player Connecting/Disconnecting {#page-concepts-player-simulation-management-playermanager-initializationstartup-connectingdisconnecting}
+
+The [{PlayerManager}](#page-concepts-player-simulation-management-playermanager) handles **%Players** and their
+[{Characters}](#page-concepts-player-character-and-shield-entity) during the **Game Initialization/Startup** process.  
+This includes handling **Registering %Players** and the [{Player Character}](#page-concepts-player-character-and-shield-entity) **Creation** process.
+
+The [{PlayerManager}](#page-concepts-player-simulation-management-playermanager) handles **%Player Connect/Disconnect** logic.  
+This includes **Registering %Players**, which is also part of the **Game Initialization/Startup** process, and handling **%Players Abandoning** the game.  
+However, listening to the **OnPlayerConnect** and **OnPlayerDisconnected Signals** is the responsibility of the @cref{Battle.QSimulation.Game,BattleGameControlQSystem},
+which notifies the [{PlayerManager}](#page-concepts-player-simulation-management-playermanager).  
+
+During **Startup**, each **%Player** is **Registered** to the [{PlayerManager}](#page-concepts-player-simulation-management-playermanager)
+by the @cref{Battle.QSimulation.Game,BattleGameControlQSystem} as they **Connect** by calling the @cref{Battle.QSimulation.Player.BattlePlayerManager,RegisterPlayer} method.  
+The @cref{Battle.QSimulation.Game,BattleGameControlQSystem} **Verifies** that all **%Players** in the game have been **Registered** by periodically calling the
+@cref{Battle.QSimulation.Player.BattlePlayerManager,IsAllPlayersRegistered} method.
+
+During **Startup**, the @cref{Battle.QSimulation.Game,BattleGameControlQSystem} requests the [{PlayerManager}](#page-concepts-player-simulation-management-playermanager)
+to **Create** all [{Player Character Entities}](#page-concepts-player-character-and-shield-entity) for each **%Player** in the game by calling the
+@cref{Battle.QSimulation.Player.BattlePlayerManager,CreatePlayerCharacters} method.
+
+If a **%Player Abandons** the game by **Disconnecting**, the @cref{Battle.QSimulation.Game,BattleGameControlQSystem} notifies the
+[{PlayerManager}](#page-concepts-player-simulation-management-playermanager) by calling the @cref{Battle.QSimulation.Player.BattlePlayerManager,MarkPlayerAbandoned} method.
 
 ##### Data Related To Players {#page-concepts-player-simulation-management-playermanager-data-related-to-players}
 

@@ -158,8 +158,12 @@ namespace Battle.QSimulation.Player
         //{ player management
 
         /// <summary>
-        /// Registers player.
+        /// <b>Registers %Player</b>.<br/>
+        /// Used when <b>{%Player Connects}</b> during the <b>{%Game Initialization/Startup}</b> process.
         /// </summary>
+        ///
+        /// See [{Player Connecting}](#page-concepts-player-simulation-management-playermanager-initializationstartup-connectingdisconnecting) for more info.<br/>
+        /// See [{Game Initialization/Startup}](#page-concepts-player-simulation-management-playermanager-initializationstartup-connectingdisconnecting) for more info.
         ///
         /// <param name="f">Current %Quantum %Frame.</param>
         /// <param name="playerRef">Reference to the player.</param>
@@ -212,8 +216,11 @@ namespace Battle.QSimulation.Player
         }
 
         /// <summary>
-        /// Marks the player as abandoned.
+        /// <b>Marks</b> the <b>%Player</b> as <b>Abandoned</b>.<br/>
+        /// Used when a <b>%Player Abandons</b> the game by <b>{Disconnecting}</b>
         /// </summary>
+        ///
+        /// See [{Player Disconnecting}](#page-concepts-player-simulation-management-playermanager-initializationstartup-connectingdisconnecting) for more info.
         ///
         /// <param name="f">Current simulation frame.</param>
         /// <param name="playerRef">Reference to the player.</param>
@@ -225,8 +232,11 @@ namespace Battle.QSimulation.Player
         }
 
         /// <summary>
-        /// Verifies that all players in the game have been registered.
+        /// <b>Verifies</b> that <b>all %Players</b> in the game have been <b>Registered</b>.<br/>
+        /// Used during the <b>{%Game Initialization/Startup}</b> process.
         /// </summary>
+        ///
+        /// See [{Game Initialization/Startup}](#page-concepts-player-simulation-management-playermanager-initializationstartup-connectingdisconnecting) for more info.
         ///
         /// <param name="f">Current simulation frame.</param>
         /// <returns>True if all players have been registered, false if any have not.</returns>
@@ -239,12 +249,16 @@ namespace Battle.QSimulation.Player
         //} player management
 
         /// <summary>
-        /// Creates all <b>{Character Entities}</b> for each <b>%Player</b> in the game, initializing data, hitboxes and view components.
+        /// <b>Creates</b> all <b>{Character Entities}</b> for each <b>%Player</b> in the game.<br/>
+        /// Used during the <b>{%Game Initialization/Startup}</b> process.
         /// </summary>
         ///
         /// CreatePlayerCharacters method is split into subprocesses:
         /// - @cref{Battle.QSimulation.Player.BattlePlayerManager,InitializePlayerCharacterEntity}
         /// - @cref{Battle.QSimulation.Player.BattlePlayerManager,SetupPlayerCharacter}
+        ///
+        /// See [{Character Entities}](#page-concepts-player-character-and-shield-entity) for more info.<br/>
+        /// See [{Game Initialization/Startup}](#page-concepts-player-simulation-management-playermanager-initializationstartup-connectingdisconnecting) for more info.
         ///
         /// <param name="f">Current simulation frame.</param>
         public static void CreatePlayerCharacters(Frame f)
@@ -378,7 +392,7 @@ namespace Battle.QSimulation.Player
         #region Public - Static Methods - Slots and Teams
 
         /// <summary>
-        /// Retrieves the <b>{%Player Slot}</b> corresponding to the given <paramref name="playerRef"/>.
+        /// <b>Retrieves</b> the <b>{%Player Slot}</b> corresponding to the given <paramref name="playerRef"/>.
         /// </summary>
         ///
         /// See [{Player Slot}](#page-concepts-player-slots-teams) for more info.
@@ -390,7 +404,7 @@ namespace Battle.QSimulation.Player
         public static BattlePlayerSlot GetSlot(Frame f, PlayerRef playerRef) => Data.GetSlot(Data.GetRef(f), playerRef);
 
         /// <summary>
-        /// Retrieves the <b>{%Player Teammate Slot}</b> of the given <paramref name="slot"/>.
+        /// <b>Retrieves</b> the <b>{%Player Teammate Slot}</b> of the given <paramref name="slot"/>.
         /// </summary>
         ///
         /// See [{Player Slot}](#page-concepts-player-slots-teams) for more info.<br/>
@@ -402,7 +416,7 @@ namespace Battle.QSimulation.Player
         public static BattlePlayerSlot GetTeammateSlot(BattlePlayerSlot slot) => Data.GetTeammateSlot(slot);
 
         /// <summary>
-        /// Retrieves the <b>{TeamNumber}</b> of the given <paramref name="slot"/>.
+        /// <b>Retrieves</b> the <b>{TeamNumber}</b> of the given <paramref name="slot"/>.
         /// </summary>
         ///
         /// See [{Player Teams}](#page-concepts-player-slots-teams) for more info.<br/>
@@ -414,7 +428,7 @@ namespace Battle.QSimulation.Player
         public static BattleTeamNumber GetTeam(BattlePlayerSlot slot) => Data.GetTeam(slot);
 
         /// <summary>
-        /// Retrieves the <b>{Opposing Team}</b> of the given <paramref name="team"/>.
+        /// <b>Retrieves</b> the <b>{Opposing Team}</b> of the given <paramref name="team"/>.
         /// </summary>
         ///
         /// See [{Player Teams}](#page-concepts-player-slots-teams) for more info.<br/>
@@ -435,7 +449,7 @@ namespace Battle.QSimulation.Player
         #region Public - Static Methods - Player Data
 
         /// <summary>
-        /// Retrieves <b>{%Player %Data}</b> based on <paramref name="slot"/>.
+        /// <b>Retrieves</b> <b>{%Player %Data}</b> based on <paramref name="slot"/>.
         /// </summary>
         ///
         /// See [{Player Data}](#page-concepts-player-data) for more info.<br/>
@@ -448,7 +462,7 @@ namespace Battle.QSimulation.Player
         public static BattlePlayerData.Ref GetPlayerData(Frame f, BattlePlayerSlot slot) => Data.GetPlayerData(Data.GetRef(f), Data.GetPlayerIndex(slot));
 
         /// <summary>
-        /// Iterator for Retrieving the <b>{%Player Data}</b> of each <b>%Player</b>.
+        /// <b>Iterator</b> for <b>Retrieving</b> the <b>{%Player %Data}</b> of each <b>%Player</b>.
         /// </summary>
         ///
         /// See [{Player Data}](#page-concepts-player-data) for more info.
@@ -609,7 +623,7 @@ namespace Battle.QSimulation.Player
         #region Private
 
         /// <summary>
-        /// Struct for storing parameters used during the <b>{%Player Character Entity}</b> creation process.
+        /// Struct for storing parameters used during the <b>{%Player Character Entity} Creation</b> process.
         /// </summary>
         ///
         /// See [{Player Character Entity}](#page-concepts-player-character-and-shield-entity) for more info.
