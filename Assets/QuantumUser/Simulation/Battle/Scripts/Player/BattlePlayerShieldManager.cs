@@ -353,7 +353,7 @@ namespace Battle.QSimulation.Player
         /// Private helper method for retrieving a <b>Shield's</b> <b>{EntityGroupID}</b> based on <paramref name="playerHandle"/>.
         /// </summary>
         ///
-        /// See [{Entity Group}]#page-concepts-entity-management-entity-group) for more info.<br/>
+        /// See [{Entity Group}](#page-concepts-entity-management-entity-group) for more info.<br/>
         /// See [{Entity ID}](#page-concepts-entity-management-entity-id) for more info.<br/>
         /// See [{PlayerHandle}](#page-concepts-player-simulation-management-playerhandle) for more info.<br/>
         /// See [{Shield Entity}](#page-concepts-player-character-and-shield-entity) for more info.

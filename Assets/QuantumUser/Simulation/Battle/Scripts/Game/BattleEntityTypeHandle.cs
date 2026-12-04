@@ -150,14 +150,14 @@ namespace Battle.QSimulation.Game
         }
 
         /// <summary>
-        /// Asserts that <see cref="RegisteredState"/> is <see cref="BattleEntityPlayState.InPlay">InPlay</see>.
+        /// Asserts that <see cref="RegisteredState"/> is <see cref="Quantum.BattleEntityPlayState.InPlay">InPlay</see>.
         /// </summary>
         ///
         /// <param name="context">Context included in the assert error message to indicate where the assertion was called from.</param>
         public void DevAssertIsInPlay(string context) => DevAssertIsInPlay(nameof(BattleManagedEntityHandle), context);
 
         /// <summary>
-        /// Asserts that <see cref="RegisteredState"/> is <see cref="BattleEntityPlayState.InPlay">InPlay</see>.
+        /// Asserts that <see cref="RegisteredState"/> is <see cref="Quantum.BattleEntityPlayState.InPlay">InPlay</see>.
         /// </summary>
         ///
         /// See @ref BattleDebugLogger-LogMethodsDoc "{Error Message Source}" for more info.
