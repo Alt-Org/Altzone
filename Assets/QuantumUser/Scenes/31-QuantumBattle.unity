@@ -2655,6 +2655,7 @@ MonoBehaviour:
       PlayerCount: 1
       ProjectileInitialEmotion: 0
       IsTestMode: 0
+      IsTestFlipperGame: 0
   UseRandomSeed: 0
   SessionConfig: {fileID: 0}
   LocalPlayers:
@@ -2685,6 +2686,17 @@ MonoBehaviour:
           RawValue: 65536
         Attack:
           RawValue: 9830400
+        Defence:
+          RawValue: 65536
+    - Id: 0
+      Class: 0
+      Stats:
+        Speed:
+          RawValue: 1310720
+        CharacterSize:
+          RawValue: 65536
+        Attack:
+          RawValue: 15073280
         Defence:
           RawValue: 65536
     - Id: 0
@@ -4564,6 +4576,16 @@ PrefabInstance:
     - target: {fileID: 5791485907395595482, guid: 97e8f0ca20408d042a38f07b90b44946,
         type: 3}
       propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6237019342560067564, guid: 97e8f0ca20408d042a38f07b90b44946,
+        type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6237019342560067564, guid: 97e8f0ca20408d042a38f07b90b44946,
+        type: 3}
+      propertyPath: m_AnchorMax.y
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6237019342560067564, guid: 97e8f0ca20408d042a38f07b90b44946,
