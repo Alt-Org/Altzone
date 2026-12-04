@@ -239,8 +239,12 @@ namespace Battle.QSimulation.Player
         //} player management
 
         /// <summary>
-        /// Creates all character entities for each player in the game, initializing data, hitboxes and view components.
+        /// Creates all <b>{Character Entities}</b> for each <b>%Player</b> in the game, initializing data, hitboxes and view components.
         /// </summary>
+        ///
+        /// CreatePlayerCharacters method is split into subprocesses:
+        /// - @cref{Battle.QSimulation.Player.BattlePlayerManager,InitializePlayerCharacterEntity}
+        /// - @cref{Battle.QSimulation.Player.BattlePlayerManager,SetupPlayerCharacter}
         ///
         /// <param name="f">Current simulation frame.</param>
         public static void CreatePlayerCharacters(Frame f)
@@ -367,8 +371,8 @@ namespace Battle.QSimulation.Player
             }
         }
 
-        //! @anchor BattlePlayerManager-StaticMethods-SlotsAndTeams
-        //! @name Player Slot and Team Methods
+        //! @anchor BattlePlayerManager-Public-StaticMethods-SlotsAndTeams
+        //! @name Public Player Slot and Team Methods
         //! Methods for **Retrieving** [{Player Slots and Teams}](#page-concepts-player-slots-teams) related data.
         //! @{
         #region Public - Static Methods - Slots and Teams
@@ -424,8 +428,8 @@ namespace Battle.QSimulation.Player
         #endregion Public - Static Methods - Slots and Teams
         //! @}
 
-        //! @anchor BattlePlayerManager-StaticMethods-PlayerData
-        //! @name Player Data Methods
+        //! @anchor BattlePlayerManager-Public-StaticMethods-PlayerData
+        //! @name Public Player Data Methods
         //! Methods for **Retrieving** [{Player Data}](#page-concepts-player-data).
         //! @{
         #region Public - Static Methods - Player Data
@@ -465,8 +469,8 @@ namespace Battle.QSimulation.Player
         #endregion Public - Static Methods - Player Data
         //! @}
 
-        //! @anchor BattlePlayerManager-StaticMethods-CharacterSpawnDespawn
-        //! @name Character Spawn/Despawn Methods
+        //! @anchor BattlePlayerManager-Public-StaticMethods-CharacterSpawnDespawn
+        //! @name Public Character Spawn/Despawn Methods
         //! Methods for **Spawning** and **Despawning** [{Player Character Entities}](#page-concepts-player-character-and-shield-entity).
         //! @{
         #region Public - Static Methods - Spawn/Despawn
@@ -604,6 +608,66 @@ namespace Battle.QSimulation.Player
 
         #region Private
 
+        /// <summary>
+        /// Struct for storing parameters used during the <b>{%Player Character Entity}</b> creation process.
+        /// </summary>
+        ///
+        /// See [{Player Character Entity}](#page-concepts-player-character-and-shield-entity) for more info.
+        private struct PlayerCreationParameters
+        {
+            /// <summary>
+            /// The <b>{Character Number}</b> of the <b>{Character}</b> currently being created.
+            /// </summary>
+            ///
+            /// See [{Player Character Number}](#page-concepts-player-character-entity-character-number) for more info.<br/>
+            /// See [{Player Character Entity}](#page-concepts-player-character-and-shield-entity) for more info.
+            public int PlayerCharacterNumber;
+
+            /// <summary>
+            /// The <b>Character ID</b> of the <b>{Character}</b> to be created.
+            /// </summary>
+            ///
+            /// See [{Player Character Entity}](#page-concepts-player-character-and-shield-entity) for more info.
+            public BattlePlayerCharacterID PlayerCharacterId;
+
+            /// <summary>
+            /// The <b>{Character Class}</b> that the <b>{Character}</b> belongs to.
+            /// </summary>
+            ///
+            /// See [{Player Character Class}](#page-concepts-player-characters-classes) for more info.<br/>
+            /// See [{Player Character Entity}](#page-concepts-player-character-and-shield-entity) for more info.
+            public BattlePlayerCharacterClass PlayerCharacterClass;
+
+            /// <summary>
+            /// <b>Character Stats</b> used for creating the <b>{Character}</b>.
+            /// </summary>
+            ///
+            /// See [{Player Character Entity}](#page-concepts-player-character-and-shield-entity) for more info.
+            public BattlePlayerStats PlayerCharacterStats;
+
+            /// <summary>
+            /// Base rotation of the <b>{Character}</b>.
+            /// </summary>
+            ///
+            /// See [{Player Character Entity}](#page-concepts-player-character-and-shield-entity) for more info.
+            public FP PlayerRotationBase;
+
+            /// <summary>
+            /// Whether or not the <b>{Character}</b> is flipped.
+            /// </summary>
+            ///
+            /// See [{Player Character Entity}](#page-concepts-player-character-and-shield-entity) for more info.
+            public bool PlayerFlipped;
+
+            /// <summary>
+            /// <see cref="Battle.QSimulation.Game.BattleEntityManager.CompoundEntityTemplate">CompoundEntityTemplate</see>
+            /// used during the <b>{%Player Character Entity}</b> creation process.
+            /// </summary>
+            ///
+            /// See [{Player Character Entity}](#page-concepts-player-character-and-shield-entity) for more info.
+            public BattleEntityManager.CompoundEntityTemplate PlayerCharacterEntityTemplate;
+        }
+
         /// <summary>This classes BattleDebugLogger instance.</summary>
         private static BattleDebugLogger s_debugLogger;
 
@@ -614,23 +678,24 @@ namespace Battle.QSimulation.Player
 
         #region Private - Static Methods
 
-        private struct PlayerCreationParameters
-        {
-            public FP PlayerRotationBase;
+        //! @anchor BattlePlayerManager-Private-StaticMethods-PlayerCreationMethods
+        //! @name Private Player Creation Methods
+        //! Methods used in the [{Player Character Entity}](#page-concepts-player-character-and-shield-entity)
+        //! creation process.
+        //! @{
+        #region Private - Static Methods - Player Creation Methods
 
-            public bool PlayerFlipped;
-
-            public int PlayerCharacterNumber;
-
-            public BattlePlayerCharacterID PlayerCharacterId;
-
-            public BattlePlayerCharacterClass PlayerCharacterClass;
-
-            public BattlePlayerStats PlayerCharacterStats;
-
-            public BattleEntityManager.CompoundEntityTemplate PlayerCharacterEntityTemplate;
-        }
-
+        /// <summary>
+        /// Private method for initializing a <b>{%Player Character Entity}</b>.<br/>
+        /// Subprocess of the <see cref="CreatePlayerCharacters"/> method.
+        /// </summary>
+        ///
+        /// See [{Player Character Entity}](#page-concepts-player-character-and-shield-entity) for more info.<br/>
+        /// See [{Player Data}](#page-concepts-player-data) for more info.
+        ///
+        /// <param name="f">Current simulation frame.</param>
+        /// <param name="playerData"><b>{%Player Data}</b> of the <b>%Player</b> whose <b>{%Player Character Entity}</b> is being initialized.</param>
+        /// <param name="parameters"><see cref="PlayerCreationParameters"/> used to initialize the <b>{%Player Character Entity}</b>.</param>
         private static void InitializePlayerCharacterEntity(Frame f, BattlePlayerData.Ref playerData, PlayerCreationParameters parameters)
         {
             int characterGridExtendTop;
@@ -803,6 +868,16 @@ namespace Battle.QSimulation.Player
             BattlePlayerHandle.CreateLink(f, playerData.Slot, parameters.PlayerCharacterEntityTemplate.ParentEntityRef, BattlePlayerLinkEntityType.Character, parameters.PlayerCharacterEntityTemplate.ParentEntityRef);
         }
 
+        /// <summary>
+        /// Private method for setting up a <b>{%Player Character}</b>.<br/>
+        /// Subprocess of the <see cref="CreatePlayerCharacters"/> method.
+        /// </summary>
+        ///
+        /// See [{Player Character Entity}](#page-concepts-player-character-and-shield-entity) for more info.<br/>
+        /// See [{PlayerHandle}](#page-concepts-player-simulation-management-playerhandle) for more info.
+        ///
+        /// <param name="f">Current simulation frame.</param>
+        /// <param name="playerHandle"><b>{PlayerHandle}</b> for the <b>{%Player Character}</b> being setup.</param>
         private static void SetupPlayerCharacter(Frame f, BattlePlayerHandle playerHandle)
         {
             playerHandle.DevAssertPlayerHandleHasCharacterLoaded(nameof(BattlePlayerManager), errorContext: "Can not setup player");
@@ -822,6 +897,14 @@ namespace Battle.QSimulation.Player
             // initialize view
             f.Events.BattlePlayerCharacterViewInit(playerHandle.LoadedCharacterEntityHandle, playerHandle.PlayerData.Slot, playerHandle.LoadedCharacterData->Id, playerHandle.LoadedCharacterData->Class, playerHandle.LoadedCharacterData->ShieldCount, BattleGridManager.GridScaleFactor);
         }
+
+        #endregion Private - Static Methods - Player Creation Methods
+        //! @}
+
+        //! @anchor BattlePlayerManager-Private-StaticMethods-CharacterSpawnDespawn
+        //! @name Private Character Spawn/Despawn Methods
+        //! @{
+        #region Private - Static Methods - Spawn/Despawn
 
         /// <summary>
         /// Spawns a player character entity into the game based on the given <paramref name="characterNumber"/>.
@@ -933,12 +1016,20 @@ namespace Battle.QSimulation.Player
             playerHandle.LoadedCharacterData->ViewPosition = playerHandle.LoadedCharacterTransformCopy.Position;
         }
 
+        #endregion Private - Static Methods - Spawn/Despawn
+        //! @}
+
+        //! @name Other Private Static Methods
+        //! @{
+
         private static void OnScreenError(Frame f, string messageformat, params object[] args)
         {
             string message = string.Format(messageformat, args);
             s_debugLogger.Error(f, message);
             f.Events.BattleDebugOnScreenMessage(message);
         }
+
+        //! @}
 
         #endregion Private - Static Methods
 

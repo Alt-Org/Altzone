@@ -244,7 +244,7 @@ namespace Battle.QSimulation.Player
         /// Relays the appropriate input data to each player in the game
         /// </summary>
         ///
-        /// Update method has been split into subprocesses:
+        /// Update method is split into subprocesses:
         /// - @cref{BattlePlayerQSystem,GetInput}
         /// - @cref{BattlePlayerQSystem,HandleNonCharacterUpdate}
         ///   - @cref{BattlePlayerQSystem,HandleGiveUp}
