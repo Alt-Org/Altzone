@@ -41,8 +41,6 @@ namespace Battle.QSimulation.Game
         public int MiddleAreaHeight;
         /// <value>Height of the center area in grid units.</value>
         public int SoulWallHeight;
-        /// <value>Array of spawn <see cref="Quantum.BattleGridPosition">grid positions</see> for each player.</value>
-        public BattleGridPosition[] PlayerSpawnPositions;
         /// <value><see cref="Quantum.BattleSoulWallTemplate">Templates defining SoulWall segments</see> for Team Alpha.</value>
         public BattleSoulWallTemplate[] SoulWallTeamAlphaTemplates;
         /// <value><see cref="Quantum.BattleSoulWallTemplate">Templates defining SoulWall segments</see> for Team Beta.</value>
