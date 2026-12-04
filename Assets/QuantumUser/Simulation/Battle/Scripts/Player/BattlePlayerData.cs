@@ -224,10 +224,24 @@ namespace Quantum
             private int _index;
         }
 
-        //! @name test
+        //! @anchor BattlePlayerData-Constants
+        //! @name Constants
         //! @{
 
+        /// <summary>
+        /// Constant that defines a <b>{Character Number}</b> for <b>no {Selected Character}</b>.
+        /// </summary>
+        ///
+        /// See [{Character Number}](#page-concepts-player-character-entity-character-number) for more info.<br/>
+        /// See [{Selected Character}](#page-concepts-player-character-entity-selected-character) for more info.
         public const int NoSelectedCharacter = -1;
+
+        /// <summary>
+        /// Constant that defines a <b>{Shield Number}</b> for <b>no {Attached Shield}</b>.
+        /// </summary>
+        ///
+        /// See [{Shield Number}](#page-concepts-player-character-entity-shield-number) for more info.<br/>
+        /// See [{Attached Shield}](#page-concepts-player-character-entity-shield-attach) for more info.
         public const int NoAttachedShield = -1;
 
         //! @}
