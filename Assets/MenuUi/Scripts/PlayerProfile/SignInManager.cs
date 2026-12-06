@@ -549,12 +549,14 @@ namespace MenuUi.Scripts.Login
         {
             _registerWindow.SetActive(true);
             _signInWindow.SetActive(false);
+            Reset();
         }
 
         private void CloseRegister()
         {
             _registerWindow.SetActive(false);
             _signInWindow.SetActive(true);
+            Reset();
         }
 
         private void OpenPasswordHintPanel()
