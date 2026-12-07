@@ -183,6 +183,10 @@ indent_size = 2
 [*.{yml,yaml}]
 indent_size = 2
 
+# Markdown files
+[*.md]
+trim_trailing_whitespace = false
+
 # Shell scripts
 [*.sh]
 end_of_line = lf
