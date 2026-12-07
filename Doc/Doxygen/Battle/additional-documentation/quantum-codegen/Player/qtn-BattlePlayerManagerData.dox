@@ -1,6 +1,7 @@
 //! @file BattlePlayerManagerData.qtn
 //! <summary>
-//! Contains @cref{Quantum,BattlePlayerManagerDataQSingleton} that is used internally by @cref{Battle.QSimulation.Player,BattlePlayerManager} to manage players.  
+//! Contains @cref{Quantum,BattlePlayerManagerDataQSingleton} that is used internally by @cref{Battle.QSimulation.Player,BattlePlayerManager}
+//! to store <b>{Player Manager Data}</b> that is affected by the current state of the game.  
 //! Contains enum used for managing all players' states.
 //! </summary>
 //!
@@ -44,26 +45,27 @@
 
 /// @struct Quantum::BattlePlayerManagerDataQSingleton
 /// <summary>
-/// Singleton component that is used internally by @cref{Battle.QSimulation.Player,BattlePlayerManager} to manage players.
+/// Singleton component that is used internally by @cref{Battle.QSimulation.Player,BattlePlayerManager} to store <b>{Player Manager Data}</b> that is affected by the current state of the game.
 /// </summary>
 ///
 /// See [{BattlePlayerManager}](#page-concepts-player-simulation-management-playermanager) for more info.  
-/// See [{Player Overview}](#page-concepts-player-overview) for more info.  
-/// See [{Player Simulation Code Overview}](#page-concepts-player-simulation-overview) for more info.
+/// See [{Player Manager Data}](#page-concepts-player-simulation-management-playermanager-player-manager-data) for more info.
 ///
 /// @bigtext{Generated from @ref BattlePlayerManagerData.qtn}
 ///
 // {
     /// @var int Quantum::BattlePlayerManagerDataQSingleton::PlayerCount
     /// <summary>
-    /// How many players are in the game session.
+    /// How many <b>Players</b> are in the game session.
     /// </summary>
 
     /// @var array Quantum::BattlePlayerManagerDataQSingleton::PlayerArray
     /// <summary>
-    /// Array of the data of all players.  
+    /// Array containing the <b>{Player Data}</b> of each <b>Player</b>.  
     /// Public getter for internal @cref{Quantum.BattlePlayerManagerDataQSingleton,_PlayerArray_} array.
     /// </summary>
+    ///
+    /// See [{Player Data}](#page-concepts-player-data) for more info.
 
     //! @anchor BattlePlayerManagerDataQSingleton-PrivateArrays
     //! @name Private internal arrays

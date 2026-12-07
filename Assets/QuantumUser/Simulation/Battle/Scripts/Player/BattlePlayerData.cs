@@ -25,7 +25,7 @@ namespace Quantum
         /// <summary>
         /// A reference and wrapper to the <see cref="BattlePlayerData">BattlePlayerData</see> struct that directly
         /// exposes <b>Gameplay Level</b> data and grants access to the <b>Low Level</b> data if needed.
-        /// </summary
+        /// </summary>
         ///
         /// See [{Player Data}](#page-concepts-player-data) for more info.
         public struct Ref

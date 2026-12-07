@@ -682,7 +682,7 @@ This includes:
   - Handling [{Data Related To Players}](#page-concepts-player-simulation-management-playermanager-data-related-to-players)
   - Handling [{Player Character Entity Management}](#page-concepts-player-simulation-management-playermanager-player-entity-management)
 
-The @cref{Battle.QSimulation.Player,BattlePlayerManager} needs to be initialized by calling the
+The @cref{Battle.QSimulation.Player,BattlePlayerManager} needs to be **Initialized** by calling the
 @cref{Battle.QSimulation.Player.BattlePlayerManager,Init} method, which is done by the @cref{Battle.QSimulation.Game,BattleGameControlQSystem}.
 
 ##### Game Initialization/Startup and Player Connecting/Disconnecting {#page-concepts-player-simulation-management-playermanager-initializationstartup-connectingdisconnecting}
@@ -754,10 +754,6 @@ The @cref{Quantum,BattlePlayerManagerDataQSingleton} is accessed using the
 @cref{Battle.QSimulation.Player,BattlePlayerManager.Data.Ref} wrapper struct.  
 In practice, the @cref{Battle.QSimulation.Player,BattlePlayerManager.Data.Ref} struct is given as an argument to @cref{Battle.QSimulation.Player,BattlePlayerManager.Data}
 methods that need to access the @cref{Quantum,BattlePlayerManagerDataQSingleton}.
-
-**Player data** not connected to individual [{Player Character Entities}](#page-concepts-player-character-and-shield-entity) is handled
-by [{PlayerManager}](#page-concepts-player-simulation-management-playermanager).  
-**Player Manager Data** is defined and used in [{Simulation}](#page-concepts-player-simulation).
 
 <br/>
 
