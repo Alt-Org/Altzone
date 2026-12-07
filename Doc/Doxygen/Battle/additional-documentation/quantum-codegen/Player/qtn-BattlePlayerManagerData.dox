@@ -1,16 +1,16 @@
-/// @file BattlePlayerManagerData.qtn
-/// <summary>
-/// Contains player manager data singleton component that is used internally by @cref{Battle.QSimulation.Player,BattlePlayerManager} to manage players.
-/// Contains enum used for managing all players's states.
-/// </summary>
-///
-/// ## Generated Enums
-/// - @cref{Quantum,BattlePlayerPlayState}  
-///   @copybrief Quantum.BattlePlayerPlayState
-///
-/// ## Generated Structs
-/// - @cref{Quantum,BattlePlayerManagerDataQSingleton}  
-///   @copybrief Quantum.BattlePlayerManagerDataQSingleton
+//! @file BattlePlayerManagerData.qtn
+//! <summary>
+//! Contains @cref{Quantum,BattlePlayerManagerDataQSingleton} that is used internally by @cref{Battle.QSimulation.Player,BattlePlayerManager} to manage players.  
+//! Contains enum used for managing all players' states.
+//! </summary>
+//!
+//! ## Generated Enums
+//! - @cref{Quantum,BattlePlayerPlayState}  
+//!   @copybrief Quantum.BattlePlayerPlayState
+//!
+//! ## Generated Structs
+//! - @cref{Quantum,BattlePlayerManagerDataQSingleton}  
+//!   @copybrief Quantum.BattlePlayerManagerDataQSingleton
 
 // ---------------------------------------------------------------------------------------------------- //
 
@@ -24,6 +24,23 @@
 ///
 /// @bigtext{Generated from @ref BattlePlayerManagerData.qtn}  
 /// @bigtext{Extended with @cref{Battle.QSimulation.Player,BattlePlayerPlayStateExtension}}
+///
+// {
+    /// @var Quantum::BattlePlayerPlayState Quantum::BattlePlayerPlayState::NotInGame
+    /// Player is not in game.
+
+    /// @var Quantum::BattlePlayerPlayState Quantum::BattlePlayerPlayState::OutOfPlay
+    /// Player is in the game but has no character in the arena.
+
+    /// @var Quantum::BattlePlayerPlayState Quantum::BattlePlayerPlayState::OutOfPlayRespawning
+    /// Player is in the game but their character is respawning.
+
+    /// @var Quantum::BattlePlayerPlayState Quantum::BattlePlayerPlayState::OutOfPlayFinal
+    /// Player is in the game but they have run out of characters.
+
+    /// @var Quantum::BattlePlayerPlayState Quantum::BattlePlayerPlayState::InPlay
+    /// Player is in the game and has a character in the arena.
+// }
 
 /// @struct Quantum::BattlePlayerManagerDataQSingleton
 /// <summary>
@@ -35,38 +52,38 @@
 /// See [{Player Simulation Code Overview}](#page-concepts-player-simulation-overview) for more info.
 ///
 /// @bigtext{Generated from @ref BattlePlayerManagerData.qtn}
+///
+// {
+    /// @var int Quantum::BattlePlayerManagerDataQSingleton::PlayerCount
+    /// <summary>
+    /// How many players are in the game session.
+    /// </summary>
 
-// ---------------------------------------------------------------------------------------------------- //
+    /// @var array Quantum::BattlePlayerManagerDataQSingleton::PlayerArray
+    /// <summary>
+    /// Array of the data of all players.  
+    /// Public getter for internal @cref{Quantum.BattlePlayerManagerDataQSingleton,_PlayerArray_} array.
+    /// </summary>
 
-/// @var Quantum::BattlePlayerPlayState Quantum::BattlePlayerPlayState::NotInGame
-/// <summary>Player is not in game.</summary>
-///
-/// @var Quantum::BattlePlayerPlayState Quantum::BattlePlayerPlayState::OutOfPlay
-/// <summary>Player is in the game but has no character in the arena.</summary>
-///
-/// @var Quantum::BattlePlayerPlayState Quantum::BattlePlayerPlayState::OutOfPlayRespawning
-/// <summary>Player is in the game but their character is respawning.</summary>
-///
-/// @var Quantum::BattlePlayerPlayState Quantum::BattlePlayerPlayState::OutOfPlayFinal
-/// <summary>Player is in the game but they have ran out of characters.</summary>
-///
-/// @var Quantum::BattlePlayerPlayState Quantum::BattlePlayerPlayState::InPlay
-/// <summary>Player is in the game and has character in the arena.</summary>
-///
+    //! @anchor BattlePlayerManagerDataQSingleton-PrivateArrays
+    //! @name Private internal arrays
+    //! @{
 
-// ---------------------------------------------------------------------------------------------------- //
+    /// @var Byte Quantum::BattlePlayerManagerDataQSingleton::_PlayerArray_
+    /// <summary>Private internal array, access through @cref{Quantum.BattlePlayerManagerDataQSingleton,PlayerArray}</summary>
 
-/// @var int Quantum.BattlePlayerManagerDataQSingleton::PlayerCount
-/// <summary>How many players are in the game session.</summary>
+    //! @}
+    //  END Private internal arrays
 
-/// @name Quantum Built-in
-/// @{
-///
-/// @var Int32 Quantum::BattlePlayerManagerDataQSingleton::SIZE
-/// @var Int32 Quantum::BattlePlayerManagerDataQSingleton::ALIGNMENT
-///
-/// @fn Int32 Quantum::BattlePlayerManagerDataQSingleton::GetHashCode
-///
-/// @fn void Quantum::BattlePlayerManagerDataQSingleton::Serialize
-///
-/// @}
+    //! @name Quantum Built-in
+    //! @{
+    //!
+    //! @var Int32 Quantum::BattlePlayerManagerDataQSingleton::SIZE
+    //! @var Int32 Quantum::BattlePlayerManagerDataQSingleton::ALIGNMENT
+    //!
+    //! @fn Int32 Quantum::BattlePlayerManagerDataQSingleton::GetHashCode
+    //!
+    //! @fn void Quantum::BattlePlayerManagerDataQSingleton::Serialize
+    //!
+    //! @}
+// }
