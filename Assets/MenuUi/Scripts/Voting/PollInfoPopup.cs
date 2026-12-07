@@ -436,7 +436,7 @@ public class PollInfoPopup : MonoBehaviour
     }
 
     // Opens the popup for clan role polls
-    public void OpenClanRolePopup(string playerName, ClanMemberRole currentRole, ClanMemberRole targetRole)
+    public void OpenClanRolePopup(string playerName, ClanRoles currentRole, ClanRoles targetRole)
     {
         clanPlayerNameText.text = playerName;
         clanCurrentRoleText.text = currentRole.ToString();

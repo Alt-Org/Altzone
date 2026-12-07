@@ -159,7 +159,7 @@ public static class PollManager // Handles the polls from creation to loading to
     }
 
     // Create poll for Role Promotion
-    public static void CreateRolePromotionPoll(string targetPlayerId, ClanMemberRole targetRole)
+    public static void CreateRolePromotionPoll(string targetPlayerId, ClanRoles targetRole, Action<bool> callback)
     {
         LoadClanData();
 

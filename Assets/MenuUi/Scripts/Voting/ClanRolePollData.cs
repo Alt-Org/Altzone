@@ -9,10 +9,10 @@ namespace Altzone.Scripts.Voting
     public class ClanRolePollData : PollData
     {
         public string TargetPlayerId;
-        public ClanMemberRole TargetRole;
+        public ClanRoles TargetRole;
 
         public ClanRolePollData(string id, Sprite icon, List<string> clanMembers, long endTime,
-                                string targetPlayerId, ClanMemberRole targetRole)
+                                string targetPlayerId, ClanRoles targetRole)
             : base(id, icon, clanMembers, endTime)
         {
             TargetPlayerId = targetPlayerId;

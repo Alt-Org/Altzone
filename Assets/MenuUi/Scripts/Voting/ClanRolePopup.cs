@@ -25,20 +25,6 @@ public class RoleAssignmentPopup : MonoBehaviour
     private ClanMember selectedMember;
     private ClanMemberRole? selectedRole;
 
-    // public enum PlayerRights
-    // {
-    //     CanEditHome,
-    //     CanEditClanData,
-    //     CanEditRights,
-    //     CanManagerRoles,
-    //     CanManageShop
-    // }
-
-    public void WhatRights(ClanMember targetMember, int targetRole)
-    {
-
-    }
-
     public void Initialize(ClanData clanData)
     {
         clan = clanData;
@@ -143,7 +129,7 @@ public class RoleAssignmentPopup : MonoBehaviour
             return;
         }
 
-        PollManager.CreateRolePromotionPoll(selectedMember.Id, selectedRole.Value); // Calls the CreateRolePromotionPoll in PollManager.cs
+        // PollManager.CreateRolePromotionPoll(selectedMember.Id, selectedRole.Value); // Calls the CreateRolePromotionPoll in PollManager.cs
         Debug.Log($"Poll created to promote {selectedMember.Name} to {selectedRole.Value}");
         gameObject.SetActive(false);
     }
