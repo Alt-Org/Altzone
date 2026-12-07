@@ -63,6 +63,7 @@ public class ClanMemberRoleRights : MonoBehaviour
     private ClanRoles _selectedRole;
     private MemberRights _selectedRight;
     private readonly List<DropdownEntry> _entries = new();
+    private bool _isNewRoleMode;
 
     public void OpenPopup()
     {
@@ -242,6 +243,17 @@ public class ClanMemberRoleRights : MonoBehaviour
 
     public void OnStartVoteClicked()
     {
+        if (_isNewRoleMode)
+            StartNewRoleVote();
+        else
+            StartPromotionVote();
+
+        // Now closes regardless of success, fix later
+        ClosePopup();
+    }
+
+    private void StartNewRoleVote()
+    {
         if (_draft == null) return;
 
         string roleName = nameInput.text.Trim();
@@ -262,8 +274,21 @@ public class ClanMemberRoleRights : MonoBehaviour
             if (!success)
                 Debug.LogWarning("Creating role poll failed");
         });
+    }
 
-        ClosePopup();
+    private void StartPromotionVote()
+    {
+        if (_currentMember == null || _selectedRole == null)
+        {
+            Debug.LogWarning("No target player or role selected");
+            return;
+        }
+
+        PollManager.CreateRolePromotionPoll(_currentMember.Id, _selectedRole, success =>
+        {
+            if (!success)
+                Debug.LogWarning("Creating promotion failed");
+        });
     }
 
     private void NewRole()
@@ -327,6 +352,8 @@ public class ClanMemberRoleRights : MonoBehaviour
 
     private void SetNewRoleView(bool isNewRole)
     {
+        _isNewRoleMode = isNewRole;
+
         if (newRoleContainer == null || defaultContainer == null) return;
 
         newRoleContainer.SetActive(isNewRole);
