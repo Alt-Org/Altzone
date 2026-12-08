@@ -217,7 +217,7 @@ public class PollObject : MonoBehaviour
             //}
         }
 
-        if (pollData is ClanRoleCreatePollData)
+        if (pollData is ClanRoleCreatePollData or ClanRolePollData)
         {
             if (PollTypeText != null)
                 PollTypeText.text = "Clan Poll";
@@ -351,8 +351,6 @@ public class PollObject : MonoBehaviour
 
             StartCoroutine(LoadAndApplyAvatar(targetMember));
         });
-
-        // So current solution is to just set rights to people, like editing and such
 
         if (PollDescriptionText != null)
         {
@@ -563,25 +561,31 @@ public class PollObject : MonoBehaviour
             yield break;
         }
 
-        ClanMemberRole currentRole = ClanMemberRole.None;
-        string roleString = targetMember.Role.name?.Trim();
+        ClanRoles currentRole = null;
 
-        if (!string.IsNullOrEmpty(roleString) &&
-            Enum.TryParse(roleString, true, out ClanMemberRole parsedRole))
-        {
-            currentRole = parsedRole;
-        }
-        else if (int.TryParse(roleString, out int roleInt) &&
-                 Enum.IsDefined(typeof(ClanMemberRole), roleInt))
-        {
-            currentRole = (ClanMemberRole)roleInt;
-        }
-        else
-        {
-            Debug.LogWarning($"Invalid role string for member {targetMember.Name}: {targetMember.Role}. Defaulting to None.");
-            currentRole = ClanMemberRole.None; // fallback
-        }
+        // !! THIS MAYBE CAN BE REMOVED !!
+        // Seems an old solution to parsing names
 
+        // string roleString = targetMember.Role.name?.Trim();
+
+        // if (!string.IsNullOrEmpty(roleString) &&
+        //     Enum.TryParse(roleString, true, out ClanMemberRole parsedRole))
+        // {
+        //     currentRole = parsedRole;
+        // }
+        // else if (int.TryParse(roleString, out int roleInt) &&
+        //          Enum.IsDefined(typeof(ClanMemberRole), roleInt))
+        // {
+        //     currentRole = (ClanMemberRole)roleInt;
+        // }
+        // else
+        // {
+        //     Debug.LogWarning($"Invalid role string for member {targetMember.Name}: {targetMember.Role}. Defaulting to None.");
+        //     currentRole = ClanMemberRole.None; // fallback
+        // }
+
+
+        Debug.Log("Got here");
         // Open the clan role popup with the fetched data
         PollInfoPopup.Instance.OpenClanRolePopup(targetMember.Name, currentRole, clanRolePoll.TargetRole);
     }
