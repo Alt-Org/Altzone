@@ -183,6 +183,8 @@ public static class PollManager // Handles the polls from creation to loading to
         Debug.Log($"Role promotion poll created for {targetPlayerId} {targetRole}");
 
         PollMonitor.Instance?.StartMonitoring();
+
+        callback?.Invoke(true);
     }
 
     public static void CreateRolePoll(string targetPlayerId, ClanRoles newRole, Action<bool> callback, string roleId = null)
@@ -220,8 +222,7 @@ public static class PollManager // Handles the polls from creation to loading to
 
         PrintPollList();
 
-        if (callback != null)
-            callback(false);
+        callback?.Invoke(true);
     }
 
 

@@ -26,15 +26,19 @@ public class ClanMemberRoleRights : MonoBehaviour
         }
     }
 
+    private enum EntryKind { Divider, NewRole, Role, Right }
+
     private readonly struct DropdownEntry
     {
         public readonly string Label;
         public readonly object Tag;
+        public readonly EntryKind Kind;
         public readonly Action<int> OnSelected; // null = divider
 
-        public DropdownEntry(string label, object tag, Action<int> onSelected)
+        public DropdownEntry(string label, EntryKind kind, object tag, Action<int> onSelected)
         {
             Label = label;
+            Kind = kind;
             Tag = tag;
             OnSelected = onSelected;
         }
@@ -63,7 +67,6 @@ public class ClanMemberRoleRights : MonoBehaviour
     private ClanRoles _selectedRole;
     private MemberRights _selectedRight;
     private readonly List<DropdownEntry> _entries = new();
-    private bool _isNewRoleMode;
 
     public void OpenPopup()
     {
@@ -144,23 +147,23 @@ public class ClanMemberRoleRights : MonoBehaviour
     {
         _entries.Clear();
 
-        _entries.Add(new(_addRoleText, null, _ => NewRole()));
-        _entries.Add(new(_divider, null, null));
+        _entries.Add(new(_addRoleText, EntryKind.NewRole, null, _ => NewRole()));
+        _entries.Add(new(_divider, EntryKind.Divider, null, null));
 
         foreach (var role in clan.ClanRoles)
-            _entries.Add(ViewEntry(role.name, role, () => ShowRole(role)));
+            _entries.Add(ViewEntry(role.name, EntryKind.Role , role, () => ShowRole(role)));
 
-        _entries.Add(new(_divider, null, null));
+        _entries.Add(new(_divider, EntryKind.Divider, null, null));
 
         foreach (MemberRights right in Enum.GetValues(typeof(MemberRights)))
-            _entries.Add(ViewEntry(GetDisplayName(right), right, () => ShowRight(right)));
+            _entries.Add(ViewEntry(GetDisplayName(right), EntryKind.Right, right, () => ShowRight(right)));
 
         roleDropdown.ClearOptions();
         roleDropdown.AddOptions(_entries.Select(e => e.Label).ToList());
         SelectCurrentMemberRole();
     }
 
-    private DropdownEntry ViewEntry(string label, object tag, Action show) => new(label, tag, index =>
+    private DropdownEntry ViewEntry(string label, EntryKind kind, object tag, Action show) => new(label, kind, tag, index =>
     {
         _previousValidIndex = index;
         SetNewRoleView(false);
@@ -243,52 +246,64 @@ public class ClanMemberRoleRights : MonoBehaviour
 
     public void OnStartVoteClicked()
     {
-        if (_isNewRoleMode)
-            StartNewRoleVote();
-        else
-            StartPromotionVote();
+        var entry = _entries[roleDropdown.value];
 
-        // Now closes regardless of success, fix later
-        ClosePopup();
+        switch (entry.Kind)
+        {
+            case EntryKind.NewRole:
+                StartNewRoleVote(OnVoteResult);
+                break;
+            case EntryKind.Role:
+                StartPromotionVote((ClanRoles)entry.Tag, OnVoteResult);
+                break;
+            case EntryKind.Right:
+                // Implement later
+                break;
+        }
     }
 
-    private void StartNewRoleVote()
+    private void OnVoteResult(bool success)
     {
-        if (_draft == null) return;
+        if (success)
+            ClosePopup();
+        else
+            Debug.LogWarning("Vote could not be created");
+    }
+
+
+    private void StartNewRoleVote(Action<bool> onDone)
+    {
+        if (_draft == null) { onDone(false); return; };
 
         string roleName = nameInput.text.Trim();
         if (string.IsNullOrEmpty(roleName))
         {
             Debug.LogWarning("Role name is empty");
+            onDone(false);
             return;
         }
         if (_clanData.ClanRoles.Any(r => r.name == roleName))
         {
             Debug.LogWarning($"Role '{roleName}' already exists");
+            onDone(false);
             return;
         }
 
         _draft.name = roleName;
-        PollManager.CreateRolePoll(_currentMember.Id, _draft, success =>
-        {
-            if (!success)
-                Debug.LogWarning("Creating role poll failed");
-        });
+        PollManager.CreateRolePoll(_currentMember.Id, _draft, onDone);
     }
 
-    private void StartPromotionVote()
+    private void StartPromotionVote(ClanRoles targetRole, Action<bool> onDone)
     {
-        if (_currentMember == null || _selectedRole == null)
+        Debug.Log("Stareted promotion");
+        if (_currentMember == null || targetRole == null)
         {
             Debug.LogWarning("No target player or role selected");
+            onDone(false);
             return;
         }
 
-        PollManager.CreateRolePromotionPoll(_currentMember.Id, _selectedRole, success =>
-        {
-            if (!success)
-                Debug.LogWarning("Creating promotion failed");
-        });
+        PollManager.CreateRolePromotionPoll(_currentMember.Id, targetRole, onDone);
     }
 
     private void NewRole()
@@ -352,8 +367,6 @@ public class ClanMemberRoleRights : MonoBehaviour
 
     private void SetNewRoleView(bool isNewRole)
     {
-        _isNewRoleMode = isNewRole;
-
         if (newRoleContainer == null || defaultContainer == null) return;
 
         newRoleContainer.SetActive(isNewRole);
