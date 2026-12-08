@@ -524,9 +524,14 @@ public class PollObject : MonoBehaviour
         {
             PollInfoPopup.Instance.OpenPopup(pollData);
         }
+        if (pollData is ClanRoleCreatePollData clanRoleCreate)
+        {
+            PollInfoPopup.Instance.OpenPopup(clanRoleCreate);
+        }
         if (pollData is ClanRolePollData clanRolePoll)
         {
             // Start coroutine to fetch clan data
+            Debug.Log("Hello");
             StartCoroutine(FetchClanMemberAndOpenPopup(clanRolePoll));
         }
     }
@@ -585,7 +590,6 @@ public class PollObject : MonoBehaviour
         // }
 
 
-        Debug.Log("Got here");
         // Open the clan role popup with the fetched data
         PollInfoPopup.Instance.OpenClanRolePopup(targetMember.Name, currentRole, clanRolePoll.TargetRole);
     }
