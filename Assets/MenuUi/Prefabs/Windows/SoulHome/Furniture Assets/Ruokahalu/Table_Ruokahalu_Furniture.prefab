@@ -26,17 +26,17 @@ PrefabInstance:
     - target: {fileID: -4477838665465569415, guid: 38ff1b40ed32bfe498bf97cd319e2494,
         type: 3}
       propertyPath: m_SpriteTilingProperty.pivot.x
-      value: 0.48847306
+      value: 0.49
       objectReference: {fileID: 0}
     - target: {fileID: -4477838665465569415, guid: 38ff1b40ed32bfe498bf97cd319e2494,
         type: 3}
       propertyPath: m_SpriteTilingProperty.pivot.y
-      value: 0.15639478
+      value: 0.158
       objectReference: {fileID: 0}
     - target: {fileID: -4477838665465569415, guid: 38ff1b40ed32bfe498bf97cd319e2494,
         type: 3}
       propertyPath: m_SpriteTilingProperty.newSize.x
-      value: 3.3476562
+      value: 3.34375
       objectReference: {fileID: 0}
     - target: {fileID: -4477838665465569415, guid: 38ff1b40ed32bfe498bf97cd319e2494,
         type: 3}
@@ -46,7 +46,7 @@ PrefabInstance:
     - target: {fileID: -4477838665465569415, guid: 38ff1b40ed32bfe498bf97cd319e2494,
         type: 3}
       propertyPath: m_SpriteTilingProperty.oldSize.x
-      value: 3.3476562
+      value: 3.34375
       objectReference: {fileID: 0}
     - target: {fileID: -4477838665465569415, guid: 38ff1b40ed32bfe498bf97cd319e2494,
         type: 3}
@@ -80,6 +80,12 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -724820267442525664, guid: 38ff1b40ed32bfe498bf97cd319e2494,
         type: 3}
+      propertyPath: _furnitureSpriteLeft
+      value: 
+      objectReference: {fileID: -1241956059, guid: 36d6a4cbb303827489067dee48ad41ea,
+        type: 3}
+    - target: {fileID: -724820267442525664, guid: 38ff1b40ed32bfe498bf97cd319e2494,
+        type: 3}
       propertyPath: _trayFurnitureObject
       value: 
       objectReference: {fileID: 4559444567585500720, guid: a11cfc6f3c52ad6418860dcac09f8a15,
@@ -88,7 +94,13 @@ PrefabInstance:
         type: 3}
       propertyPath: _furnitureSpriteFront
       value: 
-      objectReference: {fileID: 10106342, guid: 9a36b6461533a924aaf35bf0c56fa267,
+      objectReference: {fileID: -2127740628, guid: e60a3ab9b5975e942a1c26ea09010917,
+        type: 3}
+    - target: {fileID: -724820267442525664, guid: 38ff1b40ed32bfe498bf97cd319e2494,
+        type: 3}
+      propertyPath: _furnitureSpriteRight
+      value: 
+      objectReference: {fileID: 900049000, guid: 36d6a4cbb303827489067dee48ad41ea,
         type: 3}
     - target: {fileID: -724820267442525664, guid: 38ff1b40ed32bfe498bf97cd319e2494,
         type: 3}
@@ -213,7 +225,7 @@ PrefabInstance:
     - target: {fileID: 8424176910884188875, guid: 38ff1b40ed32bfe498bf97cd319e2494,
         type: 3}
       propertyPath: m_Size.x
-      value: 3.3476562
+      value: 3.34375
       objectReference: {fileID: 0}
     - target: {fileID: 8424176910884188875, guid: 38ff1b40ed32bfe498bf97cd319e2494,
         type: 3}
@@ -224,7 +236,7 @@ PrefabInstance:
         type: 3}
       propertyPath: m_Sprite
       value: 
-      objectReference: {fileID: 24316217, guid: 9a36b6461533a924aaf35bf0c56fa267,
+      objectReference: {fileID: -2127740628, guid: e60a3ab9b5975e942a1c26ea09010917,
         type: 3}
     - target: {fileID: 8424176910884188875, guid: 38ff1b40ed32bfe498bf97cd319e2494,
         type: 3}
@@ -285,9 +297,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _animator: {fileID: -1082715939341841241}
   _frontAnimation: {fileID: 7400000, guid: 1c92df2c6bd7440458f8a0c26cfa0658, type: 2}
-  _leftAnimation: {fileID: 0}
-  _rightAnimation: {fileID: 0}
+  _leftAnimation: {fileID: 7400000, guid: 8f9d5e553fcfc0a438c8e9c7e3194109, type: 2}
+  _rightAnimation: {fileID: 7400000, guid: 783d61cf3dd2245499debc11d675b560, type: 2}
   _frontResetAnimation: {fileID: 7400000, guid: dd82373071e6e9b4abe46ebe1aedb6de,
     type: 2}
-  _leftResetAnimation: {fileID: 0}
-  _rightResetAnimation: {fileID: 0}
+  _leftResetAnimation: {fileID: 7400000, guid: 2ddef90ad9ed7c44ea4ae447d50d79f2, type: 2}
+  _rightResetAnimation: {fileID: 7400000, guid: 73425afab9ff5fe4bbef020121badc96,
+    type: 2}

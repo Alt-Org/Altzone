@@ -69,7 +69,7 @@ TextureImporter:
   platformSettings:
   - serializedVersion: 3
     buildTarget: DefaultTexturePlatform
-    maxTextureSize: 1024
+    maxTextureSize: 4096
     resizeAlgorithm: 1
     textureFormat: -1
     textureCompression: 1
@@ -165,10 +165,10 @@ TextureImporter:
       name: FurnitureOcdFloorlampMeLa_0
       rect:
         serializedVersion: 2
-        x: 161
-        y: 117
+        x: 158
+        y: 3613
         width: 966
-        height: 1285
+        height: 1288
       alignment: 9
       pivot: {x: 0.475, y: 0.014}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -186,8 +186,8 @@ TextureImporter:
       name: FurnitureOcdFloorlampMeLa_1
       rect:
         serializedVersion: 2
-        x: 1334
-        y: 117
+        x: 238
+        y: 1871
         width: 707
         height: 1523
       alignment: 9
@@ -199,6 +199,27 @@ TextureImporter:
       bones: []
       spriteID: 8faaa55dc4adead4ab741c654682da3b
       internalID: 402101762
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FurnitureOcdFloorlampMeLa_2
+      rect:
+        serializedVersion: 2
+        x: 281
+        y: 130
+        width: 707
+        height: 1525
+      alignment: 9
+      pivot: {x: 0.24, y: 0.026}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e4c9a5acef7a74d498c94a3ef03df0c7
+      internalID: -2105594654
       vertices: []
       indices: 
       edges: []
@@ -216,6 +237,7 @@ TextureImporter:
     nameFileIdTable:
       FurnitureOcdFloorlampMeLa_0: -312511941
       FurnitureOcdFloorlampMeLa_1: 402101762
+      FurnitureOcdFloorlampMeLa_2: -2105594654
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
