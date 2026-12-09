@@ -226,20 +226,25 @@ namespace MenuUi.Scripts.CharacterGallery
             if (_gradientOverride)
             {
                 CharacterClassType classType = CustomCharacter.GetClass(charId);
-
-                if (!_classBgSprites.TryGetValue(classType, out Sprite bgImage))
-                {
-                    Color bgColor = ClassReference.Instance.GetColor(classType);
-                    Color bgAltColor = ClassReference.Instance.GetAlternativeColor(classType);
-                    Color bgDeepColor = ClassReference.Instance.GetDeepColor(classType);
-
-                    bgImage = ThreeColorGradient.GenerateGradient(bgColor, bgAltColor, bgDeepColor);
-                    bgImage = SpriteCornerRounder.RoundSpriteCorners(bgImage);
-                    _classBgSprites.Add(classType, bgImage);
-                }
-
+                Sprite bgImage = GetOrCreateClassBgSprite(classType);
                 slot.BattleView.GradientOverride(bgImage);
             }
+        }
+
+        private Sprite GetOrCreateClassBgSprite(CharacterClassType classType)
+        {
+            if (_classBgSprites.TryGetValue(classType, out Sprite bgImage))
+                return bgImage;
+
+            Color bgColor = ClassReference.Instance.GetColor(classType);
+            Color bgAltColor = ClassReference.Instance.GetAlternativeColor(classType);
+            Color bgDeepColor = ClassReference.Instance.GetDeepColor(classType);
+
+            bgImage = ThreeColorGradient.GenerateGradient(bgColor, bgAltColor, bgDeepColor);
+            bgImage = SpriteCornerRounder.RoundSpriteCorners(bgImage);
+            _classBgSprites.Add(classType, bgImage);
+
+            return bgImage;
         }
 
 
