@@ -1,6 +1,9 @@
 //! @file BattleManagedEntity.qtn
 //! <summary>
-//! Contains @cref{Quantum,BattleEntityID}, @cref{Quantum,BattleManagedEntityQComponent} and @ref BattleManagedEntity.qtn "other related types".
+//! Contains @ref BattleManagedEntity.qtn "Types" used by [{Managed Entities}](#page-concepts-entity-management-managed-entities),
+//! such as @cref{Quantum,BattleManagedEntityQComponent},  
+//! as well as @cref{Quantum,BattleEntityID},
+//! which is used to reference [{Managed Entities of type Registered}](#page-concepts-entity-management-registered-entities).
 //! </summary>
 //!
 //! ## Generated Enums
@@ -19,13 +22,14 @@
 
 /// @struct Quantum::BattleEntityID
 /// <summary>
-/// Struct used by @cref{Battle.QSimulation.Game,BattleEntityManager} to reference **%Quantum Entities**.
+/// Struct used by @cref{Battle.QSimulation.Game,BattleEntityManager} to reference <b>{Registered Entities}</b>.
 /// </summary>
 ///
-/// See [{Entity ID}](#page-concepts-entity-management-entity-id) for more info.
+/// See [{Entity ID}](#page-concepts-entity-management-entity-id) for more info.  
+/// See [{Registered Entities}](#page-concepts-entity-management-registered-entities) for more info.
 ///
 /// @bigtext{Generated from @ref BattleManagedEntity.qtn}  
-/// @bigtext{Extended in @ref BattleEntityManager.cs}
+/// @bigtext{Extended in @ref BattleEntityID.cs}
 ///
 // {
     /// @var int Quantum::BattleEntityID::Int
@@ -53,17 +57,17 @@
 /// Enum that defines the possible <b>{PlayStates}</b> of <b>{Registered Entities}</b>.
 /// </summary>
 ///
-/// See [{PlayState}](#page-concepts-entity-management-registered-entities-playstate) for more info.  
+/// See [{PlayState}, {OutOfPlay/InPlay}](#page-concepts-entity-management-registered-entities-playstate) for more info.  
 /// See [{Registered Entities}](#page-concepts-entity-management-registered-entities) for more info.
 ///
 /// @bigtext{Generated from @ref BattleManagedEntity.qtn}
 ///
 // {
     /// @var Quantum::BattleEntityPlayState Quantum::BattleEntityPlayState::OutOfPlay
-    /// The **Entity** is OutOfPlay.
+    /// The **Entity** is <b>{OutOfPlay}</b>.
 
     /// @var Quantum::BattleEntityPlayState Quantum::BattleEntityPlayState::InPlay
-    /// The **Entity** is InPlay.
+    /// The **Entity** is <b>{InPlay}</b>.
 // }
 
 /// @struct Quantum::BattleEntityLink
@@ -105,7 +109,7 @@
 
 /// @struct Quantum::BattleManagedEntityQComponent
 /// <summary>
-/// Component for **%Quantum Entities** managed by @cref{Battle.QSimulation.Game,BattleEntityManager}.
+/// Component for <b>{Managed Entities}</b>.
 /// </summary>
 ///
 /// See [{Managed Entities}](#page-concepts-entity-management-managed-entities) for more info.  

@@ -4,7 +4,7 @@
 
 ## Managed Entities {#page-concepts-entity-management-managed-entities}
 
-**%Quantum Entities** managed by the [{Entity Manager}](#page-concepts-entity-management-entity-manager) have a [{Managed Entity Handle}](#page-concepts-battle-handle-managed-entity-handle)
+**%Quantum Entities Managed** by the [{Entity Manager}](#page-concepts-entity-management-entity-manager) have a [{Managed Entity Handle}](#page-concepts-battle-handle-managed-entity-handle)
 and a @cref{Quantum,BattleManagedEntityQComponent}.  
 There are 3 types of **Managed Entities**:
 [{Registered}](#page-concepts-entity-management-registered-entities),
