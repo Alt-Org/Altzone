@@ -69,7 +69,7 @@ TextureImporter:
   platformSettings:
   - serializedVersion: 3
     buildTarget: DefaultTexturePlatform
-    maxTextureSize: 1024
+    maxTextureSize: 4096
     resizeAlgorithm: 1
     textureFormat: -1
     textureCompression: 1
@@ -165,12 +165,12 @@ TextureImporter:
       name: FurnitureOcdSofaMeLa_0
       rect:
         serializedVersion: 2
-        x: 252
-        y: 61
-        width: 2016
+        x: 321
+        y: 3352
+        width: 2018
         height: 964
       alignment: 9
-      pivot: {x: 0.5, y: 0.0325}
+      pivot: {x: 0.49875, y: 0.0275}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
@@ -186,10 +186,10 @@ TextureImporter:
       name: FurnitureOcdSofaMeLa_1
       rect:
         serializedVersion: 2
-        x: 2580
-        y: 63
-        width: 1129
-        height: 1390
+        x: 929
+        y: 1899
+        width: 1038
+        height: 1277
       alignment: 9
       pivot: {x: 0.72, y: 0.0275}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -199,6 +199,27 @@ TextureImporter:
       bones: []
       spriteID: da334625f0c94cb4aaa3782bcf758dbc
       internalID: 1893420840
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FurnitureOcdSofaMeLa_2
+      rect:
+        serializedVersion: 2
+        x: 917
+        y: 270
+        width: 1030
+        height: 1274
+      alignment: 9
+      pivot: {x: 0.28, y: 0.0275}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 15bd7bd30cc719444ade06656e934d6d
+      internalID: 1828148639
       vertices: []
       indices: 
       edges: []
@@ -216,6 +237,7 @@ TextureImporter:
     nameFileIdTable:
       FurnitureOcdSofaMeLa_0: -170372294
       FurnitureOcdSofaMeLa_1: 1893420840
+      FurnitureOcdSofaMeLa_2: 1828148639
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
