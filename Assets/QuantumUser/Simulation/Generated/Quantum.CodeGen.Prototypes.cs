@@ -280,7 +280,7 @@ namespace Quantum.Prototypes {
     public Int32 AttributeGridExtendBottom;
     public QBoolean AttributeDisableMovement;
     public QBoolean AttributeDisableRotation;
-    public Quantum.QEnum32<BattlePlayerSpawnBehaviour> AttributeSpawnBehaviour;
+    public Quantum.QEnum32<BattlePlayerCharacterSpawnBehaviour> AttributeSpawnBehaviour;
     public Quantum.QEnum32<BattlePlayerCharacterState> State;
     public QBoolean StateMovementEnabled;
     public QBoolean StateRotationEnabled;
@@ -344,7 +344,7 @@ namespace Quantum.Prototypes {
     public Quantum.Prototypes.BattlePlayerHitboxTemplatePrototype Hitbox;
     public QBoolean DisableMovement;
     public QBoolean DisableRotation;
-    public Quantum.QEnum32<BattlePlayerSpawnBehaviour> SpawnBehaviour;
+    public Quantum.QEnum32<BattlePlayerCharacterSpawnBehaviour> SpawnBehaviour;
     partial void MaterializeUser(Frame frame, ref Quantum.BattlePlayerCharacterDataTemplateQComponent result, in PrototypeMaterializationContext context);
     public override Boolean AddToEntity(FrameBase f, EntityRef entity, in PrototypeMaterializationContext context) {
         Quantum.BattlePlayerCharacterDataTemplateQComponent component = default;

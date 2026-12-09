@@ -109,7 +109,7 @@ namespace Quantum.Prototypes.Unity {
     public Int32 AttributeGridExtendBottom;
     public QBoolean AttributeDisableMovement;
     public QBoolean AttributeDisableRotation;
-    public Quantum.QEnum32<BattlePlayerSpawnBehaviour> AttributeSpawnBehaviour;
+    public Quantum.QEnum32<BattlePlayerCharacterSpawnBehaviour> AttributeSpawnBehaviour;
     public Quantum.QEnum32<BattlePlayerCharacterState> State;
     public QBoolean StateMovementEnabled;
     public QBoolean StateRotationEnabled;

@@ -937,19 +937,21 @@ namespace Battle.QSimulation.Player
                                     ? playerHandle.PlayerData.Low_Level.CharacterDefaultSpawnPositions[characterNumber]
                                     : playerHandle.PlayerData.Low_Level.CharacterDefaultSpawnPositions[1];
 
-            BattlePlayerSpawnBehaviour spawnBehaviour = BattleParameters.GetIsTestFlipperGame(f) ? BattlePlayerSpawnBehaviour.DefaultPosition : playerHandle.LoadedCharacterData->AttributeSpawnBehaviour;
+            BattlePlayerCharacterSpawnBehaviour spawnBehaviour = BattleParameters.GetIsTestFlipperGame(f)
+                                                               ? BattlePlayerCharacterSpawnBehaviour.DefaultPosition
+                                                               : playerHandle.LoadedCharacterData->AttributeSpawnBehaviour;
 
             switch (spawnBehaviour)
             {
-                case BattlePlayerSpawnBehaviour.DefaultPosition:
+                case BattlePlayerCharacterSpawnBehaviour.DefaultPosition:
                     break;
-                case BattlePlayerSpawnBehaviour.CharactersPreviousPosition:
+                case BattlePlayerCharacterSpawnBehaviour.CharactersPreviousPosition:
                     if (playerHandle.LoadedCharacterData->MovementPreviousInPlayPosition != s_noPreviousPosition)
                     {
                         worldPosition = playerHandle.LoadedCharacterData->MovementPreviousInPlayPosition;
                     }
                     break;
-                case BattlePlayerSpawnBehaviour.PreviousCharactersPosition:
+                case BattlePlayerCharacterSpawnBehaviour.PreviousCharactersPosition:
                     if (playerHandlePreviousCharacter != null)
                     {
                         playerHandlePreviousCharacter.Value.DevAssertPlayerHandleHasCharacterLoaded(nameof(BattlePlayerManager), errorContext: "Can't read previous character");

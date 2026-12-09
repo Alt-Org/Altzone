@@ -1,4 +1,4 @@
-enum BattlePlayerSpawnBehaviour
+enum BattlePlayerCharacterSpawnBehaviour
 {
     DefaultPosition,
     CharactersPreviousPosition,
@@ -16,11 +16,11 @@ component BattlePlayerCharacterDataQComponent
     BattlePlayerStats Stats;
 
     // Attributes
-    int                        AttributeGridExtendTop;
-    int                        AttributeGridExtendBottom;
-    bool                       AttributeDisableMovement;
-    bool                       AttributeDisableRotation;
-    BattlePlayerSpawnBehaviour AttributeSpawnBehaviour;
+    int                                 AttributeGridExtendTop;
+    int                                 AttributeGridExtendBottom;
+    bool                                AttributeDisableMovement;
+    bool                                AttributeDisableRotation;
+    BattlePlayerCharacterSpawnBehaviour AttributeSpawnBehaviour;
 
     // State
     BattlePlayerCharacterState State;
@@ -67,6 +67,6 @@ component BattlePlayerCharacterDataTemplateQComponent
     bool DisableMovement;
     bool DisableRotation;
 
-    BattlePlayerSpawnBehaviour SpawnBehaviour;
+    BattlePlayerCharacterSpawnBehaviour SpawnBehaviour;
 }
 //} PlayerCharacterDataTemplate

@@ -492,13 +492,13 @@ This is managed by the [{PlayerManager}](#page-concepts-player-simulation-manage
 
 ### Player Character Spawn Behaviour {#page-concepts-player-character-entity-spawn-behaviour}
 
-Each **Player Character** has 3 ways to spawn, defined by @cref{Quantum,BattlePlayerSpawnBehaviour}.
+Each **Player Character** has 3 ways to spawn, defined by @cref{Quantum,BattlePlayerCharacterSpawnBehaviour}.
 
-| Enumerator                                                                                             ||
-| :------------------------- | :------------------------------------------------------------------------- |
-| DefaultPosition            | @copybrief Quantum::BattlePlayerSpawnBehaviour::DefaultPosition            |
-| CharactersPreviousPosition | @copybrief Quantum::BattlePlayerSpawnBehaviour::CharactersPreviousPosition |
-| PreviousCharactersPosition | @copybrief Quantum::BattlePlayerSpawnBehaviour::PreviousCharactersPosition |
+| Enumerator                                                                                                      ||
+| :------------------------- | :---------------------------------------------------------------------------------- |
+| DefaultPosition            | @copybrief Quantum::BattlePlayerCharacterSpawnBehaviour::DefaultPosition            |
+| CharactersPreviousPosition | @copybrief Quantum::BattlePlayerCharacterSpawnBehaviour::CharactersPreviousPosition |
+| PreviousCharactersPosition | @copybrief Quantum::BattlePlayerCharacterSpawnBehaviour::PreviousCharactersPosition |
 
 The [{PlayerManager}](#page-concepts-player-simulation-management-playermanager) handles spawning based on the **Player Character's** chosen **Spawn Behaviour**.
 

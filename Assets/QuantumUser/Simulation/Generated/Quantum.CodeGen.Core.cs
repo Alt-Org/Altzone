@@ -161,6 +161,11 @@ namespace Quantum {
     Character704 = 704,
     Character705 = 705,
   }
+  public enum BattlePlayerCharacterSpawnBehaviour : int {
+    DefaultPosition,
+    CharactersPreviousPosition,
+    PreviousCharactersPosition,
+  }
   public enum BattlePlayerCharacterState : int {
     OutOfPlay,
     OutOfPlayDead,
@@ -204,11 +209,6 @@ namespace Quantum {
     Slot3 = 3,
     Slot4 = 4,
     Spectator = 10,
-  }
-  public enum BattlePlayerSpawnBehaviour : int {
-    DefaultPosition,
-    CharactersPreviousPosition,
-    PreviousCharactersPosition,
   }
   public enum BattleSoulWallRow : int {
     First = 0,
@@ -1602,9 +1602,9 @@ namespace Quantum {
     public QBoolean AttributeDisableMovement;
     [FieldOffset(36)]
     public QBoolean AttributeDisableRotation;
-    [FieldOffset(12)]
-    public BattlePlayerSpawnBehaviour AttributeSpawnBehaviour;
     [FieldOffset(8)]
+    public BattlePlayerCharacterSpawnBehaviour AttributeSpawnBehaviour;
+    [FieldOffset(12)]
     public BattlePlayerCharacterState State;
     [FieldOffset(44)]
     public QBoolean StateMovementEnabled;
@@ -1680,8 +1680,8 @@ namespace Quantum {
         var p = (BattlePlayerCharacterDataQComponent*)ptr;
         serializer.Stream.Serialize((Int32*)&p->Class);
         serializer.Stream.Serialize((Int32*)&p->Id);
-        serializer.Stream.Serialize((Int32*)&p->State);
         serializer.Stream.Serialize((Int32*)&p->AttributeSpawnBehaviour);
+        serializer.Stream.Serialize((Int32*)&p->State);
         serializer.Stream.Serialize(&p->AttributeGridExtendBottom);
         serializer.Stream.Serialize(&p->AttributeGridExtendTop);
         serializer.Stream.Serialize(&p->Number);
@@ -1723,7 +1723,7 @@ namespace Quantum {
     [FieldOffset(16)]
     public QBoolean DisableRotation;
     [FieldOffset(0)]
-    public BattlePlayerSpawnBehaviour SpawnBehaviour;
+    public BattlePlayerCharacterSpawnBehaviour SpawnBehaviour;
     public override Int32 GetHashCode() {
       unchecked { 
         var hash = 14519;
@@ -2515,6 +2515,7 @@ namespace Quantum {
       typeRegistry.Register(typeof(Quantum.BattlePlayerCharacterDataQComponent), Quantum.BattlePlayerCharacterDataQComponent.SIZE);
       typeRegistry.Register(typeof(Quantum.BattlePlayerCharacterDataTemplateQComponent), Quantum.BattlePlayerCharacterDataTemplateQComponent.SIZE);
       typeRegistry.Register(typeof(Quantum.BattlePlayerCharacterID), 4);
+      typeRegistry.Register(typeof(Quantum.BattlePlayerCharacterSpawnBehaviour), 4);
       typeRegistry.Register(typeof(Quantum.BattlePlayerCharacterState), 4);
       typeRegistry.Register(typeof(Quantum.BattlePlayerClass100DataQComponent), Quantum.BattlePlayerClass100DataQComponent.SIZE);
       typeRegistry.Register(typeof(Quantum.BattlePlayerClass100ProjectileQComponent), Quantum.BattlePlayerClass100ProjectileQComponent.SIZE);
@@ -2536,7 +2537,6 @@ namespace Quantum {
       typeRegistry.Register(typeof(Quantum.BattlePlayerShieldLinkEntityType), 4);
       typeRegistry.Register(typeof(Quantum.BattlePlayerShieldLinkQComponent), Quantum.BattlePlayerShieldLinkQComponent.SIZE);
       typeRegistry.Register(typeof(Quantum.BattlePlayerSlot), 4);
-      typeRegistry.Register(typeof(Quantum.BattlePlayerSpawnBehaviour), 4);
       typeRegistry.Register(typeof(Quantum.BattlePlayerStats), Quantum.BattlePlayerStats.SIZE);
       typeRegistry.Register(typeof(Quantum.BattleProjectileCollisionFlags), 1);
       typeRegistry.Register(typeof(Quantum.BattleProjectileLinkQComponent), Quantum.BattleProjectileLinkQComponent.SIZE);
@@ -2672,6 +2672,7 @@ namespace Quantum {
       FramePrinter.EnsurePrimitiveNotStripped<Quantum.BattleMovementInputType>();
       FramePrinter.EnsurePrimitiveNotStripped<Quantum.BattlePlayerCharacterClass>();
       FramePrinter.EnsurePrimitiveNotStripped<Quantum.BattlePlayerCharacterID>();
+      FramePrinter.EnsurePrimitiveNotStripped<Quantum.BattlePlayerCharacterSpawnBehaviour>();
       FramePrinter.EnsurePrimitiveNotStripped<Quantum.BattlePlayerCharacterState>();
       FramePrinter.EnsurePrimitiveNotStripped<Quantum.BattlePlayerClass100State>();
       FramePrinter.EnsurePrimitiveNotStripped<Quantum.BattlePlayerCollisionType>();
@@ -2680,7 +2681,6 @@ namespace Quantum {
       FramePrinter.EnsurePrimitiveNotStripped<Quantum.BattlePlayerPlayState>();
       FramePrinter.EnsurePrimitiveNotStripped<Quantum.BattlePlayerShieldLinkEntityType>();
       FramePrinter.EnsurePrimitiveNotStripped<Quantum.BattlePlayerSlot>();
-      FramePrinter.EnsurePrimitiveNotStripped<Quantum.BattlePlayerSpawnBehaviour>();
       FramePrinter.EnsurePrimitiveNotStripped<Quantum.BattleProjectileCollisionFlags>();
       FramePrinter.EnsurePrimitiveNotStripped<Quantum.BattleSoulWallRow>();
       FramePrinter.EnsurePrimitiveNotStripped<Quantum.BattleSoundFX>();
