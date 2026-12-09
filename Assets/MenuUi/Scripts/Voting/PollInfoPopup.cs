@@ -239,10 +239,11 @@ public class PollInfoPopup : MonoBehaviour
         valueText.text = $"{furnitureData.Furniture.Value}";
     }
 
-    private void SetClanRoleData(ClanRolePollData clanRolePollData)
+    private void SetClanRoleData(ClanRolePollData pollData)
     {
-        if (clanRolePollData == null) return;
-        var _targetRole = clanRolePollData.TargetRole.ToString();
+        clanSection.SetActive(true);
+        if (pollData == null) return;
+        var _targetRole = pollData.TargetRole.ToString();
 
         nameText.text = _targetRole;
         var _targetUser = "Me";
@@ -251,6 +252,21 @@ public class PollInfoPopup : MonoBehaviour
             ? $"Do give {_targetRole} to {_targetUser}?"
             : $"Annetaanko oikeudet?";
     }
+
+    private void SetClanRoleData(ClanRoleCreatePollData pollData)
+    {
+        clanSection.SetActive(true);
+        if (pollData == null) return;
+        // var _targetRole = pollData.TargetRole.ToString();
+
+        // nameText.text = _targetRole;
+        var _targetUser = "Me";
+
+        // descriptionText.text = Language == SettingsCarrier.LanguageType.English
+        //     ? $"Do give {_targetRole} to {_targetUser}?"
+        //     : $"Annetaanko oikeudet?";
+    }
+
 
     private void SetKickPoll()
     {
@@ -331,6 +347,10 @@ public class PollInfoPopup : MonoBehaviour
         else if (pollData is ClanRolePollData clanRolePollData)
         {
             SetClanRoleData(clanRolePollData);
+        }
+        else if (pollData is ClanRoleCreatePollData clanRoleCreatePollData)
+        {
+            SetClanRoleData(clanRoleCreatePollData);
         }
         else
         {
@@ -438,6 +458,7 @@ public class PollInfoPopup : MonoBehaviour
     // Opens the popup for clan role polls
     public void OpenClanRolePopup(string playerName, ClanRoles currentRole, ClanRoles targetRole)
     {
+        clanSection.SetActive(true);
         clanPlayerNameText.text = playerName;
         clanCurrentRoleText.text = currentRole.ToString();
         clanTargetRoleText.text = targetRole.ToString();
