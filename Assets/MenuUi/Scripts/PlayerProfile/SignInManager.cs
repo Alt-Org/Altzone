@@ -294,37 +294,7 @@ namespace MenuUi.Scripts.Login
             _logInUsernameInputField.text = PlayerPrefs.GetString("userName", string.Empty);
         }
 
-        public void Reset()
-        {
-            Debug.Log("resetting");
-
-            ClearMessage();
-
-            ResetAllFields();
-        }
-
-        private void ClosePasswordResetPanel()
-        {
-            _passwordResetPanel.SetActive(false);
-        }
-        private void CloseAgeVerificationPanel()
-        {
-            _ageVerificationPanel.SetActive(false);
-        }
-        private void OpenAgeVerificationPanel()
-        {
-            _ageVerificationPanel.SetActive(true);
-        }
-        private void SwitchToOldUser()
-        {
-            _signInWindow.SetActive(true);
-            _registerWindow.SetActive(false);
-            Reset();
-        }
-        private void ClosePasswordHintPanel()
-        {
-            _passwordHintWindow.SetActive(false);
-        }
+       
 
         private void OnDisable()
         {
@@ -558,7 +528,37 @@ namespace MenuUi.Scripts.Login
             _signInWindow.SetActive(true);
             Reset();
         }
+        public void Reset()
+        {
+            Debug.Log("resetting");
 
+            ClearMessage();
+
+            ResetAllFields();
+        }
+
+        private void ClosePasswordResetPanel()
+        {
+            _passwordResetPanel.SetActive(false);
+        }
+        private void CloseAgeVerificationPanel()
+        {
+            _ageVerificationPanel.SetActive(false);
+        }
+        private void OpenAgeVerificationPanel()
+        {
+            _ageVerificationPanel.SetActive(true);
+        }
+        private void SwitchToOldUser()
+        {
+            _signInWindow.SetActive(true);
+            _registerWindow.SetActive(false);
+            Reset();
+        }
+        private void ClosePasswordHintPanel()
+        {
+            _passwordHintWindow.SetActive(false);
+        }
         private void OpenPasswordHintPanel()
         {
             ClearMessage();
