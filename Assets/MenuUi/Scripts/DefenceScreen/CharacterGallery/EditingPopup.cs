@@ -227,7 +227,7 @@ namespace MenuUi.Scripts.CharacterGallery
             {
                 CharacterClassType classType = CustomCharacter.GetClass(charId);
                 Sprite bgImage = GetOrCreateClassBgSprite(classType);
-                slot.BattleView.GradientOverride(bgImage);
+                slot.GradientOverride(bgImage);
             }
         }
 

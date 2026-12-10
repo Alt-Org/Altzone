@@ -45,5 +45,11 @@ namespace MenuUi.Scripts.CharacterGallery
             _emptyBackgroundImage.color = Color.white;
 
         }
+
+        public void GradientOverride(Sprite bgImage)
+        {
+            if (_battleView == null) return;
+            _battleView.GradientOverride(bgImage);
+        }
     }
 }
