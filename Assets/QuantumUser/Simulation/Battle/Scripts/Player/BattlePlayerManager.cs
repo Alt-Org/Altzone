@@ -1,11 +1,12 @@
 //! @file BattlePlayerManager.cs
 //! <summary>
-//! Contains @cref{Battle.QSimulation.Player,BattlePlayerManager} partial class which handles player logic.<br/>
+//! Contains @cref{Battle.QSimulation.Player,BattlePlayerManager} partial class which handles player logic.
 //! </summary>
 
 //#define DEBUG_PLAYER_STAT_OVERRIDE
 
 // System usings
+using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 
 // Unity usings
@@ -30,15 +31,18 @@ namespace Battle.QSimulation.Player
     /// @bigtext{See [{Player Overview}](#page-concepts-player-overview) for more info.}<br/>
     /// @bigtext{See [{Player Simulation Code Overview}](#page-concepts-player-simulation-overview) for more info.}<br/>
     ///
-    /// Handles initializing players that are present in the game, as well as spawning and despawning player characters.<br/>
-    /// The @cref{Battle.QSimulation.Player.BattlePlayerManager,PlayerHandle} and @cref{Battle.QSimulation.Player.BattlePlayerManager,PlayerHandleInternal} structs are used internally.
+    /// Handles initializing players that are present in the game, as well as spawning and despawning player characters.
     ///
     /// @anchor BattlePlayerManager-PlayerIndex
     /// @bigtext{**%Player Index**}
     ///
-    /// %Player Index is used internally to index player data arrays in @cref{Quantum,BattlePlayerManagerDataQSingleton}.
-    /// %Player [{Slots}](#page-concepts-player-slots-teams) are mapped to the internal %Player Indices using the @cref{Battle.QSimulation.Player.BattlePlayerManager,PlayerHandleInternal}
-    /// @ref BattlePlayerManager-PlayerHandleInternal-PublicStaticMethods-PlayerIndexGetters "Player Index Getter" methods.
+    /// **%Player Index** is used internally when indexing **%Player** related arrays like the @cref{Quantum,BattlePlayerManagerDataQSingleton.PlayerArray}.<br/>
+    /// [{Player Slots}](#page-concepts-player-slots-teams) **1-4** each **Map** to a **%Player Index**.
+    ///
+    /// A [{Player Slot}](#page-concepts-player-slots-teams) can be **Mapped** to a **%Player Index** using
+    /// @clink{BattlePlayerManager.Data.GetPlayerIndex:Battle.QSimulation.Player.BattlePlayerManager.Data.GetPlayerIndex(BattlePlayerSlot)}.<br/>
+    /// A **%Player Index** can be **Mapped** to a [{Player Slot}](#page-concepts-player-slots-teams) using
+    /// @clink{BattlePlayerManager.Data.GetSlot:Battle.QSimulation.Player.BattlePlayerManager.Data.GetSlot(int)}.
     public static unsafe partial class BattlePlayerManager
     {
         #region Public
@@ -57,6 +61,8 @@ namespace Battle.QSimulation.Player
         {
             s_debugLogger = BattleDebugLogger.Create(typeof(BattlePlayerManager));
 
+            s_debugLogger.Log(f, "Init");
+
             s_debugOverlayStats = BattleDebugOverlayLink.AddEntries(new string[]
             {
                 "Stat Speed",
@@ -65,360 +71,779 @@ namespace Battle.QSimulation.Player
                 "Stat Defence"
             });
 
-            s_debugLogger.Log(f, "Init");
-
             PlayerCharacterCount = BattleParameters.GetIsTestFlipperGame(f)
                                  ? Constants.BATTLE_FLIPPER_PLAYER_CHARACTER_COUNT
                                  : Constants.BATTLE_NORMAL_PLAYER_CHARACTER_COUNT;
 
-            for (int i = 0; i < s_spawnPoints.Length; i++)
+            // get slot information and player count
+            string[]                      slotUserIDs = BattleParameters.GetPlayerSlotUserIDs(f);
+            BattleParameters.PlayerType[] slotTypes   = BattleParameters.GetPlayerSlotTypes(f);
+            int                           playerCount = BattleParameters.GetPlayerCount(f);
+
+            Data.Ref dataRef = Data.GetRef(f);
+
+            Data.SetPlayerCount(dataRef, 0);
+            int playerCountCheckNumber = 0;
+
+            string[] slotDebugStrings = new string[slotTypes.Length];
+
+            // initialize and check slots
+            for (int playerIndex = 0; playerIndex < Constants.BATTLE_PLAYER_SLOT_COUNT; playerIndex++)
             {
-                s_spawnPoints[i] = BattleGridManager.GridPositionToWorldPosition(battleArenaSpec.PlayerSpawnPositions[i]);
+                //{ initialize slot
+
+                BattlePlayerData.Ref    playerData      = Data.GetPlayerData(dataRef, playerIndex);
+                BattleArenaQSpec.Player arenaPlayerSpec = battleArenaSpec.Players[playerIndex];
+
+                BattlePlayerSlot      playerSlot      = Data.GetSlot(playerIndex);
+                BattleTeamNumber      playerTeam      = Data.GetTeam(playerSlot);
+                BattlePlayerPlayState playerPlayState = BattlePlayerPlayState.NotInGame;
+                bool                  playerIsBot     = false;
+
+                switch (slotTypes[playerIndex])
+                {
+                    case BattleParameters.PlayerType.Player:
+                        playerPlayState = BattlePlayerPlayState.OutOfPlay;
+                        playerCountCheckNumber++;
+
+                        // debug info: slot type (ID)
+                        slotDebugStrings[playerIndex] = string.Format("{0}({1})", slotTypes[playerIndex], slotUserIDs[playerIndex]);
+                        break;
+                    case BattleParameters.PlayerType.Bot:
+                        playerPlayState = BattlePlayerPlayState.OutOfPlay;
+                        playerIsBot = true;
+
+                        goto case BattleParameters.PlayerType.None;
+                    case BattleParameters.PlayerType.None:
+                        // debug info: slot type
+                        slotDebugStrings[playerIndex] = slotTypes[playerIndex].ToString();
+                        break;
+                    default:
+                        return;
+                }
+
+                playerData.Low_Level.Slot                    = playerSlot;
+                playerData.Low_Level.Team                    = playerTeam;
+                playerData.Low_Level.PlayState               = playerPlayState;
+                playerData.Low_Level.IsBot                   = playerIsBot;
+                playerData.Low_Level.SelectedCharacterNumber = BattlePlayerData.NoSelectedCharacter;
+
+                for (int i = 0; i < PlayerCharacterCount; i++)
+                {
+                    FPVector2 spawnPosition = BattleGridManager.GridPositionToWorldPosition(arenaPlayerSpec.DefaultCharacterSpawnPositions[i]);
+                    playerData.Low_Level.CharacterDefaultSpawnPositions[i] = spawnPosition;
+                }
+
+                //} initialize slot
             }
 
-            BattlePlayerManagerDataQSingleton* playerManagerData = GetPlayerManagerData(f);
+            // log debug information
+            s_debugLogger.LogFormat(f, "Expected players: {{ {0}, {1}, {2}, {3} }}", slotDebugStrings[0], slotDebugStrings[1], slotDebugStrings[2], slotDebugStrings[3]);
+            s_debugLogger.LogFormat(f, "Expected player count: {0}", playerCount);
 
-            PlayerHandleInternal.SetAllPlayStates(playerManagerData, BattlePlayerPlayState.NotInGame);
-            PlayerHandleInternal.SetAllCharacterNumbers(playerManagerData, -1);
-            PlayerHandleInternal.SetAllPreviousCharacterPosition(playerManagerData, s_noPreviousPosition);
-            playerManagerData->PlayerCount = 0;
-
+            // validate player count
+            if (playerCountCheckNumber != playerCount)
             {
-                string[]                      playerSlotUserIDs = BattleParameters.GetPlayerSlotUserIDs(f);
-                BattleParameters.PlayerType[] playerSlotTypes   = BattleParameters.GetPlayerSlotTypes(f);
-                int                           playerCount       = BattleParameters.GetPlayerCount(f);
+                OnScreenError(f, "BattleParameters player count does not match the number of player slots with type of Player\n"
+                    + "BattleParameters player count {0}, Counted {1}",
+                    playerCount,
+                    playerCountCheckNumber
+                );
 
-                string[] playerDebugStrings = new string[playerSlotTypes.Length];
-
-                int playerCountCheckNumber = 0;
-                for (int i = 0; i < playerSlotTypes.Length; i++)
-                {
-                    if (playerSlotTypes[i] == BattleParameters.PlayerType.Player)
-                    {
-                        playerDebugStrings[i] = string.Format("{0}({1})", playerSlotTypes[i], playerSlotUserIDs[i]);
-                        playerCountCheckNumber++;
-                    }
-                    else
-                    {
-                        playerDebugStrings[i] = playerSlotTypes[i].ToString();
-                    }
-                }
-
-                s_debugLogger.LogFormat(f, "Expected players: {{ {0}, {1}, {2}, {3} }}", playerDebugStrings[0], playerDebugStrings[1], playerDebugStrings[2], playerDebugStrings[3]);
-                s_debugLogger.LogFormat(f, "Expected player count: {0}", playerCount);
-
-                if (playerCountCheckNumber != playerCount)
-                {
-                    Error(f, "BattleParameters player count does not match the number of player slots with type of Player\n"
-                        + "BattleParameters player count {0}, Counted {1}",
-                        playerCount,
-                        playerCountCheckNumber
-                    );
-
-                    // this will prevent the game from starting
-                    playerManagerData->PlayerCount = -100;
-                }
+                // this will prevent the game from starting
+                Data.SetPlayerCount(dataRef, -100);
             }
         }
 
+        //{ player management
+
         /// <summary>
-        /// Registers player.
+        /// <b>Registers %Player</b>.<br/>
+        /// Used when <b>{%Player Connects}</b> during the <b>{%Game Initialization/Startup}</b> process.
         /// </summary>
+        ///
+        /// See [{Player Connecting}](#page-concepts-player-simulation-management-playermanager-initializationstartup-connectingdisconnecting) for more info.<br/>
+        /// See [{Game Initialization/Startup}](#page-concepts-player-simulation-management-playermanager-initializationstartup-connectingdisconnecting) for more info.
         ///
         /// <param name="f">Current %Quantum %Frame.</param>
         /// <param name="playerRef">Reference to the player.</param>
         public static void RegisterPlayer(Frame f, PlayerRef playerRef)
         {
-            string[]                           playerSlotUserIDs = BattleParameters.GetPlayerSlotUserIDs(f);
-            BattleParameters.PlayerType[]      playerSlotTypes   = BattleParameters.GetPlayerSlotTypes(f);
-            BattlePlayerManagerDataQSingleton* playerManagerData = GetPlayerManagerData(f);
+            // slot information
+            string[]                      slotUserIDs = BattleParameters.GetPlayerSlotUserIDs(f);
+            BattleParameters.PlayerType[] slotTypes   = BattleParameters.GetPlayerSlotTypes(f);
 
-            RuntimePlayer data = f.GetPlayerData(playerRef);
+            Data.Ref dataRef = Data.GetRef(f);
 
-            string                      playerUserID   = data.UserID;
-            BattlePlayerSlot            playerSlot     = data.PlayerSlot;
-            PlayerHandleInternal        playerHandle   = PlayerHandleInternal.GetPlayerHandle(playerManagerData, playerSlot);
-            BattleParameters.PlayerType playerSlotType = playerSlotTypes[playerHandle.Index];
+            // incoming player information
+            RuntimePlayer    quantumPlayerData     = f.GetPlayerData(playerRef);
+            string           playerUserID          = quantumPlayerData.UserID;
+            BattlePlayerSlot playerTargetSlot      = quantumPlayerData.PlayerSlot;
+            int              playerTargetSlotIndex = Data.GetPlayerIndex(playerTargetSlot);
 
-            s_debugLogger.LogFormat(f, "Registering Player({0}) in {1}", playerUserID, playerSlot);
+            // target slot information
+            BattleParameters.PlayerType targetSlotType           = slotTypes[playerTargetSlotIndex];
+            string                      targetSlotExpectedUserID = slotUserIDs[playerTargetSlotIndex];
 
-            if (playerSlotType != BattleParameters.PlayerType.Player)
+            s_debugLogger.LogFormat(f, "Registering Player({0}) in {1}", playerUserID, playerTargetSlot);
+
+            //{ validate player registration
+
+            if (targetSlotType != BattleParameters.PlayerType.Player)
             {
-                Error(f, "Player({0}) is registered in {1} which is of type {2}", playerUserID, playerSlot, playerSlotType);
+                OnScreenError(f, "Player({0}) is trying to register to {1} which is of type {2}", playerUserID, playerTargetSlot, targetSlotType);
                 return;
             }
 
-            if (playerSlotUserIDs[playerHandle.Index] != playerUserID)
+            if (targetSlotExpectedUserID != playerUserID)
             {
-                Error(f, "Player({0}) in {1} has incorrect UsedID, expected Player({2})", playerUserID, playerSlot, playerSlotUserIDs[playerHandle.Index]);
+                OnScreenError(f, "Player({0}) is trying to register to {1} which is expecting Player({2})", playerUserID, playerTargetSlot, targetSlotExpectedUserID);
                 return;
             }
 
-            playerHandle.PlayerRef = playerRef;
-            playerManagerData->PlayerCount++;
+            //} validate player registration
 
-            f.Events.BattleViewPlayerConnected(data);
+            //{ register player
+
+            BattlePlayerData.Ref playerData = Data.GetPlayerData(dataRef, playerTargetSlotIndex);
+
+            playerData.Low_Level.PRef = playerRef;
+            Data.SetPlayerCount(dataRef, Data.GetPlayerCount(dataRef) + 1);
+
+            //} register player
+
+            f.Events.BattleViewPlayerConnected(quantumPlayerData);
         }
 
         /// <summary>
-        /// Marks the player as abandoned.
+        /// <b>Marks</b> the <b>%Player</b> as <b>Abandoned</b>.<br/>
+        /// Used when a <b>%Player Abandons</b> the game by <b>{Disconnecting}</b>
         /// </summary>
+        ///
+        /// See [{Player Disconnecting}](#page-concepts-player-simulation-management-playermanager-initializationstartup-connectingdisconnecting) for more info.
         ///
         /// <param name="f">Current simulation frame.</param>
         /// <param name="playerRef">Reference to the player.</param>
-        public static void MarkAbandoned(Frame f, PlayerRef playerRef)
+        public static void MarkPlayerAbandoned(Frame f, PlayerRef playerRef)
         {
-            BattlePlayerManagerDataQSingleton* playerManagerData = GetPlayerManagerData(f);
-            PlayerHandleInternal playerHandle = new(playerManagerData, PlayerHandleInternal.GetPlayerIndex(playerManagerData, playerRef));
-            playerHandle.IsAbandoned = true;
-            BattlePlayerQSystem.HandlePlayerAbandoned(f, playerHandle.ConvertToPublic());
+            BattlePlayerData.Ref playerData = Data.GetPlayerData(Data.GetRef(f), playerRef);
+            playerData.Low_Level.IsAbandoned = true;
+            BattlePlayerQSystem.HandlePlayerAbandoned(f, playerData);
         }
 
         /// <summary>
-        /// Verifies that all players in the game have been registered.
+        /// <b>Verifies</b> that <b>all %Players</b> in the game have been <b>Registered</b>.<br/>
+        /// Used during the <b>{%Game Initialization/Startup}</b> process.
         /// </summary>
+        ///
+        /// See [{Game Initialization/Startup}](#page-concepts-player-simulation-management-playermanager-initializationstartup-connectingdisconnecting) for more info.
         ///
         /// <param name="f">Current simulation frame.</param>
         /// <returns>True if all players have been registered, false if any have not.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static bool IsAllPlayersRegistered(Frame f)
         {
-            return GetPlayerManagerData(f)->PlayerCount == BattleParameters.GetPlayerCount(f);
+            return Data.GetPlayerCount(Data.GetRef(f)) == BattleParameters.GetPlayerCount(f);
         }
 
+        //} player management
+
         /// <summary>
-        /// Creates all character entities for each player in the game, initializing data, hitboxes and view components.
+        /// <b>Creates</b> all <b>{Character Entities}</b> for each <b>%Player</b> in the game.<br/>
+        /// Used during the <b>{%Game Initialization/Startup}</b> process.
         /// </summary>
         ///
+        /// CreatePlayerCharacters method is split into subprocesses:
+        /// - @cref{Battle.QSimulation.Player.BattlePlayerManager,InitializePlayerCharacterEntity}
+        /// - @cref{Battle.QSimulation.Player.BattlePlayerManager,SetupPlayerCharacter}
+        ///
+        /// See [{Character Entities}](#page-concepts-player-character-and-shield-entity) for more info.<br/>
+        /// See [{Game Initialization/Startup}](#page-concepts-player-simulation-management-playermanager-initializationstartup-connectingdisconnecting) for more info.
+        ///
         /// <param name="f">Current simulation frame.</param>
-        public static void CreatePlayers(Frame f)
+        public static void CreatePlayerCharacters(Frame f)
         {
-            BattleParameters.PlayerType[]      playerSlotTypes   = BattleParameters.GetPlayerSlotTypes(f);
-            BattlePlayerManagerDataQSingleton* playerManagerData = GetPlayerManagerData(f);
+            // get slot information
+            BattleParameters.PlayerType[] slotTypes = BattleParameters.GetPlayerSlotTypes(f);
+
+            Data.Ref dataRef = Data.GetRef(f);
 
             for (int playerIndex = 0; playerIndex < Constants.BATTLE_PLAYER_SLOT_COUNT; playerIndex++)
             {
-                BattlePlayerSlot playerSlot = PlayerHandleInternal.GetSlot(playerIndex);
-                BattleTeamNumber teamNumber = PlayerHandleInternal.GetTeamNumber(playerSlot);
+                BattlePlayerData.Ref playerData = Data.GetPlayerData(dataRef, playerIndex);
 
-                s_debugLogger.LogFormat(f, "({0}) Creating player, type: {1}", playerSlot, playerSlotTypes[playerIndex]);
+                s_debugLogger.LogFormat(f, "({0}) Creating player, type: {1}", playerData.Slot, slotTypes[playerIndex]);
 
-                if (playerSlotTypes[playerIndex] == BattleParameters.PlayerType.None)
+                if (slotTypes[playerIndex] == BattleParameters.PlayerType.None)
                 {
-                    s_debugLogger.LogFormat(f, "({0}) Skipping player creation, as type is None", playerSlot);
+                    s_debugLogger.LogFormat(f, "({0}) Skipping player creation, as type is None", playerData.Slot);
                     continue;
                 }
 
-                bool isBot = playerSlotTypes[playerIndex] == BattleParameters.PlayerType.Bot;
+                PlayerCreationParameters parameters = new();
 
-                PlayerHandleInternal playerHandle = new(playerManagerData, playerIndex);
-
-                BattleCharacterBase[] battleBaseCharacters = !isBot
-                                                           ? f.GetPlayerData(playerHandle.PlayerRef).Characters
+                BattleCharacterBase[] battleBaseCharacters = !playerData.IsBot
+                                                           ? f.GetPlayerData(playerData.PRef).Characters
                                                            : BattlePlayerBotController.GetBotCharacters(f);
 
                 BattleEntityManager.CompoundEntityTemplate[] playerCharacterEntityArray = new BattleEntityManager.CompoundEntityTemplate[PlayerCharacterCount];
 
                 //{ create playerEntity for each character
 
-                //{ player temp variables
-                FP   playerRotationBase;
-                int  playerGridExtendTop;
-                int  playerGridExtendBottom;
-                bool playerFlipped;
-                //} player temp variables
 
-                //{ set player common temp variables (used for all characters)
+                //{ set player parameters (used for all characters)
 
-                if (teamNumber == BattleTeamNumber.TeamAlpha)
+                if (playerData.Team == BattleTeamNumber.TeamAlpha)
                 {
-                    playerRotationBase = FP._0;
-                    playerFlipped = false;
+                    parameters.PlayerRotationBase = FP._0;
+                    parameters.PlayerFlipped = false;
                 }
                 else
                 {
-                    playerRotationBase = FP.Rad_180;
-                    playerFlipped = true;
+                    parameters.PlayerRotationBase = FP.Rad_180;
+                    parameters.PlayerFlipped = true;
                 }
 
-                //} set player common temp variables
+                //} set player parameters
 
                 for (int playerCharacterNumber = 0; playerCharacterNumber < playerCharacterEntityArray.Length; playerCharacterNumber++)
                 {
                     // set id and class
-                    BattlePlayerCharacterID    playerCharacterId    = battleBaseCharacters[playerCharacterNumber].Id;
-                    BattlePlayerCharacterClass playerCharacterClass = battleBaseCharacters[playerCharacterNumber].Class;
+                    parameters.PlayerCharacterNumber = playerCharacterNumber;
+                    parameters.PlayerCharacterId     = battleBaseCharacters[playerCharacterNumber].Id;
+                    parameters.PlayerCharacterClass  = battleBaseCharacters[playerCharacterNumber].Class;
+                    parameters.PlayerCharacterStats  = battleBaseCharacters[playerCharacterNumber].Stats;
 
                     s_debugLogger.LogFormat(f, "({0}) Creating character, number {1}\n" +
                                             "Character ID:    {2},\n" +
                                             "Character Class: {3}",
-                                            playerSlot,
-                                            playerCharacterNumber,
-                                            playerCharacterId,
-                                            playerCharacterClass
+                                            playerData.Slot,
+                                            parameters.PlayerCharacterNumber,
+                                            parameters.PlayerCharacterId,
+                                            parameters.PlayerCharacterClass
                     );
 
                     // get entity prototype
-                    AssetRef<EntityPrototype> playerCharacterEntityPrototype = BattleAltzoneLink.GetCharacterPrototype(playerCharacterId);
+                    AssetRef<EntityPrototype> playerCharacterEntityPrototype = BattleAltzoneLink.GetCharacterPrototype(parameters.PlayerCharacterId);
                     if (playerCharacterEntityPrototype == null)
                     {
                         const int FallbackId = 0;
 
-                        s_debugLogger.ErrorFormat(f, "({0}) Failed to fetch player character entity prototype ID {1}\nUsing fallback ID {2}", playerSlot, playerCharacterId, FallbackId);
+                        s_debugLogger.ErrorFormat(f, "({0}) Failed to fetch player character entity prototype ID {1}\nUsing fallback ID {2}", playerData.Slot, parameters.PlayerCharacterId, FallbackId);
 
-                        playerCharacterId              = FallbackId;
-                        playerCharacterClass           = BattlePlayerCharacterClass.None;
-                        playerCharacterEntityPrototype = BattleAltzoneLink.GetCharacterPrototype(playerCharacterId);
+                        parameters.PlayerCharacterId    = FallbackId;
+                        parameters.PlayerCharacterClass = BattlePlayerCharacterClass.None;
+                        playerCharacterEntityPrototype  = BattleAltzoneLink.GetCharacterPrototype(parameters.PlayerCharacterId);
 
                         s_debugLogger.LogFormat(f, "({0}) Creating fallback character, number {1}\n" +
                                                 "Character ID:    {2},\n" +
                                                 "Character Class: {3}",
-                                                playerSlot,
+                                                playerData.Slot,
                                                 playerCharacterNumber,
-                                                playerCharacterId,
-                                                playerCharacterClass
+                                                parameters.PlayerCharacterId,
+                                                parameters.PlayerCharacterClass
                         );
                     }
 
                     // load class
-                    BattlePlayerClassManager.LoadClass(f, playerCharacterClass);
+                    BattlePlayerClassManager.LoadClass(f, parameters.PlayerCharacterClass);
 
                     // create entity
-                    BattlePlayerEntityRef playerCharacterEntity = BattlePlayerEntityRef.Create(f, playerCharacterEntityPrototype);
-                    BattleEntityManager.CompoundEntityTemplate playerCharacterEntityTemplate = BattleEntityManager.CompoundEntityTemplate.Create(playerCharacterEntity, 1);
-
-                    // get template data
-                    BattlePlayerDataTemplateQComponent* playerCharacterDataTemplate = f.Unsafe.GetPointer<BattlePlayerDataTemplateQComponent>(playerCharacterEntity);
-                    int playerHitboxListCharacterColliderTemplateCount              = f.TryResolveList(playerCharacterDataTemplate->Hitbox.ColliderTemplateList, out QList<BattlePlayerHitboxColliderTemplate> playerHitboxListCharacterColliderTemplate) ? playerHitboxListCharacterColliderTemplate.Count : 0;
-
-                    //{ set temp variables
-
-                    if (!playerFlipped)
-                    {
-                        playerGridExtendTop    = playerCharacterDataTemplate->GridExtendTop;
-                        playerGridExtendBottom = playerCharacterDataTemplate->GridExtendBottom;
-                    }
-                    else
-                    {
-                        playerGridExtendTop    = playerCharacterDataTemplate->GridExtendBottom;
-                        playerGridExtendBottom = playerCharacterDataTemplate->GridExtendTop;
-                    }
-
-                    //} set temp variables
-
-                    //{ create player hitBox
-
-                    // create hitBox entity
-                    EntityRef playerCharacterHitboxEntity = f.Create();
-                    if (playerHitboxListCharacterColliderTemplateCount <= 0)
-                    {
-                        playerCharacterHitboxEntity = EntityRef.None;
-                        continue;
-                    }
-
-                    // set hitbox temp variables
-                    BattlePlayerCollisionType playerHitboxCollisionType = playerCharacterDataTemplate->Hitbox.CollisionType;
-                    FP                        playerHitboxAngleRad      = FP.Deg2Rad * playerCharacterDataTemplate->Hitbox.NormalAngleDeg;
-
-                    //{ initialize hitBox collider
-
-                    PhysicsCollider2D playerHitboxCollider = PhysicsCollider2D.Create(f,
-                        shape: Shape2D.CreatePersistentCompound(),
-                        isTrigger: true
-                    );
-
-                    int playerHitboxHeight = 0;
-
-                    foreach (BattlePlayerHitboxColliderTemplate playerHitboxColliderTemplate in playerHitboxListCharacterColliderTemplate)
-                    {
-                        playerHitboxHeight = Mathf.Max(playerHitboxColliderTemplate.Position.Y, playerHitboxHeight);
-
-                        FPVector2 playerHitboxExtents = new(
-                            (FP)playerHitboxColliderTemplate.Size.X * BattleGridManager.GridScaleFactor * FP._0_50,
-                            (FP)playerHitboxColliderTemplate.Size.Y * BattleGridManager.GridScaleFactor * FP._0_50
-                        );
-
-                        FPVector2 playerHitboxPosition = new(
-                            ((FP)playerHitboxColliderTemplate.Position.X - FP._0_50) * BattleGridManager.GridScaleFactor + playerHitboxExtents.X,
-                            ((FP)playerHitboxColliderTemplate.Position.Y + FP._0_50) * BattleGridManager.GridScaleFactor - playerHitboxExtents.Y
-                        );
-
-                        Shape2D playerHitboxColliderPart = Shape2D.CreateBox(playerHitboxExtents, playerHitboxPosition);
-                        playerHitboxCollider.Shape.Compound.AddShape(f, ref playerHitboxColliderPart);
-                    }
-
-                    //} initialize hitBox collider
-
-                    // initialize collisionTrigger component
-                    BattleCollisionTriggerQComponent collisionTrigger = BattleCollisionQSystem.CreateCollisionTriggerComponent(BattleCollisionTriggerType.Player);
-
-                    // initialize hitBox component
-                    BattlePlayerHitboxQComponent playerHitbox = new()
-                    {
-                        ParentEntityRef    = playerCharacterEntity,
-                        HitboxType         = BattlePlayerHitboxType.Character,
-                        CollisionType      = playerHitboxCollisionType,
-                        NormalAngleRad     = playerHitboxAngleRad,
-                        CollisionMinOffset = ((FP)playerHitboxHeight + FP._0_50) * BattleGridManager.GridScaleFactor
-                    };
+                    EntityRef playerCharacterEntityRef = f.Create(playerCharacterEntityPrototype);
+                    parameters.PlayerCharacterEntityTemplate = BattleEntityManager.CompoundEntityTemplate.Create(playerCharacterEntityRef, 1);
 
                     // initialize entity
-                    f.Add(playerCharacterHitboxEntity, playerHitbox);
-                    f.Add<Transform2D>(playerCharacterHitboxEntity);
-                    f.Add(playerCharacterHitboxEntity, playerHitboxCollider);
-                    f.Add(playerCharacterHitboxEntity, collisionTrigger);
+                    InitializePlayerCharacterEntity(f, playerData, parameters);
 
-                    // link hitbox
-                    playerCharacterEntityTemplate.Link(playerCharacterHitboxEntity, new FPVector2(0, 0));
+                    // save entity
+                    playerCharacterEntityArray[playerCharacterNumber] = parameters.PlayerCharacterEntityTemplate;
+                }
 
-                    //} create player hitBox
+                //} create playerEntity for each character
 
-                    // create player shields
-                    int playerCharacterShieldCount = BattlePlayerShieldManager.CreateShields(f, playerSlot, playerCharacterNumber, playerCharacterId, playerCharacterClass, playerCharacterEntity);
+                BattleEntityID characterEntityGroupID = BattleEntityManager.RegisterCompound(f, playerCharacterEntityArray);
+                playerData.Low_Level.CharacterEntityGroupID = characterEntityGroupID;
 
-                    //{ initialize playerData
+                //{ post registration setup
 
-                    BattlePlayerDataQComponent playerData = new()
-                    {
-                        // player's ref's and IDs
-                        PlayerRef              = PlayerRef.None,
-                        Slot                   = playerSlot,
-                        TeamNumber             = teamNumber,
-                        CharacterId            = playerCharacterId,
-                        CharacterClass         = playerCharacterClass,
-                        CharacterNumber        = playerCharacterNumber,
+                BattlePlayerHandle playerHandle = BattlePlayerHandle.Create(playerData);
 
-                        // player's stats
-                        Stats                  = battleBaseCharacters[playerCharacterNumber].Stats,
+                for (int playerCharacterNumber = 0; playerCharacterNumber < playerCharacterEntityArray.Length; playerCharacterNumber++)
+                {
+                    playerHandle.LoadCharacter(f, playerCharacterNumber);
 
-                        // player's attributes
-                        GridExtendTop          = playerGridExtendTop,
-                        GridExtendBottom       = playerGridExtendBottom,
-                        DisableMovement        = playerCharacterDataTemplate->DisableMovement,
-                        DisableRotation        = playerCharacterDataTemplate->DisableRotation,
-                        SpawnBehaviour         = playerCharacterDataTemplate->SpawnBehaviour,
+                    SetupPlayerCharacter(f, playerHandle);
+                }
 
-                        // player's current state related data
-                        MovementEnabled        = !playerCharacterDataTemplate->DisableMovement,
-                        RotationEnabled        = !playerCharacterDataTemplate->DisableRotation,
-                        CurrentDefence         = FP._0,
+                //} post registration setup
 
-                        // player's movement related data
-                        TargetPosition         = FPVector2.Zero,
-                        RotationBaseRad        = playerRotationBase,
-                        RotationOffsetRad      = FP._0,
+                // set playerData for player
+                playerData.StateAllowCharacterSwapping = true;
+                playerData.StatePlayerGiveUp           = false;
 
-                        // player's shield related data
-                        ShieldCount            = playerCharacterShieldCount,
-                        AttachedShieldNumber   = 0,
+                s_debugLogger.LogFormat(f, "({0}) Player created successfully", playerData.Slot);
+            }
+        }
 
-                        // bot related data
-                        BotMovementCooldownSec = FP._0,
+        //! @anchor BattlePlayerManager-Public-StaticMethods-SlotsAndTeams
+        //! @name Public Player Slot and Team Methods
+        //! Methods for **Retrieving** [{Player Slots and Teams}](#page-concepts-player-slots-teams) related data.
+        //! @{
+        #region Public - Static Methods - Slots and Teams
 
-                        // view related data
-                        ViewPosition           = playerCharacterEntity.GetTransform(f)->Position,
-                        ViewMovementVector     = FPVector2.Zero
-                    };
+        /// <summary>
+        /// <b>Retrieves</b> the <b>{%Player Slot}</b> corresponding to the given <paramref name="playerRef"/>.
+        /// </summary>
+        ///
+        /// See [{Player Slot}](#page-concepts-player-slots-teams) for more info.
+        ///
+        /// <param name="f">The current simulation frame.</param>
+        /// <param name="playerRef"><b>PlayerRef</b> of the <b>%Player</b> whose <b>{%Player Slot}</b> is to be retrieved.</param>
+        ///
+        /// <returns>The retrieved <b>{%Player Slot}</b>.</returns>
+        public static BattlePlayerSlot GetSlot(Frame f, PlayerRef playerRef) => Data.GetSlot(Data.GetRef(f), playerRef);
+
+        /// <summary>
+        /// <b>Retrieves</b> the <b>{%Player Teammate Slot}</b> of the given <paramref name="slot"/>.
+        /// </summary>
+        ///
+        /// See [{Player Slot}](#page-concepts-player-slots-teams) for more info.<br/>
+        /// See [{Player Teams}](#page-concepts-player-slots-teams) for more info.
+        ///
+        /// <param name="slot"><b>{PlayerSlot}</b> of the <b>%Player</b> whose <b>{%Player Teammate Slot}</b> is to be retrieved.</param>
+        ///
+        /// <returns>The retrieved <b>{%Player Slot}</b>.</returns>
+        public static BattlePlayerSlot GetTeammateSlot(BattlePlayerSlot slot) => Data.GetTeammateSlot(slot);
+
+        /// <summary>
+        /// <b>Retrieves</b> the <b>{TeamNumber}</b> of the given <paramref name="slot"/>.
+        /// </summary>
+        ///
+        /// See [{Player Teams}](#page-concepts-player-slots-teams) for more info.<br/>
+        /// See [{Player Slot}](#page-concepts-player-slots-teams) for more info.
+        ///
+        /// <param name="slot"><b>{PlayerSlot}</b> of the <b>%Player</b> whose <b>{TeamNumber}</b> is to be retrieved.</param>
+        ///
+        /// <returns>The retrieved <b>{TeamNumber}</b>.</returns>
+        public static BattleTeamNumber GetTeam(BattlePlayerSlot slot) => Data.GetTeam(slot);
+
+        /// <summary>
+        /// <b>Retrieves</b> the <b>{Opposing Team}</b> of the given <paramref name="team"/>.
+        /// </summary>
+        ///
+        /// See [{Player Teams}](#page-concepts-player-slots-teams) for more info.<br/>
+        /// See [{Opposing Team}](#page-concepts-player-slots-teams) for more info.
+        ///
+        /// <param name="team"><b>{TeamNumber}</b> of the <b>{Team}</b> whose <b>{Opposing Team}</b> is to be retrieved.</param>
+        ///
+        /// <returns>The <b>{TeamNumber}</b> of the <b>{Opposing Team}</b>.</returns>
+        public static BattleTeamNumber GetOpposingTeam(BattleTeamNumber team) => Data.GetOpposingTeam(team);
+
+        #endregion Public - Static Methods - Slots and Teams
+        //! @}
+
+        //! @anchor BattlePlayerManager-Public-StaticMethods-PlayerData
+        //! @name Public Player Data Methods
+        //! Methods for **Retrieving** [{Player Data}](#page-concepts-player-data).
+        //! @{
+        #region Public - Static Methods - Player Data
+
+        /// <summary>
+        /// <b>Retrieves</b> <b>{%Player %Data}</b> based on <paramref name="slot"/>.
+        /// </summary>
+        ///
+        /// See [{Player Data}](#page-concepts-player-data) for more info.<br/>
+        /// See [{Player Slot}](#page-concepts-player-slots-teams) for more info.
+        ///
+        /// <param name="f">The current simulation frame..</param>
+        /// <param name="slot"><b>{%Player Slot}</b> of the <b>%Player</b> whose <b>{%Player %Data}</b> is to be retrieved.</param>
+        ///
+        /// <returns>The retrieved <b>{%Player %Data}</b>.</returns>
+        public static BattlePlayerData.Ref GetPlayerData(Frame f, BattlePlayerSlot slot) => Data.GetPlayerData(Data.GetRef(f), Data.GetPlayerIndex(slot));
+
+        /// <summary>
+        /// <b>Iterator</b> for <b>Retrieving</b> the <b>{%Player %Data}</b> of each <b>%Player</b>.
+        /// </summary>
+        ///
+        /// See [{Player Data}](#page-concepts-player-data) for more info.
+        ///
+        /// <param name="f">Current simulation frame.</param>
+        ///
+        /// <returns>Each Retrieved <b>{%Player Data}</b>.</returns>
+        public static IEnumerable<BattlePlayerData.Ref> GetPlayerDataIterator(Frame f)
+        {
+            Data.Ref dataRef = Data.GetRef(f);
+
+            for (int playerIndex = 0; playerIndex < Constants.BATTLE_PLAYER_SLOT_COUNT; playerIndex++)
+            {
+                yield return Data.GetPlayerData(dataRef, playerIndex);
+            }
+        }
+
+        #endregion Public - Static Methods - Player Data
+        //! @}
+
+        //! @anchor BattlePlayerManager-Public-StaticMethods-CharacterSpawnDespawn
+        //! @name Public Character Spawn/Despawn Methods
+        //! Methods for **Spawning** and **Despawning** [{Player Character Entities}](#page-concepts-player-character-and-shield-entity).
+        //! @{
+        #region Public - Static Methods - Spawn/Despawn
+
+        /// <summary>
+        /// This documentation is not entirely up to date. Behavior varies depending on if <see cref="BattleParameters.IsTestFlipperGame"/> is on.<br/>
+        /// Spawns a player character entity into the game. <br/>
+        /// Verifies that the player is in the game and the character to be spawned is valid. <br/>
+        /// Actual spawning handled by a separate private method.
+        /// </summary>
+        ///
+        /// <param name="f">Current simulation frame.</param>
+        /// <param name="slot">The slot of the player for which the character is to be spawned.</param>
+        /// <param name="characterNumber">The character number of the character to be spawned.</param>
+        /// <param name="select">Whether to set the spawned character as selected or not.</param>
+        public static void SpawnPlayerCharacter(Frame f, BattlePlayerSlot slot, int characterNumber, bool select = false)
+        {
+            BattlePlayerCharacterState unSelectedCharacterState = BattleParameters.GetIsTestFlipperGame(f)
+                                                                ? BattlePlayerCharacterState.InPlay
+                                                                : BattlePlayerCharacterState.OutOfPlay;
+
+            BattlePlayerClassManager.DespawnEventType unSelectedCharacterDespawnEventType = BattleParameters.GetIsTestFlipperGame(f)
+                                                                                          ? BattlePlayerClassManager.DespawnEventType.UnSelect
+                                                                                          : BattlePlayerClassManager.DespawnEventType.DespawnUnSelect;
+
+            BattlePlayerHandle playerHandleNewCharacter = BattlePlayerHandle.Create(f,slot);
+            playerHandleNewCharacter.LoadCharacter(f, characterNumber);
+
+            if (playerHandleNewCharacter.PlayerData.PlayState.IsNotInGame())
+            {
+                s_debugLogger.Error(f, "Can not spawn player that is not in game");
+                return;
+            }
+
+            if (!BattlePlayerData.IsValidCharacterNumber(characterNumber))
+            {
+                s_debugLogger.ErrorFormat(f, "Invalid characterNumber = {0}", characterNumber);
+                return;
+            }
+
+            if (playerHandleNewCharacter.LoadedCharacterData->State == BattlePlayerCharacterState.OutOfPlayDead)
+            {
+                s_debugLogger.LogFormat(f, "Player character {0} is dead and will not be spawned", characterNumber);
+                return;
+            }
+
+            int selectedCharacterNumber = playerHandleNewCharacter.PlayerData.SelectedCharacterNumber;
+
+            BattlePlayerHandle? playerHandlePreviousCharacter = playerHandleNewCharacter.PlayerHasSelectedCharacter ? playerHandleNewCharacter.LoadCharacterCopy(f, selectedCharacterNumber) : null;
+
+            bool spawn = !(playerHandleNewCharacter.LoadedCharacterData->State is BattlePlayerCharacterState.InPlay or BattlePlayerCharacterState.InPlaySelected);
+
+            BattlePlayerClassManager.SpawnEventType spawnEventType = BattlePlayerClassManager.SpawnEventType.Spawn;
+
+            if (spawn)
+            {
+                SpawnPlayerCharacter(f, playerHandleNewCharacter, playerHandlePreviousCharacter);
+            }
+            else
+            {
+                if (!select) return;
+            }
+
+            playerHandleNewCharacter.PlayerData.Low_Level.PlayState = BattlePlayerPlayState.InPlay;
+
+            if (select)
+            {
+                if (playerHandlePreviousCharacter != null)
+                {
+                    playerHandlePreviousCharacter.Value.LoadedCharacterData->State = unSelectedCharacterState;
+
+                    BattlePlayerClassManager.OnDespawn(f, unSelectedCharacterDespawnEventType, playerHandlePreviousCharacter.Value);
+                }
+
+                playerHandleNewCharacter.PlayerData.Low_Level.SelectedCharacterNumber  = characterNumber;
+                playerHandleNewCharacter.LoadedCharacterData->State = BattlePlayerCharacterState.InPlaySelected;
+
+                spawnEventType = spawn ? BattlePlayerClassManager.SpawnEventType.SpawnSelect : BattlePlayerClassManager.SpawnEventType.Select;
+
+                f.Events.BattleCharacterSelected(slot, characterNumber);
+            }
+            else
+            {
+                playerHandleNewCharacter.LoadedCharacterData->State = BattlePlayerCharacterState.InPlay;
+            }
+
+            BattlePlayerClassManager.OnSpawn(f, spawnEventType, playerHandleNewCharacter);
+        }
+
+        /// <summary>
+        /// Despawns a player character entity from the game based on the given <paramref name="characterNumber"/>.<br/>
+        /// Verifies that the player has a character in play.<br/>
+        /// If <paramref name="kill"/> is set to true, the character's state is marked as dead prior to despawning.<br/>
+        /// Actual despawning handled by a separate private method.
+        /// </summary>
+        ///
+        /// <param name="f">Current simulation frame.</param>
+        /// <param name="playerHandle">Handle of the player whose character is to be despawned.</param>
+        /// <param name="characterNumber">Character number of the character being despawned.</param>
+        /// <param name="kill">If true, marks the character as dead.</param>
+        public static void DespawnPlayerCharacter(Frame f, BattlePlayerHandle playerHandle, int characterNumber, bool kill = false)
+        {
+            if (!playerHandle.PlayerData.PlayState.IsInPlay())
+            {
+                s_debugLogger.Error(f, "Can not despawn player that is not in play");
+                return;
+            }
+
+            playerHandle.LoadCharacter(f, characterNumber);
+
+            bool wasSelected = playerHandle.LoadedCharacterData->State == BattlePlayerCharacterState.InPlaySelected;
+
+            BattlePlayerCharacterState state = kill ? BattlePlayerCharacterState.OutOfPlayDead : BattlePlayerCharacterState.OutOfPlay;
+
+            DespawnPlayerCharacter(f, playerHandle);
+
+            playerHandle.LoadedCharacterData->State = state;
+
+            if (wasSelected)
+            {
+                playerHandle.PlayerData.Low_Level.PlayState = BattlePlayerPlayState.OutOfPlay;
+                playerHandle.PlayerData.Low_Level.SelectedCharacterNumber = BattlePlayerData.NoSelectedCharacter;
+                f.Events.BattleCharacterSelected(playerHandle.PlayerData.Slot, playerHandle.PlayerData.SelectedCharacterNumber);
+            }
+        }
+
+        #endregion Public - Static Methods - Spawn/Despawn
+        //! @}
+
+        #endregion Public - Static Methods
+
+        public static int PlayerCharacterCount { get; private set; }
+
+        #endregion Public
+
+        #region Private
+
+        /// <summary>
+        /// Struct for storing parameters used during the <b>{%Player Character Entity} Creation</b> process.
+        /// </summary>
+        ///
+        /// See [{Player Character Entity}](#page-concepts-player-character-and-shield-entity) for more info.
+        private struct PlayerCreationParameters
+        {
+            /// <summary>
+            /// The <b>{Character Number}</b> of the <b>{Character}</b> currently being created.
+            /// </summary>
+            ///
+            /// See [{Player Character Number}](#page-concepts-player-character-entity-character-number) for more info.<br/>
+            /// See [{Player Character Entity}](#page-concepts-player-character-and-shield-entity) for more info.
+            public int PlayerCharacterNumber;
+
+            /// <summary>
+            /// The <b>Character ID</b> of the <b>{Character}</b> to be created.
+            /// </summary>
+            ///
+            /// See [{Player Character Entity}](#page-concepts-player-character-and-shield-entity) for more info.
+            public BattlePlayerCharacterID PlayerCharacterId;
+
+            /// <summary>
+            /// The <b>{Character Class}</b> that the <b>{Character}</b> belongs to.
+            /// </summary>
+            ///
+            /// See [{Player Character Class}](#page-concepts-player-characters-classes) for more info.<br/>
+            /// See [{Player Character Entity}](#page-concepts-player-character-and-shield-entity) for more info.
+            public BattlePlayerCharacterClass PlayerCharacterClass;
+
+            /// <summary>
+            /// <b>Character Stats</b> used for creating the <b>{Character}</b>.
+            /// </summary>
+            ///
+            /// See [{Player Character Entity}](#page-concepts-player-character-and-shield-entity) for more info.
+            public BattlePlayerStats PlayerCharacterStats;
+
+            /// <summary>
+            /// Base rotation of the <b>{Character}</b>.
+            /// </summary>
+            ///
+            /// See [{Player Character Entity}](#page-concepts-player-character-and-shield-entity) for more info.
+            public FP PlayerRotationBase;
+
+            /// <summary>
+            /// Whether or not the <b>{Character}</b> is flipped.
+            /// </summary>
+            ///
+            /// See [{Player Character Entity}](#page-concepts-player-character-and-shield-entity) for more info.
+            public bool PlayerFlipped;
+
+            /// <summary>
+            /// <see cref="Battle.QSimulation.Game.BattleEntityManager.CompoundEntityTemplate">CompoundEntityTemplate</see>
+            /// used during the <b>{%Player Character Entity}</b> creation process.
+            /// </summary>
+            ///
+            /// See [{Player Character Entity}](#page-concepts-player-character-and-shield-entity) for more info.
+            public BattleEntityManager.CompoundEntityTemplate PlayerCharacterEntityTemplate;
+        }
+
+        /// <summary>This classes BattleDebugLogger instance.</summary>
+        private static BattleDebugLogger s_debugLogger;
+
+        /// <summary>Debug overlay entry number for stats.</summary>
+        private static int s_debugOverlayStats;
+
+        private static readonly FPVector2 s_noPreviousPosition = FPVector2.MaxValue;
+
+        #region Private - Static Methods
+
+        //! @anchor BattlePlayerManager-Private-StaticMethods-PlayerCreationMethods
+        //! @name Private Player Creation Methods
+        //! Methods used in the [{Player Character Entity}](#page-concepts-player-character-and-shield-entity)
+        //! creation process.
+        //! @{
+        #region Private - Static Methods - Player Creation Methods
+
+        /// <summary>
+        /// Private method for initializing a <b>{%Player Character Entity}</b>.<br/>
+        /// Subprocess of the <see cref="CreatePlayerCharacters"/> method.
+        /// </summary>
+        ///
+        /// See [{Player Character Entity}](#page-concepts-player-character-and-shield-entity) for more info.<br/>
+        /// See [{Player Data}](#page-concepts-player-data) for more info.
+        ///
+        /// <param name="f">Current simulation frame.</param>
+        /// <param name="playerData"><b>{%Player Data}</b> of the <b>%Player</b> whose <b>{%Player Character Entity}</b> is being initialized.</param>
+        /// <param name="parameters"><see cref="PlayerCreationParameters"/> used to initialize the <b>{%Player Character Entity}</b>.</param>
+        private static void InitializePlayerCharacterEntity(Frame f, BattlePlayerData.Ref playerData, PlayerCreationParameters parameters)
+        {
+            int characterGridExtendTop;
+            int characterGridExtendBottom;
+
+            // get template data
+            BattlePlayerCharacterDataTemplateQComponent* playerCharacterDataTemplate = f.Unsafe.GetPointer<BattlePlayerCharacterDataTemplateQComponent>(parameters.PlayerCharacterEntityTemplate.ParentEntityRef);
+            int playerHitboxListCharacterColliderTemplateCount = f.TryResolveList(playerCharacterDataTemplate->Hitbox.ColliderTemplateList, out QList<BattlePlayerHitboxColliderTemplate> playerHitboxListCharacterColliderTemplate) ? playerHitboxListCharacterColliderTemplate.Count : 0;
+
+            //{ set temp variables
+
+            if (!parameters.PlayerFlipped)
+            {
+                characterGridExtendTop = playerCharacterDataTemplate->GridExtendTop;
+                characterGridExtendBottom = playerCharacterDataTemplate->GridExtendBottom;
+            }
+            else
+            {
+                characterGridExtendTop = playerCharacterDataTemplate->GridExtendBottom;
+                characterGridExtendBottom = playerCharacterDataTemplate->GridExtendTop;
+            }
+
+            //} set temp variables
+
+            //{ create player hitBox
+
+            // create hitBox entity
+            EntityRef playerCharacterHitboxEntity = f.Create();
+            if (playerHitboxListCharacterColliderTemplateCount <= 0)
+            {
+                playerCharacterHitboxEntity = EntityRef.None;
+                return;
+            }
+
+            // set hitbox temp variables
+            BattlePlayerCollisionType playerHitboxCollisionType = playerCharacterDataTemplate->Hitbox.CollisionType;
+            FP playerHitboxAngleRad = FP.Deg2Rad * playerCharacterDataTemplate->Hitbox.NormalAngleDeg;
+
+            //{ initialize hitBox collider
+
+            PhysicsCollider2D playerHitboxCollider = PhysicsCollider2D.Create(f,
+                shape: Shape2D.CreatePersistentCompound(),
+                isTrigger: true
+            );
+
+            int playerHitboxHeight = 0;
+
+            foreach (BattlePlayerHitboxColliderTemplate playerHitboxColliderTemplate in playerHitboxListCharacterColliderTemplate)
+            {
+                playerHitboxHeight = Mathf.Max(playerHitboxColliderTemplate.Position.Y, playerHitboxHeight);
+
+                FPVector2 playerHitboxExtents = new(
+                    (FP)playerHitboxColliderTemplate.Size.X * BattleGridManager.GridScaleFactor * FP._0_50,
+                    (FP)playerHitboxColliderTemplate.Size.Y * BattleGridManager.GridScaleFactor * FP._0_50
+                );
+
+                FPVector2 playerHitboxPosition = new(
+                    ((FP)playerHitboxColliderTemplate.Position.X - FP._0_50) * BattleGridManager.GridScaleFactor + playerHitboxExtents.X,
+                    ((FP)playerHitboxColliderTemplate.Position.Y + FP._0_50) * BattleGridManager.GridScaleFactor - playerHitboxExtents.Y
+                );
+
+                Shape2D playerHitboxColliderPart = Shape2D.CreateBox(playerHitboxExtents, playerHitboxPosition);
+                playerHitboxCollider.Shape.Compound.AddShape(f, ref playerHitboxColliderPart);
+            }
+
+            //} initialize hitBox collider
+
+            // initialize collisionTrigger component
+            BattleCollisionTriggerQComponent collisionTrigger = BattleCollisionQSystem.CreateCollisionTriggerComponent(BattleCollisionTriggerType.Player);
+
+            // initialize hitBox component
+            BattlePlayerHitboxQComponent playerHitbox = new()
+            {
+                ParentEntityRef = parameters.PlayerCharacterEntityTemplate.ParentEntityRef,
+                HitboxType = BattlePlayerHitboxType.Character,
+                CollisionType = playerHitboxCollisionType,
+                NormalAngleRad = playerHitboxAngleRad,
+                CollisionMinOffset = ((FP)playerHitboxHeight + FP._0_50) * BattleGridManager.GridScaleFactor
+            };
+
+            // initialize entity
+            f.Add(playerCharacterHitboxEntity, playerHitbox);
+            f.Add<Transform2D>(playerCharacterHitboxEntity);
+            f.Add(playerCharacterHitboxEntity, playerHitboxCollider);
+            f.Add(playerCharacterHitboxEntity, collisionTrigger);
+
+            // link hitbox
+            parameters.PlayerCharacterEntityTemplate.Link(playerCharacterHitboxEntity, new FPVector2(0, 0));
+            BattlePlayerHandle.CreateLink(f, playerData.Slot, parameters.PlayerCharacterEntityTemplate.ParentEntityRef, BattlePlayerLinkEntityType.Hitbox, playerCharacterHitboxEntity);
+
+            //} create player hitBox
+
+            // create player shields
+            int playerCharacterShieldCount = BattlePlayerShieldManager.CreateShields(f, playerData, parameters.PlayerCharacterNumber, parameters.PlayerCharacterId, parameters.PlayerCharacterClass, parameters.PlayerCharacterEntityTemplate.ParentEntityRef);
+
+            //{ initialize playerData
+
+            BattlePlayerCharacterDataQComponent playerCharacterData = new()
+            {
+                // player's ref's and IDs
+                Number = parameters.PlayerCharacterNumber,
+                Id = parameters.PlayerCharacterId,
+                Class = parameters.PlayerCharacterClass,
+
+                Stats = parameters.PlayerCharacterStats,
+
+                // attributes
+                AttributeGridExtendTop = characterGridExtendTop,
+                AttributeGridExtendBottom = characterGridExtendBottom,
+                AttributeDisableMovement = playerCharacterDataTemplate->DisableMovement,
+                AttributeDisableRotation = playerCharacterDataTemplate->DisableRotation,
+                AttributeSpawnBehaviour = playerCharacterDataTemplate->SpawnBehaviour,
+
+                // state data
+                StateMovementEnabled = !playerCharacterDataTemplate->DisableMovement,
+                StateRotationEnabled = !playerCharacterDataTemplate->DisableRotation,
+                StateDefenceValue = FP._0,
+
+                // player's movement related data
+                MovementTargetPosition = FPVector2.Zero,
+                MovementRotationBaseRad = parameters.PlayerRotationBase,
+                MovementRotationOffsetRad = FP._0,
+                MovementPreviousInPlayPosition = s_noPreviousPosition,
+
+                // player's shield related data
+                ShieldCount = playerCharacterShieldCount,
+
+                // bot related data
+                BotMovementCooldownSec = FP._0,
+
+                // view related data
+                ViewPosition = f.Unsafe.GetPointer<Transform2D>(parameters.PlayerCharacterEntityTemplate.ParentEntityRef)->Position,
+                ViewMovementVector = FPVector2.Zero
+            };
 
 #if DEBUG_PLAYER_STAT_OVERRIDE
                     s_debugLogger.Warning(f, "DEBUG_PLAYER_STAT_OVERRIDE enabled!");
@@ -433,295 +858,147 @@ namespace Battle.QSimulation.Player
                     s_debugLogger.WarningFormat("Using Attack {0} override",        playerData.Stats.Attack);
                     s_debugLogger.WarningFormat("Using Defence {0} override",       playerData.Stats.Defence);
 #endif
-                    playerData.CurrentDefence = playerData.Stats.Defence;
+            playerCharacterData.StateDefenceValue = playerCharacterData.Stats.Defence;
 
-                    s_debugLogger.LogFormat(f, "({0}) Character number {1} stats:\n" +
-                                            "Speed:         {2}\n" +
-                                            "CharacterSize: {3}\n" +
-                                            "Attack:        {4}\n" +
-                                            "Defence:       {5}",
-                                            playerSlot,
-                                            playerCharacterNumber,
-                                            playerData.Stats.Speed,
-                                            playerData.Stats.CharacterSize,
-                                            playerData.Stats.Attack,
-                                            playerData.Stats.Defence
-                                            );
+            s_debugLogger.LogFormat(f, "({0}) Character number {1} stats:\n" +
+                                    "Speed:         {2}\n" +
+                                    "CharacterSize: {3}\n" +
+                                    "Attack:        {4}\n" +
+                                    "Defence:       {5}",
+                                    playerData.Slot,
+                                    parameters.PlayerCharacterNumber,
+                                    playerCharacterData.Stats.Speed,
+                                    playerCharacterData.Stats.CharacterSize,
+                                    playerCharacterData.Stats.Attack,
+                                    playerCharacterData.Stats.Defence
+                                    );
 
-                    //} initialize playerData
+            //} initialize playerData
 
-                    // initialize entity
-                    f.Remove<BattlePlayerDataTemplateQComponent>(playerCharacterEntity);
-                    f.Add(playerCharacterEntity, playerData, out BattlePlayerDataQComponent* playerDataPtr);
+            // initialize entity
+            f.Remove<BattlePlayerCharacterDataTemplateQComponent>(parameters.PlayerCharacterEntityTemplate.ParentEntityRef);
+            f.Add(parameters.PlayerCharacterEntityTemplate.ParentEntityRef, playerCharacterData);
 
-                    // save entity
-                    playerCharacterEntityArray[playerCharacterNumber] = playerCharacterEntityTemplate;
-                }
-
-                //} create playerEntity for each character
-
-                BattleEntityID characterEntityGroupID = BattleEntityManager.RegisterCompound(f, playerCharacterEntityArray);
-
-                //{ post registration initialization
-
-                for (int playerCharacterNumber = 0; playerCharacterNumber < playerCharacterEntityArray.Length; playerCharacterNumber++)
-                {
-                    BattlePlayerEntityRef       playerCharacterEntity = (BattlePlayerEntityRef)playerCharacterEntityArray[playerCharacterNumber].ParentEntityRef;
-                    BattlePlayerDataQComponent* playerData            = playerCharacterEntity.GetDataQComponent(f);
-
-                    BattlePlayerClassManager.CreationParameters creationParameters = BattlePlayerClassManager.OnCreate(f, playerHandle.ConvertToPublic(), playerData, playerCharacterEntity);
-
-                    // attach shield
-                    if (creationParameters.AttachedShieldNumber >= 0)
-                    {
-                        BattlePlayerShieldManager.AttachShield(f, playerSlot, playerCharacterNumber, creationParameters.AttachedShieldNumber, teleport: false);
-                    }
-
-                    // initialize view
-                    f.Events.BattlePlayerCharacterViewInit(playerCharacterEntity, playerSlot, playerData->CharacterId, playerData->CharacterClass, playerData->ShieldCount, BattleGridManager.GridScaleFactor);
-
-                    // set playerManagerData for player character
-                    BattlePlayerCharacterState playerCharacterState = playerData->Stats.Defence > 0 ? BattlePlayerCharacterState.OutOfPlay : BattlePlayerCharacterState.OutOfPlayDead;
-                    playerHandle.SetCharacterState(playerCharacterNumber, playerCharacterState);
-                }
-
-                //} post registration initialization
-
-                // set playerManagerData for player
-                playerHandle.PlayState              = BattlePlayerPlayState.OutOfPlay;
-                playerHandle.IsBot                  = isBot;
-                playerHandle.AllowCharacterSwapping = true;
-                playerHandle.GiveUpState      = false;
-                playerHandle.SetCharacterEntityGroupID(characterEntityGroupID);
-
-                s_debugLogger.LogFormat(f, "({0}) Player created successfully", playerSlot);
-            }
+            BattlePlayerHandle.CreateLink(f, playerData.Slot, parameters.PlayerCharacterEntityTemplate.ParentEntityRef, BattlePlayerLinkEntityType.Character, parameters.PlayerCharacterEntityTemplate.ParentEntityRef);
         }
-
-        #region Public - Static Methods - Spawn/Despawn
 
         /// <summary>
-        /// This documentation is not entirely up to date. Behavior varies depending on if <see cref="BattleParameters.IsTestFlipperGame"/> is on.<br/>
-        /// Spawns a player character entity into the game. <br/>
-        /// Verifies that the player is in the game and the character to be spawned is valid. <br/>
-        /// Actual spawning handled by a separate private method.
+        /// Private method for setting up a <b>{%Player Character}</b>.<br/>
+        /// Subprocess of the <see cref="CreatePlayerCharacters"/> method.
         /// </summary>
         ///
-        /// <param name="f">Current simulation frame.</param>
-        /// <param name="slot">The slot of the player for which the character is to be spawned.</param>
-        /// <param name="characterNumber">The character number of the character to be spawned.</param>
-        /// <param name="select">Whether to set the spawned character as selected or not.</param>
-        public static void SpawnPlayer(Frame f, BattlePlayerSlot slot, int characterNumber, bool select = false)
-        {
-            BattlePlayerCharacterState unSelectedCharacterState = BattleParameters.GetIsTestFlipperGame(f) ? BattlePlayerCharacterState.InPlay : BattlePlayerCharacterState.OutOfPlay;
-
-            PlayerHandleInternal playerHandle = PlayerHandleInternal.GetPlayerHandle(GetPlayerManagerData(f), slot);
-
-            if (playerHandle.PlayState.IsNotInGame())
-            {
-                s_debugLogger.Error(f, "Can not spawn player that is not in game");
-                return;
-            }
-
-            if (!PlayerHandleInternal.IsValidCharacterNumber(characterNumber))
-            {
-                s_debugLogger.ErrorFormat(f, "Invalid characterNumber = {0}", characterNumber);
-                return;
-            }
-
-            if (playerHandle.GetCharacterState(characterNumber) == BattlePlayerCharacterState.OutOfPlayDead)
-            {
-                s_debugLogger.LogFormat(f, "Player character {0} is dead and will not be spawned", characterNumber);
-                return;
-            }
-
-            bool spawn = !(playerHandle.GetCharacterState(characterNumber) is BattlePlayerCharacterState.InPlay or BattlePlayerCharacterState.InPlaySelected);
-
-            BattlePlayerClassManager.SpawnEventType spawnEventType = BattlePlayerClassManager.SpawnEventType.Spawn;
-
-            if (spawn)
-            {
-                SpawnPlayer(f, playerHandle, characterNumber);
-            }
-            else
-            {
-                if (!select) return;
-            }
-
-            playerHandle.PlayState = BattlePlayerPlayState.InPlay;
-
-            if (select)
-            {
-                if (playerHandle.SelectedCharacterNumber != -1)
-                {
-                    playerHandle.SetCharacterState(playerHandle.SelectedCharacterNumber, unSelectedCharacterState);
-
-                    BattlePlayerEntityRef previousCharacterEntityRef = playerHandle.GetSelectedCharacterEntityRef(f);
-                    BattlePlayerDataQComponent* previousPlayerData = previousCharacterEntityRef.GetDataQComponent(f);
-
-                    BattlePlayerClassManager.OnDespawn(f, BattlePlayerClassManager.DespawnEventType.UnSelect, playerHandle.ConvertToPublic(), previousPlayerData, previousCharacterEntityRef);
-                }
-
-                playerHandle.SetSelectedCharacterNumber(characterNumber);
-                playerHandle.SetCharacterState(characterNumber, BattlePlayerCharacterState.InPlaySelected);
-
-                spawnEventType = spawn ? BattlePlayerClassManager.SpawnEventType.SpawnSelect : BattlePlayerClassManager.SpawnEventType.Select;
-
-                f.Events.BattleCharacterSelected(slot, characterNumber);
-            }
-            else
-            {
-                playerHandle.SetCharacterState(characterNumber, BattlePlayerCharacterState.InPlay);
-            }
-
-            BattlePlayerEntityRef characterEntityRef = playerHandle.GetCharacterEntityRef(f, characterNumber);
-            BattlePlayerDataQComponent* playerData = characterEntityRef.GetDataQComponent(f);
-
-            BattlePlayerClassManager.OnSpawn(f, spawnEventType, playerHandle.ConvertToPublic(), playerData, characterEntityRef);
-        }
-
-
-        /// <summary>
-        /// Despawns a player character entity from the game based on the given <paramref name="characterNumber"/>.<br/>
-        /// Verifies that the player has a character in play.<br/>
-        /// If <paramref name="kill"/> is set to true, the character's state is marked as dead prior to despawning.<br/>
-        /// Actual despawning handled by a separate private method.
-        /// </summary>
+        /// See [{Player Character Entity}](#page-concepts-player-character-and-shield-entity) for more info.<br/>
+        /// See [{PlayerHandle}](#page-concepts-player-simulation-management-playerhandle) for more info.
         ///
         /// <param name="f">Current simulation frame.</param>
-        /// <param name="slot">The slot of the player for which the character is to be despawned.</param>
-        /// <param name="characterNumber">Character number of the character being despawned.</param>
-        /// <param name="kill">If true, marks the character as dead.</param>
-        public static void DespawnPlayer(Frame f, BattlePlayerSlot slot, int characterNumber, bool kill = false)
+        /// <param name="playerHandle"><b>{PlayerHandle}</b> for the <b>{%Player Character}</b> being setup.</param>
+        private static void SetupPlayerCharacter(Frame f, BattlePlayerHandle playerHandle)
         {
-            PlayerHandleInternal playerHandle = PlayerHandleInternal.GetPlayerHandle(GetPlayerManagerData(f), slot);
+            playerHandle.DevAssertPlayerHandleHasCharacterLoaded(nameof(BattlePlayerManager), errorContext: "Can not setup player");
 
-            if (!playerHandle.PlayState.IsInPlay())
+            BattlePlayerClassManager.SetupParameters creationParameters = BattlePlayerClassManager.OnCreate(f, playerHandle);
+
+            // attach shield
+            if (creationParameters.AttachedShieldNumber >= 0)
             {
-                s_debugLogger.Error(f, "Can not despawn player that is not in play");
-                return;
+                BattlePlayerShieldManager.AttachShield(f, playerHandle, creationParameters.AttachedShieldNumber);
             }
 
-            bool selected = playerHandle.GetCharacterState(characterNumber) == BattlePlayerCharacterState.InPlaySelected;
+            // set playerManagerData for player character
+            BattlePlayerCharacterState playerCharacterState = playerHandle.LoadedCharacterData->Stats.Defence > 0 ? BattlePlayerCharacterState.OutOfPlay : BattlePlayerCharacterState.OutOfPlayDead;
+            playerHandle.LoadedCharacterData->State = playerCharacterState;
 
-            DespawnPlayer(f, playerHandle, characterNumber);
-
-            playerHandle.SetCharacterState(characterNumber, kill ? BattlePlayerCharacterState.OutOfPlayDead : BattlePlayerCharacterState.OutOfPlay);
-
-            if (selected)
-            {
-                playerHandle.PlayState = BattlePlayerPlayState.OutOfPlay;
-                playerHandle.UnsetSelectedCharacterNumber();
-                f.Events.BattleCharacterSelected(slot, playerHandle.SelectedCharacterNumber);
-            }
+            // initialize view
+            f.Events.BattlePlayerCharacterViewInit(playerHandle.LoadedCharacterEntityHandle, playerHandle.PlayerData.Slot, playerHandle.LoadedCharacterData->Id, playerHandle.LoadedCharacterData->Class, playerHandle.LoadedCharacterData->ShieldCount, BattleGridManager.GridScaleFactor);
         }
 
-        #endregion Public - Static Methods - Spawn/Despawn
+        #endregion Private - Static Methods - Player Creation Methods
+        //! @}
 
-        #endregion Public - Static Methods
-
-        public static int PlayerCharacterCount { get; private set; }
-
-        #endregion Public
-
-        #region Private
-
-        /// <summary>This classes BattleDebugLogger instance.</summary>
-        private static BattleDebugLogger s_debugLogger;
-
-        /// <summary>Debug overlay entry number for stats.</summary>
-        private static int s_debugOverlayStats;
-
-        private static readonly FPVector2[] s_spawnPoints = new FPVector2[Constants.BATTLE_PLAYER_CHARACTER_MAX_TOTAL_COUNT];
-
-        private static readonly FPVector2 s_noPreviousPosition = FPVector2.MaxValue;
-
-        #region Private - Static Methods
-
-        /// <summary>
-        /// Private helper method for getting the BattlePlayerManagerDataQSingleton from the %Quantum %Frame.
-        /// </summary>
-        ///
-        /// See [{PlayerManagerData}](#page-concepts-player-simulation-management-playermanagerdata) for more info.
-        ///
-        /// <param name="f">Current simulation frame.</param>
-        ///
-        /// <returns>Pointer to the PlayerManagerData singleton.</returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private static BattlePlayerManagerDataQSingleton* GetPlayerManagerData(Frame f)
-        {
-            if (!f.Unsafe.TryGetPointerSingleton(out BattlePlayerManagerDataQSingleton* playerManagerData))
-            {
-                s_debugLogger.Error(f, "PlayerManagerData singleton not found!");
-            }
-
-            return playerManagerData;
-        }
+        //! @anchor BattlePlayerManager-Private-StaticMethods-CharacterSpawnDespawn
+        //! @name Private Character Spawn/Despawn Methods
+        //! @{
+        #region Private - Static Methods - Spawn/Despawn
 
         /// <summary>
         /// Spawns a player character entity into the game based on the given <paramref name="characterNumber"/>.
         /// </summary>
         ///
         /// <param name="f">Current simulation frame.</param>
-        /// <param name="playerHandle">PlayerHandle of the player the character will be spawned for.</param>
-        /// <param name="characterNumber">The character number of the character to be spawned.</param>
-        private static void SpawnPlayer(Frame f, PlayerHandleInternal playerHandle, int characterNumber)
+        /// <param name="playerHandle">Handle of the player whose character is to be spawned.</param>
+        /// <param name="playerHandlePreviousCharacter">Handle for the player's previous character if there is one, otherwise null.</param>
+        private static void SpawnPlayerCharacter(Frame f, BattlePlayerHandle playerHandle, BattlePlayerHandle? playerHandlePreviousCharacter)
         {
-            // get references
-            BattlePlayerEntityRef       characterEntityRef = playerHandle.GetCharacterEntityRef(f, characterNumber, updateViewPlayState: true);
-            BattlePlayerDataQComponent* playerData         = characterEntityRef.GetDataQComponent(f);
+            playerHandle.DevAssertPlayerHandleHasCharacterLoaded(nameof(BattlePlayerManager), errorContext: "Can not spawn player");
 
-            FPVector2 worldPosition = BattleParameters.GetIsTestFlipperGame(f) ? playerHandle.GetCharacterDefaultSpawnPosition(characterNumber) : playerHandle.DefaultSpawnPosition;
+            int characterNumber = playerHandle.LoadedCharacterData->Number;
 
-            BattlePlayerSpawnBehaviour spawnBehaviour = BattleParameters.GetIsTestFlipperGame(f) ? BattlePlayerSpawnBehaviour.DefaultPosition : playerData->SpawnBehaviour;
+            FPVector2 worldPosition = BattleParameters.GetIsTestFlipperGame(f)
+                                    ? playerHandle.PlayerData.Low_Level.CharacterDefaultSpawnPositions[characterNumber]
+                                    : playerHandle.PlayerData.Low_Level.CharacterDefaultSpawnPositions[1];
+
+            BattlePlayerCharacterSpawnBehaviour spawnBehaviour = BattleParameters.GetIsTestFlipperGame(f)
+                                                               ? BattlePlayerCharacterSpawnBehaviour.DefaultPosition
+                                                               : playerHandle.LoadedCharacterData->AttributeSpawnBehaviour;
 
             switch (spawnBehaviour)
             {
-                case BattlePlayerSpawnBehaviour.DefaultPosition:
+                case BattlePlayerCharacterSpawnBehaviour.DefaultPosition:
                     break;
-                case BattlePlayerSpawnBehaviour.CharactersPreviousPosition:
-                    if (playerHandle.GetPreviousCharacterPosition(characterNumber) != s_noPreviousPosition)
+                case BattlePlayerCharacterSpawnBehaviour.CharactersPreviousPosition:
+                    if (playerHandle.LoadedCharacterData->MovementPreviousInPlayPosition != s_noPreviousPosition)
                     {
-                        worldPosition = playerHandle.GetPreviousCharacterPosition(characterNumber);
+                        worldPosition = playerHandle.LoadedCharacterData->MovementPreviousInPlayPosition;
                     }
                     break;
-                case BattlePlayerSpawnBehaviour.PreviousCharactersPosition:
-                    if (playerHandle.PlayState.IsInPlay())
+                case BattlePlayerCharacterSpawnBehaviour.PreviousCharactersPosition:
+                    if (playerHandlePreviousCharacter != null)
                     {
-                        worldPosition = f.Unsafe.GetPointer<Transform2D>(playerHandle.GetSelectedCharacterEntityRef(f))->Position;
+                        playerHandlePreviousCharacter.Value.DevAssertPlayerHandleHasCharacterLoaded(nameof(BattlePlayerManager), errorContext: "Can't read previous character");
+                        worldPosition = playerHandlePreviousCharacter.Value.LoadedCharacterTransformCopy.Position;
                     }
                     break;
             }
 
-            if (playerHandle.PlayState.IsInPlay() && !BattleParameters.GetIsTestFlipperGame(f))
+            if (playerHandlePreviousCharacter != null && !BattleParameters.GetIsTestFlipperGame(f))
             {
-                DespawnPlayer(f, playerHandle, playerHandle.SelectedCharacterNumber);
+                DespawnPlayerCharacter(f, playerHandlePreviousCharacter.Value);
             }
 
-            s_debugLogger.LogFormat(f, "({0}) Spawning character number: {1}", playerData->Slot, characterNumber);
+            s_debugLogger.LogFormat(f, "({0}) Spawning character number: {1}", playerHandle.PlayerData.Slot, characterNumber);
 
-            // update player data
-            playerData->PlayerRef                = playerHandle.PlayerRef;
-            playerData->AbilityCooldownSec       = FrameTimer.FromSeconds(f, FP._3);
-            playerData->AbilityActivateBufferSec = FrameTimer.FromSeconds(f, FP._0);
-            playerData->ViewPosition             = worldPosition;
+            //{ update character
+
+            BattleEntityManager.Use(f, playerHandle.PlayerData.Low_Level.CharacterEntityGroupID, characterNumber);
+
+            playerHandle.LoadedCharacterData->AbilityCooldownSec       = FrameTimer.FromSeconds(f, FP._3);
+            playerHandle.LoadedCharacterData->AbilityActivateBufferSec = FrameTimer.FromSeconds(f, FP._0);
+            playerHandle.LoadedCharacterData->ViewPosition             = worldPosition;
+
+            //} update character
 
             // update shield if attached
-            if (playerData->AttachedShield.ERef != EntityRef.None)
+            if (playerHandle.LoadedCharacterHasShieldAttached)
             {
-                f.Events.BattlePlayStateUpdate(playerData->AttachedShield.ERef, true);
-                f.Events.BattleShieldChangeState(characterEntityRef, playerData->TeamNumber, ShieldAttached: true, playerData->AttachedShieldNumber);
+                BattlePlayerShieldHandle shieldHandle = playerHandle.GetLoadedCharacterAttachedShield(f);
+
+                int shieldNumber = shieldHandle.ShieldData->Number;
+
+                BattleEntityManager.Use(f, playerHandle.PlayerData.Low_Level.ShieldEntityGroupIDs[characterNumber], shieldNumber);
+
+                f.Events.BattlePlayStateUpdate(shieldHandle.ShieldEntityHandle, BattleEntityPlayState.InPlay);
+                f.Events.BattleShieldChangeState(playerHandle.LoadedCharacterEntityHandle, playerHandle.PlayerData.Team, ShieldAttached: true, shieldNumber);
             }
 
-            BattlePlayerMovementController.Teleport(f, playerData, characterEntityRef, worldPosition);
+            BattlePlayerMovementController.Teleport(f, playerHandle, worldPosition);
 
             // update debug overlay
-            BattleDebugOverlayLink.SetEntries(playerData->Slot, s_debugOverlayStats, new object[]
+            BattleDebugOverlayLink.SetEntries(playerHandle.PlayerData.Slot, s_debugOverlayStats, new object[]
             {
-                playerData->Stats.Speed,
-                playerData->Stats.CharacterSize,
-                playerData->Stats.Attack,
-                playerData->Stats.Defence
+                playerHandle.LoadedCharacterData->Stats.Speed,
+                playerHandle.LoadedCharacterData->Stats.CharacterSize,
+                playerHandle.LoadedCharacterData->Stats.Attack,
+                playerHandle.LoadedCharacterData->Stats.Defence
             });
         }
 
@@ -731,39 +1008,44 @@ namespace Battle.QSimulation.Player
         ///
         /// <param name="f">Current simulation frame.</param>
         /// <param name="playerHandle">PlayerHandle of the player the character will be spawned for.</param>
-        /// <param name="characterNumber">Character number of the character being despawned.</param>
-        private static void DespawnPlayer(Frame f, PlayerHandleInternal playerHandle, int characterNumber)
+        private static void DespawnPlayerCharacter(Frame f, BattlePlayerHandle playerHandle)
         {
-            // get references
-            BattlePlayerEntityRef       characterEntityRef = playerHandle.GetCharacterEntityRef(f, characterNumber, updateViewPlayState: true);
-            BattlePlayerDataQComponent* playerData         = characterEntityRef.GetDataQComponent(f);
-            Transform2D*                playerTransform    = f.Unsafe.GetPointer<Transform2D>(characterEntityRef);
+            playerHandle.DevAssertPlayerHandleHasCharacterLoaded(nameof(BattlePlayerManager), errorContext: "Can not despawn player");
 
-            s_debugLogger.LogFormat(f, "({0}) Despawning character number: {1}", playerData->Slot, characterNumber);
+            s_debugLogger.LogFormat(f, "({0}) Despawning character number: {1}", playerHandle.PlayerData.Slot, playerHandle.LoadedCharacterData->Number);
 
-            playerHandle.SetPreviousCharacterPosition(characterNumber, playerTransform->Position);
+            playerHandle.LoadedCharacterData->MovementPreviousInPlayPosition = playerHandle.LoadedCharacterTransformCopy.Position;
 
-            BattlePlayerClassManager.OnDespawn(f, BattlePlayerClassManager.DespawnEventType.DespawnUnSelect, playerHandle.ConvertToPublic(), playerData, characterEntityRef);
+            BattlePlayerClassManager.OnDespawn(f, BattlePlayerClassManager.DespawnEventType.DespawnUnSelect, playerHandle);
 
-            BattleEntityManager.Return(f, playerHandle.CharacterEntityGroupID, characterNumber);
+            BattleEntityManager.Return(f, playerHandle.PlayerData.Low_Level.CharacterEntityGroupID, playerHandle.LoadedCharacterData->Number);
 
             // return shield if attached
-            if (playerData->AttachedShield.ERef != EntityRef.None)
+            if (playerHandle.LoadedCharacterData->AttachedShieldEntityRef != EntityRef.None)
             {
-                BattleEntityManager.Return(f, BattlePlayerShieldManager.Low_GetShieldEntityGroupID(f, playerData->Slot, characterNumber), playerData->AttachedShieldNumber);
+                BattlePlayerShieldHandle shieldHandle = playerHandle.GetLoadedCharacterAttachedShield(f);
+
+                BattleEntityManager.Return(f, playerHandle.PlayerData.Low_Level.ShieldEntityGroupIDs[playerHandle.PlayerData.SelectedCharacterNumber]);
             }
 
             // update data
-            playerData->PlayerRef = PlayerRef.None;
-            playerData->ViewPosition = characterEntityRef.GetTransform(f)->Position;
+            playerHandle.LoadedCharacterData->ViewPosition = playerHandle.LoadedCharacterTransformCopy.Position;
         }
 
-        private static void Error(Frame f, string messageformat, params object[] args)
+        #endregion Private - Static Methods - Spawn/Despawn
+        //! @}
+
+        //! @name Other Private Static Methods
+        //! @{
+
+        private static void OnScreenError(Frame f, string messageformat, params object[] args)
         {
             string message = string.Format(messageformat, args);
             s_debugLogger.Error(f, message);
             f.Events.BattleDebugOnScreenMessage(message);
         }
+
+        //! @}
 
         #endregion Private - Static Methods
 

@@ -8,7 +8,7 @@
 //! ### Game Flow events - View Pre-Activate
 //! - <b>synced event</b> @ref BattleViewWaitForPlayers {}  
 //!   @copybrief Quantum.EventBattleViewWaitForPlayers
-//! - <b>synced event</b> @ref BattleViewPlayerConnected {}  
+//! - <b>synced event</b> @ref BattleViewPlayerConnected { RuntimePlayer Data }  
 //!   @copybrief Quantum.EventBattleViewPlayerConnected
 //! - <b>synced event</b> @ref BattleViewAllPlayersConnected {}  
 //!   @copybrief Quantum.EventBattleViewAllPlayersConnected
@@ -26,7 +26,7 @@
 //!   @copybrief Quantum.EventBattleViewGameOver
 //!
 //! ### ViewInit events
-//! - <b>synced event</b> @ref BattlePlayerCharacterViewInit { EntityRef ERef; BattlePlayerSlot Slot; BattlePlayerCharacterID CharacterID; BattlePlayerCharacterClass CharacterClass; int ShieldCount; FP ModelScale }  
+//! - <b>synced event</b> @ref BattlePlayerCharacterViewInit { EntityRef ERef; BattlePlayerSlot Slot; BattlePlayerCharacterID CharacterId; BattlePlayerCharacterClass CharacterClass; int ShieldCount; FP ModelScale }  
 //!   @copybrief Quantum.EventBattlePlayerCharacterViewInit
 //! - <b>synced event</b> @ref BattlePlayerShieldViewInit { EntityRef ERef; EntityRef CharacterRef; BattlePlayerSlot Slot; BattlePlayerCharacterID CharacterId; BattlePlayerCharacterClass CharacterClass; int ShieldNumber; FP ModelScale }  
 //!   @copybrief Quantum.EventBattlePlayerShieldViewInit
@@ -36,7 +36,7 @@
 //!   @copybrief Quantum.EventBattleStoneCharacterPieceViewInit
 //!
 //! ### UI control events
-//! - <b>synced event</b> @ref BattleViewSetRotationJoystickVisibility {bool IsVisible, BattlePlayerSlot Slot }  
+//! - <b>synced event</b> @ref BattleViewSetRotationJoystickVisibility { bool IsVisible; BattlePlayerSlot Slot }  
 //!   @copybrief Quantum.EventBattleViewSetRotationJoystickVisibility
 //!
 //! ### Gameplay events
@@ -62,19 +62,19 @@
 //!   @copybrief Quantum.EventBattleCharacterHit
 //! - <b>synced event</b> @ref BattleShieldHit { EntityRef ERef; BattleTeamNumber Team; BattlePlayerSlot Slot; int CharacterNumber; int ShieldNumber; bool DefenceUpdateVisual; FP DefencePercentage }  
 //!   @copybrief Quantum.EventBattleShieldHit
-//! - <b>synced event</b> @ref BattleGiveUpStateChange {BattleTeamNumber Team; BattlePlayerSlot Slot; BattleGiveUpStateChange StateUpdate }  
+//! - <b>synced event</b> @ref BattleGiveUpStateChange { BattleTeamNumber Team; BattlePlayerSlot Slot; BattleGiveUpStateUpdate StateUpdate }  
 //!   @copybrief Quantum.EventBattleGiveUpStateChange
-//! - <b>synced event</b> @ref BattlePlayStateUpdate { bool IsInPlay; EntityRef ERef}  
+//! - <b>synced event</b> @ref BattlePlayStateUpdate { EntityRef ERef; BattleEntityPlayState PlayState }  
 //!   @copybrief Quantum.EventBattlePlayStateUpdate
 //! - <b>synced event</b> @ref BattleStoneCharacterPlayHitAnimation { BattleTeamNumber Team; BattleEmotionState Emotion }  
 //!   @copybrief Quantum.EventBattleStoneCharacterPlayHitAnimation
-//! - <b>synced event</b> @ref BattleSpecialJoystickVisibilityChange { bool Show; BattlePlayerSlot Slot }  
+//! - <b>synced event</b> @ref BattleSpecialJoystickVisibilityChange { BattlePlayerSlot Slot; bool Show }  
 //!   @copybrief Quantum.EventBattleSpecialJoystickVisibilityChange
-//! - <b>synced event</b> @ref BattlePlayerClass100AimIndicatorUpdate { EntityRef ERef; bool Show; BattlePlayerSlot Slot; FPVector2 Direction; }  
+//! - <b>synced event</b> @ref BattlePlayerClass100AimIndicatorUpdate { EntityRef ERef; BattlePlayerSlot Slot; bool Show; FPVector2 Direction }  
 //!   @copybrief Quantum.EventBattlePlayerClass100AimIndicatorUpdate
 //! - <b>synced event</b> @ref BattleShieldChangeState { EntityRef ERef; BattleTeamNumber Team; bool ShieldAttached; int ShieldNumber }  
 //!   @copybrief Quantum.EventBattleShieldChangeState
-//! - <b>synced event</b> @ref BattleCharacterDeath { BattlePlayerSlot Slot; int CharacterNumber; }  
+//! - <b>synced event</b> @ref BattleCharacterDeath { BattlePlayerSlot Slot; int CharacterNumber }  
 //!   @copybrief Quantum.EventBattleCharacterDeath
 //!
 //! ### Debug events
@@ -412,7 +412,7 @@
 /// Synced event. Used when waiting for all players to get registered.
 /// </summary>
 ///
-/// Initializes the loading screen and sets "waiting for players" text in UI.  
+/// Initializes the loading screen and sets "waiting for players" text in UI.
 ///
 /// @bigtext{Generated from @ref BattleEvents.qtn}
 
@@ -421,7 +421,7 @@
 /// Synced event. Used when a player connects to the game.
 /// </summary>
 ///
-/// Updates the loading screen to indicate the player has connected and show their characters.  
+/// Updates the loading screen to indicate the player has connected and shows their characters.
 ///
 /// @bigtext{Generated from @ref BattleEvents.qtn}
 
@@ -430,7 +430,7 @@
 /// Synced event. Used when all players have connected to the game.
 /// </summary>
 ///
-/// Disables the loading screen after a brief delay and allows the game to begin.  
+/// Disables the loading screen after a brief delay and allows the game to begin.
 ///
 /// @bigtext{Generated from @ref BattleEvents.qtn}
 
@@ -439,7 +439,7 @@
 /// Synced event. Used for initialization after players are ready.
 /// </summary>
 ///
-/// Gets LocalPlayer info and initializes BattleGridViewController & UI handlers.  
+/// Gets LocalPlayer info and initializes BattleGridViewController & UI handlers.
 ///
 /// @bigtext{Generated from @ref BattleEvents.qtn}
 
@@ -448,13 +448,13 @@
 /// Synced event. Used to activate view after initialization is ready.
 /// </summary>
 ///
-/// Activates rest of the view elements, including camera and UI elements.  
+/// Activates rest of the view elements, including camera and UI elements.
 ///
 /// @bigtext{Generated from @ref BattleEvents.qtn}
 
 /// @class Quantum::EventBattleViewGetReadyToPlay
 /// <summary>
-/// Synced event. Used when the start countdown is finished.  
+/// Synced event. Used when the start countdown is finished.
 /// </summary>
 ///
 /// Shows end of countdown text "GO!" when the start countdown is finished.
@@ -466,7 +466,7 @@
 /// Synced event. Used when the game starts.
 /// </summary>
 ///
-/// Clears countdown text and starts timer.  
+/// Clears countdown text and starts timer.
 ///
 /// @bigtext{Generated from @ref BattleEvents.qtn}
 
@@ -475,7 +475,7 @@
 /// Synced event. Used when the game ends.
 /// </summary>
 ///
-/// Stops timer, hides UI elements, shows game over UI and sets end of game data variables.  
+/// Stops timer, hides UI elements, shows game over UI and sets end of game data variables.
 ///
 /// @bigtext{Generated from @ref BattleEvents.qtn}
 
@@ -495,7 +495,7 @@
 
 /// @class Quantum::EventBattleSoulWallViewInit
 /// <summary>
-/// Synced event. Used to initiate SoulWalls's view models on Unity side.
+/// Synced event. Used to initiate SoulWalls' view models on Unity side.
 /// </summary>
 ///
 /// @bigtext{Generated from @ref BattleEvents.qtn}
@@ -523,7 +523,7 @@
 
 /// @class Quantum::EventBattleProjectileChangeSpeed
 /// <summary>
-/// Synced event. Used to update the projectile's trail based on it's speed.
+/// Synced event. Used to update the projectile's trail based on its speed.
 /// </summary>
 ///
 /// @bigtext{Generated from @ref BattleEvents.qtn}
@@ -537,21 +537,21 @@
 
 /// @class Quantum::EventBattlePlaySoundFxForAll
 /// <summary>
-/// Non-synced Event. Used to play sound effects during battle for everyone.
+/// Non-synced event. Used to play sound effects during battle for everyone.
 /// </summary>
 ///
 /// @bigtext{Generated from @ref BattleEvents.qtn}
 
 /// @class Quantum::EventBattlePlaySoundFxForTeam
 /// <summary>
-/// Non-synced Event. Used to play sound effects during battle for a player's team.
+/// Non-synced event. Used to play sound effects during battle for a player's team.
 /// </summary>
 ///
 /// @bigtext{Generated from @ref BattleEvents.qtn}
 
 /// @class Quantum::EventBattlePlaySoundFxForPlayer
 /// <summary>
-/// Non-synced Event. Used to play sound effects during battle for a player.
+/// Non-synced event. Used to play sound effects during battle for a player.
 /// </summary>
 ///
 /// @bigtext{Generated from @ref BattleEvents.qtn}
@@ -561,7 +561,7 @@
 /// Synced event. Used when a last row SoulWall segment is destroyed.
 /// </summary>
 ///
-/// Destroys StoneCharacterPiece behind the SoulWall segment and spawns a lightray from the crack.  
+/// Destroys StoneCharacterPiece behind the SoulWall segment and spawns a lightray from the crack.
 ///
 /// @bigtext{Generated from @ref BattleEvents.qtn}
 
@@ -570,7 +570,7 @@
 /// Synced event. Used when a diamond stops traveling across the arena.
 /// </summary>
 ///
-/// Sets the alpha of the diamond sprite to 1.  
+/// Sets the alpha of the diamond sprite to 1.
 ///
 /// @bigtext{Generated from @ref BattleEvents.qtn}
 
@@ -579,7 +579,7 @@
 /// Synced event. Used when a player character is spawned or despawned.
 /// </summary>
 ///
-/// Updates character UI elements.  
+/// Updates character UI elements.
 ///
 /// @bigtext{Generated from @ref BattleEvents.qtn}
 
@@ -588,7 +588,7 @@
 /// Synced event. Used when a character gets hit.
 /// </summary>
 ///
-/// Used to update the UI to reflect change in character HP and plays damage taking animation on character.  
+/// Used to update the UI to reflect change in character HP and plays the damage taking animation on character.
 ///
 /// @bigtext{Generated from @ref BattleEvents.qtn}
 
@@ -597,7 +597,7 @@
 /// Synced event. Used when character's shield gets hit.
 /// </summary>
 ///
-/// Used to update the UI to reflect change in character's defence.  
+/// Used to update the UI to reflect change in character's defence.
 ///
 /// @bigtext{Generated from @ref BattleEvents.qtn}
 
@@ -606,7 +606,7 @@
 /// Synced event. Used when player changes give up state.
 /// </summary>
 ///
-/// Used to update the UI to reflect change in player's give up state.  
+/// Used to update the UI to reflect change in player's give up state.
 ///
 /// @bigtext{Generated from @ref BattleEvents.qtn}
 
@@ -615,7 +615,7 @@
 /// Synced event. Used when PlayState is changed.
 /// </summary>
 ///
-/// Used to signal the View code on whether an entity is in play.  
+/// Used to signal the View code on whether an entity is in play.
 ///
 /// @bigtext{Generated from @ref BattleEvents.qtn}
 
@@ -645,7 +645,7 @@
 /// Synced event. Used when a shield is attached or detached.
 /// </summary>
 ///
-/// Used to change the player characters hand sprite.  
+/// Used to change the player character's hand sprite.
 ///
 /// @bigtext{Generated from @ref BattleEvents.qtn}
 

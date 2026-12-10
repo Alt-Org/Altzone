@@ -1,0 +1,436 @@
+//! @file BattlePlayerCharacterData.qtn
+//! <summary>
+//! Contains @ref BattlePlayerCharacterData.qtn "Types" used by [{Player Character Entities}](#page-concepts-player-character-and-shield-entity),
+//! such as @cref{Quantum,BattlePlayerCharacterDataQComponent}.
+//! </summary>
+//!
+//! ## Generated Enums
+//! - @cref{Quantum,BattlePlayerCharacterSpawnBehaviour}  
+//!   @copybrief Quantum.BattlePlayerCharacterSpawnBehaviour
+//!
+//! ## Generated Structs
+//! - @cref{Quantum,BattlePlayerCharacterDataQComponent}  
+//!   @copybrief Quantum.BattlePlayerCharacterDataQComponent
+//! - @cref{Quantum,BattlePlayerCharacterDataTemplateQComponent}  
+//!   @copybrief Quantum.BattlePlayerCharacterDataTemplateQComponent
+
+// ---------------------------------------------------------------------------------------------------- //
+
+/// @enum Quantum::BattlePlayerCharacterSpawnBehaviour
+/// <summary>
+/// Enum used to define which <b>{Spawn Behaviour}</b> a <b>{Character}</b> uses.
+/// </summary>
+///
+/// See [{Player Character Spawn Behaviour}](#page-concepts-player-character-entity-spawn-behaviour) for more info.  
+/// See [{Player Character Entities}](#page-concepts-player-character-and-shield-entity) for more info.
+///
+/// @bigtext{Generated from @ref BattlePlayerCharacterData.qtn}
+///
+// {
+    /// @var Quantum::BattlePlayerSpawnBehaviour Quantum::BattlePlayerSpawnBehaviour::DefaultPosition
+    /// <b>{Character}</b> **Spawns** in the position **defined** in the @cref{Battle.QSimulation.Game,BattleArenaQSpec}.
+
+    /// @var Quantum::BattlePlayerSpawnBehaviour Quantum::BattlePlayerSpawnBehaviour::CharactersPreviousPosition
+    /// <b>{Character}</b> **Spawns** in the position **it Despawned** in.
+
+    /// @var Quantum::BattlePlayerSpawnBehaviour Quantum::BattlePlayerSpawnBehaviour::PreviousCharactersPosition
+    /// <b>{Character}</b> **Spawns** in the position the **last {Character} Despawned** in.
+// }
+
+/// @struct Quantum::BattlePlayerCharacterDataQComponent
+/// <summary>
+/// Component for storing **Data** attached to a <b>{Player Character Entity}</b>.
+/// </summary>
+///
+/// See [{Player Character Entities}](#page-concepts-player-character-and-shield-entity) for more info.  
+/// See [{Player Overview}](#page-concepts-player-overview) for more info.  
+/// See [{Player Simulation Code Overview}](#page-concepts-player-simulation-overview) for more info.
+///
+/// @bigtext{Generated from @ref BattlePlayerCharacterData.qtn}
+///
+// {
+    /// @var int Quantum::BattlePlayerCharacterDataQComponent::Number
+    /// <summary>
+    /// <b>{Character Number}</b> of this <b>{Character}</b>.
+    /// </summary>
+    ///
+    /// See [{Player Character Number}](#page-concepts-player-character-entity-character-number) for more info.  
+    /// See [{Player Character Entities}](#page-concepts-player-character-and-shield-entity) for more info.
+
+    /// @var BattlePlayerCharacterID Quantum::BattlePlayerCharacterDataQComponent::Id
+    /// <summary>
+    /// <b>{Character's}</b> @clink{3-digit ID number:Quantum.BattlePlayerCharacterID}.
+    /// </summary>
+    ///
+    /// See [{Player Character Entities}](#page-concepts-player-character-and-shield-entity) for more info.
+
+    /// @var BattlePlayerCharacterClass Quantum::BattlePlayerCharacterDataQComponent::Class
+    /// <summary>
+    /// Which <b>{Player Character Class}</b> the <b>{Character}</b> belongs to.
+    /// </summary>
+    ///
+    /// See [{Player Character Class}](#page-concepts-player-characters-classes) for more info.  
+    /// See [{Player Character Entities}](#page-concepts-player-character-and-shield-entity) for more info.
+
+    //! @anchor BattlePlayerCharacterDataQComponent-PlayerCharacterStats
+    //! @name Player character's Stats
+    //! @{
+
+    /// @var BattlePlayerStats Quantum::BattlePlayerCharacterDataQComponent::Stats
+    /// <summary>
+    /// <b>{Character's}</b> @clink{Stats:Quantum.BattlePlayerStats}.
+    /// </summary>
+    ///
+    /// Part of @ref BattlePlayerCharacterDataQComponent-PlayerCharacterStats "Player character's Stats"
+    ///
+    /// See [{Player Character Entities}](#page-concepts-player-character-and-shield-entity) for more info.
+
+    //! @}
+    //  END Player character's Stats
+
+    //! @anchor BattlePlayerCharacterDataQComponent-PlayerCharacterAttributes
+    //! @name Player character's attributes
+    //! @{
+
+    /// @var int Quantum::BattlePlayerCharacterDataQComponent::AttributeGridExtendTop
+    /// <summary>
+    /// How many **GridCells** the <b>{Character}</b> extends above the center heart position.
+    /// </summary>
+    ///
+    /// Part of @ref BattlePlayerCharacterDataQComponent-PlayerCharacterAttributes "Player character's attributes"
+    ///
+    /// See [{Player Character Entities}](#page-concepts-player-character-and-shield-entity) for more info.
+
+    /// @var int Quantum::BattlePlayerCharacterDataQComponent::AttributeGridExtendBottom
+    /// <summary>
+    /// How many **GridCells** the <b>{Character}</b> extends below the center heart position.
+    /// </summary>
+    ///
+    /// Part of @ref BattlePlayerCharacterDataQComponent-PlayerCharacterAttributes "Player character's attributes"
+    ///
+    /// See [{Player Character Entities}](#page-concepts-player-character-and-shield-entity) for more info.
+
+    /// @var bool Quantum::BattlePlayerCharacterDataQComponent::AttributeDisableMovement
+    /// <summary>
+    /// Whether **Moving** the <b>{Character}</b> is disabled or not.
+    /// </summary>
+    ///
+    /// Part of @ref BattlePlayerCharacterDataQComponent-PlayerCharacterAttributes "Player character's attributes"
+    ///
+    /// See [{Player Character Entities}](#page-concepts-player-character-and-shield-entity) for more info.
+
+    /// @var bool Quantum::BattlePlayerCharacterDataQComponent::AttributeDisableRotation
+    /// <summary>
+    /// Whether **Rotating** the <b>{Character}</b> is disabled or not.
+    /// </summary>
+    ///
+    /// Part of @ref BattlePlayerCharacterDataQComponent-PlayerCharacterAttributes "Player character's attributes"
+    ///
+    /// See [{Player Character Entities}](#page-concepts-player-character-and-shield-entity) for more info.
+
+    /// @var BattlePlayerSpawnBehaviour Quantum::BattlePlayerCharacterDataQComponent::AttributeSpawnBehaviour
+    /// <summary>
+    /// Which <b>{Spawn Behaviour}</b> this <b>{Character}</b> uses.
+    /// </summary>
+    ///
+    /// Part of @ref BattlePlayerCharacterDataQComponent-PlayerCharacterAttributes "Player character's attributes"
+    ///
+    /// See [{Player Character Spawn Behaviour}](#page-concepts-player-character-entity-spawn-behaviour) for more info.  
+    /// See [{Player Character Entities}](#page-concepts-player-character-and-shield-entity) for more info.
+
+    //! @}
+    //  END Player character's attributes
+
+    //! @anchor BattlePlayerCharacterDataQComponent-PlayerCharacterState
+    //! @name Player character's current state related data
+    //! @{
+
+    /// @var BattlePlayerCharacterState Quantum::BattlePlayerCharacterDataQComponent::State
+    /// <summary>
+    /// <b>{Character's}</b> current @cref{Quantum,BattlePlayerCharacterState}.
+    /// </summary>
+    ///
+    /// Part of @ref BattlePlayerCharacterDataQComponent-PlayerCharacterState "Player character's current state related data"
+    ///
+    /// See [{Player Character Entities}](#page-concepts-player-character-and-shield-entity) for more info.
+
+    /// @var bool Quantum::BattlePlayerCharacterDataQComponent::StateMovementEnabled
+    /// <summary>
+    /// Whether <b>{Character's}</b> **Movement** is currently enabled or not.
+    /// </summary>
+    ///
+    /// Part of @ref BattlePlayerCharacterDataQComponent-PlayerCharacterState "Player character's current state related data"
+    ///
+    /// See [{Player Character Entities}](#page-concepts-player-character-and-shield-entity) for more info.
+
+    /// @var bool Quantum::BattlePlayerCharacterDataQComponent::StateRotationEnabled
+    /// <summary>
+    /// Whether <b>{Character's}</b> **Rotation** is currently enabled or not.
+    /// </summary>
+    ///
+    /// Part of @ref BattlePlayerCharacterDataQComponent-PlayerCharacterState "Player character's current state related data"
+    ///
+    /// See [{Player Character Entities}](#page-concepts-player-character-and-shield-entity) for more info.
+
+    /// @var FP Quantum::BattlePlayerCharacterDataQComponent::StateDefenceValue
+    /// <summary>
+    /// <b>{Character's}</b> current defence value.
+    /// </summary>
+    ///
+    /// Part of @ref BattlePlayerCharacterDataQComponent-PlayerCharacterState "Player character's current state related data"
+    ///
+    /// See [{Player Character Entities}](#page-concepts-player-character-and-shield-entity) for more info.
+
+    /// @var FrameTimer Quantum::BattlePlayerCharacterDataQComponent::StateStunCooldown
+    /// <summary>
+    /// Timer used for the cooldown on the <b>{Character}</b> being stunned.
+    /// </summary>
+    ///
+    /// Part of @ref BattlePlayerCharacterDataQComponent-PlayerCharacterState "Player character's current state related data"
+    ///
+    /// See [{Player Character Entities}](#page-concepts-player-character-and-shield-entity) for more info.
+
+    /// @var FrameTimer Quantum::BattlePlayerCharacterDataQComponent::StateShieldHitCooldown
+    /// <summary>
+    /// Timer used for the cooldown on the <b>{Shield}</b> getting hit.
+    /// </summary>
+    ///
+    /// Part of @ref BattlePlayerCharacterDataQComponent-PlayerCharacterState "Player character's current state related data"
+    ///
+    /// See [{Player Shield Entities}](#page-concepts-player-character-and-shield-entity) for more info.
+
+    //! @}
+    //  END Player character's current state related data
+
+    //! @anchor BattlePlayerCharacterDataQComponent-PlayerCharacterMovement
+    //! @name Player character's movement related data
+    //! @{
+
+    /// @var bool Quantum::BattlePlayerCharacterDataQComponent::MovementHasTargetPosition
+    /// <summary>
+    /// Whether the <b>{%Player Character}</b> has a **Target Position** set.
+    /// </summary>
+    ///
+    /// Part of @ref BattlePlayerCharacterDataQComponent-PlayerCharacterMovement "Player character's movement related data"
+    ///
+    /// See [{Player Character Entities}](#page-concepts-player-character-and-shield-entity) for more info.
+
+    /// @var FPVector2 Quantum::BattlePlayerCharacterDataQComponent::MovementTargetPosition
+    /// <summary>
+    /// The **Target Position** the <b>{%Player Character}</b> is moving towards.
+    /// </summary>
+    ///
+    /// Part of @ref BattlePlayerCharacterDataQComponent-PlayerCharacterMovement "Player character's movement related data"
+    ///
+    /// See [{Player Character Entities}](#page-concepts-player-character-and-shield-entity) for more info.
+
+    /// @var FP Quantum::BattlePlayerCharacterDataQComponent::MovementRotationBaseRad
+    /// <summary>
+    /// **Base Rotation** value of the <b>{%Player Character}</b> in **radians**. Depends on which side of the play arena the player is on.
+    /// </summary>
+    ///
+    /// Part of @ref BattlePlayerCharacterDataQComponent-PlayerCharacterMovement "Player character's movement related data"
+    ///
+    /// See [{Player Character Entities}](#page-concepts-player-character-and-shield-entity) for more info.
+
+    /// @var FP Quantum::BattlePlayerCharacterDataQComponent::MovementRotationOffsetRad
+    /// <summary>
+    /// **Rotation** value of the <b>{%Player Character}</b> **relative** to @cref{Quantum.BattlePlayerCharacterDataQComponent,MovementRotationBaseRad} in **radians**.
+    /// </summary>
+    ///
+    /// Part of @ref BattlePlayerCharacterDataQComponent-PlayerCharacterMovement "Player character's movement related data"
+    ///
+    /// See [{Player Character Entities}](#page-concepts-player-character-and-shield-entity) for more info.
+
+    /// @var FPVector2 Quantum::BattlePlayerCharacterDataQComponent::MovementPreviousInPlayPosition
+    /// <summary>
+    /// The <b>{Character's}</b> previous position when it was <b>{InPlay}</b>.
+    /// </summary>
+    ///
+    /// Part of @ref BattlePlayerCharacterDataQComponent-PlayerCharacterMovement "Player character's movement related data"
+    ///
+    /// See [{Player Character Entities}](#page-concepts-player-character-and-shield-entity) for more info.  
+    /// See [{InPlay}](#page-concepts-entity-management-registered-entities-playstate) for more info.
+
+    //! @}
+    //  END Player character's movement related data
+
+    //! @anchor BattlePlayerCharacterDataQComponent-PlayerCharacterShieldData
+    //! @name Player character's shield related data
+    //! @{
+
+    /// @var int Quantum::BattlePlayerCharacterDataQComponent::ShieldCount
+    /// <summary>
+    /// The number of <b>{Shields}</b> this <b>{Character}</b> has.
+    /// </summary>
+    ///
+    /// Part of @ref BattlePlayerCharacterDataQComponent-PlayerCharacterShieldData "Player character's shield related data"
+    ///
+    /// See [{Player Character and Shield Entities}](#page-concepts-player-character-and-shield-entity) for more info.
+
+    /// @var EntityRef Quantum::BattlePlayerCharacterDataQComponent::AttachedShieldEntityRef
+    /// <summary>
+    /// Reference to the currently <b>{Attached Shield}</b>, if any <b>{Shield is Attached}</b>.
+    /// </summary>
+    ///
+    /// Part of @ref BattlePlayerCharacterDataQComponent-PlayerCharacterShieldData "Player character's shield related data"
+    ///
+    /// See [{Player Shield Entities}](#page-concepts-player-character-and-shield-entity) for more info.  
+    /// See [{Attached Shield}](#page-concepts-player-character-entity-shield-attach) for more info.
+
+    //! @}
+    //  END Player character's shield related data
+
+    //! @anchor BattlePlayerCharacterDataQComponent-PlayerCharacterAbilities
+    //! @name Ability related data
+    //! @{
+
+    /// @var FrameTimer Quantum::BattlePlayerCharacterDataQComponent::AbilityCooldownSec
+    /// <summary>
+    /// Cooldown for using a <b>{Character's}</b> ability in **seconds**.
+    /// </summary>
+    ///
+    /// Part of @ref BattlePlayerCharacterDataQComponent-PlayerCharacterAbilities "Ability related data"
+    ///
+    /// See [{Player Character Entities}](#page-concepts-player-character-and-shield-entity) for more info.
+
+    /// @var FrameTimer Quantum::BattlePlayerCharacterDataQComponent::AbilityActivateBufferSec
+    /// <summary>
+    /// Buffer after an ability is used in which it will be activated if cooldown ends.
+    /// </summary>
+    ///
+    /// Part of @ref BattlePlayerCharacterDataQComponent-PlayerCharacterAbilities "Ability related data"
+
+    //! @}
+    //  END Ability related data
+
+    //! @anchor BattlePlayerCharacterDataQComponent-Bot
+    //! @name Bot related data
+    //! @{
+
+    /// @var FP Quantum::BattlePlayerCharacterDataQComponent::BotMovementCooldownSec
+    /// <summary>
+    /// Cooldown between bot movements in **seconds**.
+    /// </summary>
+    ///
+    /// Part of @ref BattlePlayerCharacterDataQComponent-Bot "Bot related data"
+
+    /// @var FP Quantum::BattlePlayerCharacterDataQComponent::BotCharacterSwapTimerSec
+    /// <summary>
+    /// Timer between bot <b>{Character}</b> swaps in **seconds**.
+    /// </summary>
+    ///
+    /// Part of @ref BattlePlayerCharacterDataQComponent-Bot "Bot related data"
+    ///
+    /// See [{Player Character Entities}](#page-concepts-player-character-and-shield-entity) for more info.
+
+    //! @}
+    //  END Bot related data
+
+    //! @anchor BattlePlayerCharacterDataQComponent-View
+    //! @name View related data
+    //! @{
+
+    /// @var FPVector2 Quantum::BattlePlayerCharacterDataQComponent::ViewPosition
+    /// <summary>
+    /// Position used by view logic for adjusting the <b>{%Player Character's}</b> view model.
+    /// </summary>
+    ///
+    /// Part of @ref BattlePlayerCharacterDataQComponent-View "View related data"
+    ///
+    /// See [{Player Character Entities}](#page-concepts-player-character-and-shield-entity) for more info.
+
+    /// @var FPVector2 Quantum::BattlePlayerCharacterDataQComponent::ViewMovementVector
+    /// <summary>
+    /// Direction used by view logic for <b>{%Player Character}</b> movement animation.
+    /// </summary>
+    ///
+    /// Part of @ref BattlePlayerCharacterDataQComponent-View "View related data"
+    ///
+    /// See [{Player Character Entities}](#page-concepts-player-character-and-shield-entity) for more info.
+
+    //! @}
+    //  END View related data
+
+    //! @name Quantum Built-in
+    //! @{
+    //!
+    //! @var Int32 Quantum::BattlePlayerCharacterDataQComponent::SIZE
+    //! @var Int32 Quantum::BattlePlayerCharacterDataQComponent::ALIGNMENT
+    //!
+    //! @fn Int32 Quantum::BattlePlayerCharacterDataQComponent::GetHashCode
+    //!
+    //! @fn void Quantum::BattlePlayerCharacterDataQComponent::Serialize
+    //!
+    //! @}
+// }
+
+/// @struct Quantum::BattlePlayerCharacterDataTemplateQComponent
+/// <summary>
+/// Template for **Creating** a <b>{%Player Character Entity}</b>.
+/// </summary>
+///
+/// See [{Player Character Entities}](#page-concepts-player-character-and-shield-entity) for more info.
+///
+/// @bigtext{Generated from @ref BattlePlayerCharacterData.qtn}
+///
+// {
+    /// @var int Quantum::BattlePlayerCharacterDataTemplateQComponent::GridExtendTop
+    /// <summary>
+    /// How many **GridCells** the <b>{Character}</b> extends above the center heart position.
+    /// </summary>
+    ///
+    /// See [{Player Character Entities}](#page-concepts-player-character-and-shield-entity) for more info.
+
+    /// @var int Quantum::BattlePlayerCharacterDataTemplateQComponent::GridExtendBottom
+    /// <summary>
+    /// How many **GridCells** the <b>{Character}</b> extends below the center heart position.
+    /// </summary>
+    ///
+    /// See [{Player Character Entities}](#page-concepts-player-character-and-shield-entity) for more info.
+
+    /// @var BattlePlayerHitboxTemplate Quantum::BattlePlayerCharacterDataTemplateQComponent::Hitbox
+    /// <summary>
+    /// BattlePlayerHitboxTemplate that contains all <b>{Character}</b> colliders.
+    /// </summary>
+    ///
+    /// See [{Player Character Entities}](#page-concepts-player-character-and-shield-entity) for more info.
+
+    /// @var bool Quantum::BattlePlayerCharacterDataTemplateQComponent::DisableMovement
+    /// <summary>
+    /// Whether **Moving** the <b>{Character}</b> is disabled or not.
+    /// </summary>
+    ///
+    /// See [{Player Character Entities}](#page-concepts-player-character-and-shield-entity) for more info.
+
+    /// @var bool Quantum::BattlePlayerCharacterDataTemplateQComponent::DisableRotation
+    /// <summary>
+    /// Whether **Rotating** the <b>{Character}</b> is disabled or not.
+    /// </summary>
+    ///
+    /// See [{Player Character Entities}](#page-concepts-player-character-and-shield-entity) for more info.
+
+    /// @var BattlePlayerSpawnBehaviour Quantum::BattlePlayerCharacterDataTemplateQComponent::SpawnBehaviour
+    /// <summary>
+    /// Which <b>{Spawn Behaviour}</b> this <b>{Character}</b> uses.
+    /// </summary>
+    ///
+    /// See [{Player Character Spawn Behaviour}](#page-concepts-player-character-entity-spawn-behaviour) for more info.  
+    /// See [{Player Character Entities}](#page-concepts-player-character-and-shield-entity) for more info.
+
+    //! @name Quantum Built-in
+    //! @{
+    //!
+    //! @var Int32 Quantum::BattlePlayerCharacterDataTemplateQComponent::SIZE
+    //! @var Int32 Quantum::BattlePlayerCharacterDataTemplateQComponent::ALIGNMENT
+    //!
+    //! @fn Int32 Quantum::BattlePlayerCharacterDataTemplateQComponent::GetHashCode
+    //!
+    //! @fn void Quantum::BattlePlayerCharacterDataTemplateQComponent::ClearPointers
+    //!
+    //! @fn void Quantum::BattlePlayerCharacterDataTemplateQComponent::OnRemoved
+    //!
+    //! @fn void Quantum::BattlePlayerCharacterDataTemplateQComponent::Serialize
+    //!
+    //! @}
+// }
