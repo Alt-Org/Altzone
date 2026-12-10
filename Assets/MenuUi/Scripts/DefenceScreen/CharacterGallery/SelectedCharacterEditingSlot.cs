@@ -15,7 +15,6 @@ namespace MenuUi.Scripts.CharacterGallery
 
         [SerializeField] private BattlePopupSelectedCharacterView _battleView;
         [SerializeField] private Image _emptyBackgroundImage;
-        public BattlePopupSelectedCharacterView BattleView => _battleView;
 
         private Sprite _defaultEmptyBgSprite;
         private Color _defaultEmptyBgColor;
@@ -57,6 +56,12 @@ namespace MenuUi.Scripts.CharacterGallery
         {
             if (_battleView == null) return;
             _battleView.SetInfo(headImage, charId);
+        }
+
+        public void SetEmpty()
+        {
+            if (_battleView == null) return;
+            _battleView.SetEmpty();
         }
     }
 }

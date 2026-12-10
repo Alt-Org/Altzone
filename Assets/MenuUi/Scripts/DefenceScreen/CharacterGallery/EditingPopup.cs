@@ -165,10 +165,7 @@ namespace MenuUi.Scripts.CharacterGallery
             for (int i = 0; i < _selectedCharacterSlots.Length; i++)
             {
                 _selectedCharacterSlots[i].SelectedCharacter = null;
-
-                if (_selectedCharacterSlots[i].BattleView != null)
-                    _selectedCharacterSlots[i].BattleView.SetEmpty();
-
+                _selectedCharacterSlots[i].SetEmpty();
             }
 
             // Going through every character slot in the gallery to see which ones are selected
@@ -304,8 +301,7 @@ namespace MenuUi.Scripts.CharacterGallery
                 targetSlot.SelectedCharacter = null;
 
                 // Clear battle-style visuals when removing old selection
-                if (targetSlot.BattleView != null)
-                    targetSlot.BattleView.SetEmpty();
+                targetSlot.SetEmpty();
 
                 if (_openedFromLoadout)
                 {
@@ -501,8 +497,7 @@ namespace MenuUi.Scripts.CharacterGallery
 
             slot.SelectedCharacter = null;
 
-            if (slot.BattleView != null)
-                slot.BattleView.SetEmpty();
+            slot.SetEmpty();
 
             if (_openedFromLoadout)
             {
