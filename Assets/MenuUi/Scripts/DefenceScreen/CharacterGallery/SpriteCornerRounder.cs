@@ -7,7 +7,7 @@ namespace MenuUi.Scripts.CharacterGallery
     /// </summary>
     public static class SpriteCornerRounder
     {
-        public static Sprite RoundSpriteCorners(Sprite sprite, float radiusRatio = 0.19f)
+        public static Sprite Round(Sprite sprite, float radiusRatio = 0.19f)
         {
             if (sprite == null || sprite.texture == null) return sprite;
 

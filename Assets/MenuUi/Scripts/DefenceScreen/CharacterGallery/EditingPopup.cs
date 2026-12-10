@@ -204,7 +204,7 @@ namespace MenuUi.Scripts.CharacterGallery
                     _emptySlotAltColor,
                     _emptySlotDeepColor
                 );
-                _emptySlotBgSprite = SpriteCornerRounder.RoundSpriteCorners(_emptySlotBgSprite);
+                _emptySlotBgSprite = SpriteCornerRounder.Round(_emptySlotBgSprite);
             }
 
             for (int i = 0; i < _selectedCharacterSlots.Length; i++)
@@ -241,7 +241,7 @@ namespace MenuUi.Scripts.CharacterGallery
             Color bgDeepColor = ClassReference.Instance.GetDeepColor(classType);
 
             bgImage = ThreeColorGradient.GenerateGradient(bgColor, bgAltColor, bgDeepColor);
-            bgImage = SpriteCornerRounder.RoundSpriteCorners(bgImage);
+            bgImage = SpriteCornerRounder.Round(bgImage);
             _classBgSprites.Add(classType, bgImage);
 
             return bgImage;
