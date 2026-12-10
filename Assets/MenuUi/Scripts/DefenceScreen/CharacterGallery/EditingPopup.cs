@@ -216,12 +216,12 @@ namespace MenuUi.Scripts.CharacterGallery
 
         private void UpdateSlotBattleView(SelectedCharacterEditingSlot slot, CharacterID charId)
         {
-            if (slot == null || slot.BattleView == null) return;
+            if (slot == null) return;
 
             var proto = PlayerCharacterPrototypes.GetCharacter(((int)charId).ToString());
             if (proto == null) return;
 
-            slot.BattleView.SetInfo(proto.GalleryHeadImage, charId);
+            slot.SetInfo(proto.GalleryHeadImage, charId);
 
             if (_gradientOverride)
             {

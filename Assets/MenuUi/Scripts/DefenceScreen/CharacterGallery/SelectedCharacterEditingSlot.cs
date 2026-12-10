@@ -1,3 +1,4 @@
+using Altzone.Scripts.Model.Poco.Game;
 using MenuUi.Scripts.Lobby.SelectedCharacters;
 using UnityEngine;
 using UnityEngine.UI;
@@ -50,6 +51,12 @@ namespace MenuUi.Scripts.CharacterGallery
         {
             if (_battleView == null) return;
             _battleView.GradientOverride(bgImage);
+        }
+
+        public void SetInfo(Sprite headImage, CharacterID charId)
+        {
+            if (_battleView == null) return;
+            _battleView.SetInfo(headImage, charId);
         }
     }
 }
