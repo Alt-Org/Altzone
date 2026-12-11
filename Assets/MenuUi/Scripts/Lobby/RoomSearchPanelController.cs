@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Altzone.Scripts.Lobby;
 using Altzone.Scripts.Lobby.Wrappers;
+using Altzone.Scripts.MQTT;
 using Photon.Client.StructWrapping;
 using TMPro;
 using UnityEngine;
@@ -18,12 +19,14 @@ namespace MenuUi.Scripts.Lobby.InLobby
         [SerializeField] private Transform _content;
         [SerializeField] private TextMeshProUGUI _noRoomText;
         private List<LobbyRoomInfo> _roomsData;
+        private List<MatchmakingRoomResponse> _serverRoomsData;
         private Action<string> _onJoinRoom;
 
         public List<LobbyRoomInfo> RoomsData {
             set
             {
                 _roomsData = value;
+                _serverRoomsData = null;
                 if (_roomsData != null)
                 {
                     if(gameObject.activeSelf)
@@ -32,9 +35,19 @@ namespace MenuUi.Scripts.Lobby.InLobby
             }
         }
 
+        public List<MatchmakingRoomResponse> ServerRoomsData
+        {
+            set
+            {
+                _serverRoomsData = value;
+                _roomsData = null;
+                if (_serverRoomsData != null && gameObject.activeSelf) UpdatePanelContent();
+            }
+        }
+
         private void OnEnable()
         {
-            if(_roomsData != null) UpdatePanelContent();
+            if (_roomsData != null || _serverRoomsData != null) UpdatePanelContent();
         }
 
         public void SetOnJoinRoom(Action<string> onJoinRoom)
@@ -50,6 +63,33 @@ namespace MenuUi.Scripts.Lobby.InLobby
             ResetPanel(_content);
 
             if (!_noRoomText.gameObject.activeSelf) _noRoomText.gameObject.SetActive(true);
+            if (_serverRoomsData != null)
+            {
+                bool alternateServerColour = false;
+                foreach (MatchmakingRoomResponse room in _serverRoomsData)
+                {
+                    if (room == null || room.matchType != MatchType.CUSTOM) continue;
+                    GameObject buttonObject = Instantiate(_slotPrefab, _content);
+                    RoomSlot roomSlot = buttonObject.GetComponent<RoomSlot>();
+                    if (roomSlot == null) continue;
+
+                    roomSlot.SetServerInfo(room, alternateServerColour);
+                    Button button = roomSlot.JoinButton;
+                    bool hasReplaceableBot = room.bots != null && room.bots.Count > 0;
+                    bool canJoin = room.status == InviteStatus.OPEN || (room.status == InviteStatus.READY && hasReplaceableBot);
+                    if (button != null)
+                    {
+                        button.interactable = canJoin;
+                        button.onClick.RemoveAllListeners();
+                        if (canJoin) button.onClick.AddListener(() => _onJoinRoom?.Invoke(room.id));
+                    }
+                    alternateServerColour = !alternateServerColour;
+                }
+
+                _noRoomText.gameObject.SetActive(_content.childCount == 0);
+                return;
+            }
+
             bool i = false;
             foreach(LobbyRoomInfo roomInfo in _roomsData)
             {
@@ -70,7 +110,7 @@ namespace MenuUi.Scripts.Lobby.InLobby
 
         private void UpdateButton(RoomSlot slot, LobbyRoomInfo room, bool alternativeStyle, Action<string> onJoinRoom)
         {
-            Button button = slot.transform.GetComponentInChildren<Button>();
+            Button button = slot.JoinButton;
 
             button.onClick.RemoveAllListeners();
             button.interactable = room.IsOpen;

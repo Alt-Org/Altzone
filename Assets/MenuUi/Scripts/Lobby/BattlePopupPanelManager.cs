@@ -32,7 +32,7 @@ public class BattlePopupPanelManager : MonoBehaviour
     {
         LobbyManager.OnMatchmakingRoomEntered += SwitchToMatchmakingPanel;
         SignalBus.OnCustomRoomSettingsRequested += OpenCustomRoomSettings;
-        InRoomController.OnLeaveRoom += ReturnToMain;
+        CustomRoomController.OnLeaveRoom += ReturnToMain;
         CharacterConfirmPanelHandler.OnLockCharacters += SwitchRoom;
         WireMainPanelButtons();
         WireCreateRoomButtons();
@@ -42,7 +42,7 @@ public class BattlePopupPanelManager : MonoBehaviour
     {
         LobbyManager.OnMatchmakingRoomEntered -= SwitchToMatchmakingPanel;
         SignalBus.OnCustomRoomSettingsRequested -= OpenCustomRoomSettings;
-        InRoomController.OnLeaveRoom -= ReturnToMain;
+        CustomRoomController.OnLeaveRoom -= ReturnToMain;
         CharacterConfirmPanelHandler.OnLockCharacters -= SwitchRoom;
     }
 
@@ -57,17 +57,8 @@ public class BattlePopupPanelManager : MonoBehaviour
     {
         ClosePanels();
 
-        // If we're already in a matchmaking or queue room, prefer showing the matchmaking panel
-        bool inMatchmakingOrQueue = false;
-        try
-        {
-            if (PhotonRealtimeClient.InMatchmakingRoom) inMatchmakingOrQueue = true;
-            var curr = PhotonRealtimeClient.LobbyCurrentRoom;
-            if (curr != null && curr.GetCustomProperty<bool>(PhotonBattleRoom.IsQueueKey)) inMatchmakingOrQueue = true;
-        }
-        catch { }
-
-        bool isLeader = PhotonRealtimeClient.LocalLobbyPlayer != null && PhotonRealtimeClient.LocalLobbyPlayer.IsMasterClient;
+        bool inMatchmaking = LobbyManager.IsServerMatchmakingActive;
+        bool isLeader = LobbyManager.IsLocalServerMatchmakingOwner;
 
         string currRoomName = "<none>";
         try
@@ -77,33 +68,23 @@ public class BattlePopupPanelManager : MonoBehaviour
         }
         catch { }
 
-        Debug.Log($"BattlePopupPanelManager.SwitchRoom: gameType={gameType}, inMatchmakingOrQueue={inMatchmakingOrQueue}, currRoom={currRoomName}, isLeader={isLeader}");
+        Debug.Log($"BattlePopupPanelManager.SwitchRoom: gameType={gameType}, inMatchmaking={inMatchmaking}, currRoom={currRoomName}, isLeader={isLeader}");
 
         switch (gameType)
         {
             case MatchmakingType.Custom:
-                // If already in a room, prefer showing the correct custom waiting room based on room's custom game mode
-                if (PhotonRealtimeClient.InRoom)
+                if (LobbyManager.IsServerCustomMatchmakingActive)
                 {
-                    try
-                    {
-                        int mode = PhotonRealtimeClient.LobbyCurrentRoom.GetCustomProperty(PhotonBattleRoom.GameTypeKey, (int)GameType.BattlePingPong);
-                        SwitchCustomRoom((GameType)mode);
-                    }
-                    catch
-                    {
-                        ShowMainPanel();
-                    }
+                    _custom2v2WaitingRoom.SetActive(true);
+                    _topPanel.SetActive(false);
+                    return;
                 }
-                else
-                {
-                    ShowMainPanel();
-                }
+                ShowMainPanel();
                 break;
             case MatchmakingType.FriendLobby:
             case MatchmakingType.Clan2v2:
             case MatchmakingType.Random2v2:
-                if (inMatchmakingOrQueue)
+                if (inMatchmaking)
                 {
                     SwitchToMatchmakingPanel(isLeader);
                 }
@@ -127,17 +108,9 @@ public class BattlePopupPanelManager : MonoBehaviour
     private IEnumerator DelayedMatchCheckCoroutine(bool isLeader)
     {
         yield return new WaitForSeconds(0.15f);
-        bool inMatchmakingOrQueue = false;
-        try
+        if (LobbyManager.IsServerMatchmakingActive)
         {
-            if (PhotonRealtimeClient.InMatchmakingRoom) inMatchmakingOrQueue = true;
-            var curr = PhotonRealtimeClient.LobbyCurrentRoom;
-            if (curr != null && curr.GetCustomProperty<bool>(PhotonBattleRoom.IsQueueKey)) inMatchmakingOrQueue = true;
-        }
-        catch { }
-
-        if (inMatchmakingOrQueue)
-        {
+            isLeader = LobbyManager.IsLocalServerMatchmakingOwner;
             Debug.Log($"BattlePopupPanelManager.DelayedMatchCheckCoroutine: switching to matchmaking panel, isLeader={isLeader}");
             SwitchToMatchmakingPanel(isLeader);
         }
@@ -236,24 +209,16 @@ public class BattlePopupPanelManager : MonoBehaviour
         return null;
     }
 
-    private void SwitchCustomRoom(GameType mode)
-    {
-        switch (mode)
-        {
-            case GameType.BattlePingPong:
-            case GameType.BattleFlipperGame:
-                _custom2v2WaitingRoom.SetActive(true);
-                _topPanel.SetActive(false);
-                break;
-            default:
-                ShowMainPanel();
-                break;
-        }
-    }
-
     public void SwitchToMatchmakingPanel(bool isLeader)
     {
         Debug.Log($"BattlePopupPanelManager.SwitchToMatchmakingPanel: isLeader={isLeader}");
+        if (LobbyManager.IsServerCustomMatchmakingActive)
+        {
+            ClosePanels();
+            _custom2v2WaitingRoom.SetActive(true);
+            _topPanel.SetActive(false);
+            return;
+        }
         ClosePanels();
         _matchmakingPanel.SetCancelButton(isLeader);
         _matchmakingPanel.gameObject.SetActive(true);

@@ -69,7 +69,7 @@ TextureImporter:
   platformSettings:
   - serializedVersion: 3
     buildTarget: DefaultTexturePlatform
-    maxTextureSize: 1024
+    maxTextureSize: 4096
     resizeAlgorithm: 1
     textureFormat: -1
     textureCompression: 1
@@ -165,8 +165,8 @@ TextureImporter:
       name: FurnitureOcdOvenMeLa_0
       rect:
         serializedVersion: 2
-        x: 161
-        y: 34
+        x: 199
+        y: 1959
         width: 564
         height: 811
       alignment: 9
@@ -186,8 +186,8 @@ TextureImporter:
       name: FurnitureOcdOvenMeLa_1
       rect:
         serializedVersion: 2
-        x: 1187
-        y: 34
+        x: 207
+        y: 1058
         width: 552
         height: 817
       alignment: 9
@@ -199,6 +199,27 @@ TextureImporter:
       bones: []
       spriteID: 35f746b33151b934f8c7f0c925ef902f
       internalID: 2062720461
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FurnitureOcdOvenMeLa_2
+      rect:
+        serializedVersion: 2
+        x: 212
+        y: 113
+        width: 552
+        height: 817
+      alignment: 9
+      pivot: {x: 0.325, y: 0.025}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 22c903edfe3dc19489a7edb71d9818cf
+      internalID: 1614715108
       vertices: []
       indices: 
       edges: []
@@ -216,6 +237,7 @@ TextureImporter:
     nameFileIdTable:
       FurnitureOcdOvenMeLa_0: -606628435
       FurnitureOcdOvenMeLa_1: 2062720461
+      FurnitureOcdOvenMeLa_2: 1614715108
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

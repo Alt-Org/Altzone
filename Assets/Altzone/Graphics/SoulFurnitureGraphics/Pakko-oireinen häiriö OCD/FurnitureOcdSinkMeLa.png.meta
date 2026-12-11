@@ -69,7 +69,7 @@ TextureImporter:
   platformSettings:
   - serializedVersion: 3
     buildTarget: DefaultTexturePlatform
-    maxTextureSize: 1024
+    maxTextureSize: 4096
     resizeAlgorithm: 1
     textureFormat: -1
     textureCompression: 1
@@ -165,12 +165,12 @@ TextureImporter:
       name: FurnitureOcdSinkMeLa_0
       rect:
         serializedVersion: 2
-        x: 195
-        y: 27
-        width: 479
+        x: 94
+        y: 1745
+        width: 485
         height: 768
       alignment: 9
-      pivot: {x: 0.5, y: 0.035}
+      pivot: {x: 0.5, y: 0.115}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
@@ -186,12 +186,12 @@ TextureImporter:
       name: FurnitureOcdSinkMeLa_1
       rect:
         serializedVersion: 2
-        x: 963
-        y: 27
-        width: 442
-        height: 766
+        x: 79
+        y: 44
+        width: 447
+        height: 775
       alignment: 9
-      pivot: {x: 0.5, y: 0.02}
+      pivot: {x: 0.3025, y: 0.18}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
@@ -199,6 +199,27 @@ TextureImporter:
       bones: []
       spriteID: 58e0a7eebdbfd0946b66b8c85387525b
       internalID: 1075809825
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FurnitureOcdSinkMeLa_2
+      rect:
+        serializedVersion: 2
+        x: 146
+        y: 891
+        width: 447
+        height: 775
+      alignment: 9
+      pivot: {x: 0.7025, y: 0.165}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: df53762ba0c68334aabf06fc81f8561c
+      internalID: -2081635871
       vertices: []
       indices: 
       edges: []
@@ -216,6 +237,7 @@ TextureImporter:
     nameFileIdTable:
       FurnitureOcdSinkMeLa_0: -957048159
       FurnitureOcdSinkMeLa_1: 1075809825
+      FurnitureOcdSinkMeLa_2: -2081635871
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

@@ -338,6 +338,7 @@ MonoBehaviour:
   _roomPlayerCount: {fileID: 8767638111158360799}
   _openStatusLockImage: {fileID: 2949993932622736737}
   _backgroundImage: {fileID: 9199728215077262526}
+  _joinButton: {fileID: 4786784745178373850}
   _mainColour: {r: 1, g: 0.6313726, b: 0, a: 1}
   _alternativeColour: {r: 0.7725491, g: 0.7725491, b: 0.7725491, a: 1}
   _lockedSprite: {fileID: 21300000, guid: 5fefa1145a7743b4998c56f6626d87be, type: 3}
@@ -749,6 +750,18 @@ RectTransform:
     type: 3}
   m_PrefabInstance: {fileID: 8553383377722921742}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &4786784745178373850 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 3809389426077486548, guid: 0cecd4c09312a86458e040444e8a8283,
+    type: 3}
+  m_PrefabInstance: {fileID: 8553383377722921742}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!114 &8767638111158360799 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 1089678377429928401, guid: 0cecd4c09312a86458e040444e8a8283,

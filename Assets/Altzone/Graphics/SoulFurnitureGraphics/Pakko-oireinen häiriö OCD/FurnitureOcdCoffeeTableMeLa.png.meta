@@ -69,7 +69,7 @@ TextureImporter:
   platformSettings:
   - serializedVersion: 3
     buildTarget: DefaultTexturePlatform
-    maxTextureSize: 1024
+    maxTextureSize: 4096
     resizeAlgorithm: 1
     textureFormat: -1
     textureCompression: 1
@@ -165,12 +165,12 @@ TextureImporter:
       name: FurnitureOcdCoffeeTableMeLa_0
       rect:
         serializedVersion: 2
-        x: 198
-        y: 29
+        x: 92
+        y: 1850
         width: 919
         height: 839
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.5, y: 0.08}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
@@ -186,12 +186,12 @@ TextureImporter:
       name: FurnitureOcdCoffeeTableMeLa_1
       rect:
         serializedVersion: 2
-        x: 1440
-        y: 29
+        x: 152
+        y: 1018
         width: 760
-        height: 766
+        height: 770
       alignment: 9
-      pivot: {x: 0.6, y: 0}
+      pivot: {x: 0.4, y: 0.075}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
@@ -199,6 +199,27 @@ TextureImporter:
       bones: []
       spriteID: 6abb74ebe142d934091bd2c33af8740d
       internalID: -1548538365
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FurnitureOcdCoffeeTableMeLa_2
+      rect:
+        serializedVersion: 2
+        x: 140
+        y: 137
+        width: 760
+        height: 770
+      alignment: 9
+      pivot: {x: 0.6, y: 0.075}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 217622e064803d446843c1bbffbceb78
+      internalID: -66542067
       vertices: []
       indices: 
       edges: []
@@ -216,6 +237,7 @@ TextureImporter:
     nameFileIdTable:
       FurnitureOcdCoffeeTableMeLa_0: -520003675
       FurnitureOcdCoffeeTableMeLa_1: -1548538365
+      FurnitureOcdCoffeeTableMeLa_2: -66542067
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
