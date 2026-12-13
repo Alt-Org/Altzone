@@ -12,8 +12,6 @@ namespace MenuUI.Scripts.SoulHome
         public int column;
         public FurnitureGrid furnitureGrid;
         [SerializeField] private RoomData _roomData;
-        public float maxDepthScale;
-        public float maxRow;
         public float height;
         public float width;
         private Furniture furniture;
@@ -76,35 +74,29 @@ namespace MenuUI.Scripts.SoulHome
         public RoomData RoomData { get => _roomData;}
         // The room id is only known when the room is loaded, so it's read from the room instead of being stored in the slot.
         public int roomId => _roomData != null && _roomData.RoomInfo != null ? _roomData.RoomInfo.Id : -1;
+        // The same for every slot of a surface, so they're read from the room instead of being stored in every slot.
+        public float maxDepthScale => _roomData.SlotMaxGrowthPercentage;
+        public float maxRow => _roomData.GetMaxRow(furnitureGrid);
 
         /// <summary>
         /// Sets up the slot when it's generated. colliderPoints is the slot's area in its own local space,
         /// neighbouring slots share their edges so the slots together have smooth edges.
         /// </summary>
-        public void InitializeSlot(RoomData room, int row, int column, FurnitureGrid furnitureGrid, float scale, float maxRow, float width, float height, Vector2[] colliderPoints)
+        public void InitializeSlot(RoomData room, int row, int column, FurnitureGrid furnitureGrid, float width, float height, Vector2[] colliderPoints)
         {
             this.row = row;
             this.column = column;
             this.furnitureGrid = furnitureGrid;
             _roomData = room;
-            maxDepthScale = scale;
-            this.maxRow = maxRow;
             this.width = width;
             this.height = height;
-
-            PolygonCollider2D slotCollider = GetComponent<PolygonCollider2D>();
-            slotCollider.pathCount = 1;
-            slotCollider.SetPath(0, colliderPoints);
-            slotCollider.offset = Vector2.zero;
-            slotCollider.enabled = true;
+            // The slot prefab's collider is already enabled with one path and no offset, only the shape is set here.
+            GetComponent<PolygonCollider2D>().SetPath(0, colliderPoints);
         }
 
         public void SetValidity(bool validity)
         {
             if (_validityRenderer == null) CreateValidityHighlight();
-
-            // Set here because the room id isn't known when the slot is generated.
-            _validityRenderer.sortingOrder = roomId * 1000 + 901;
             System.Array.Fill(_validityColors, validity ? s_validColor : s_invalidColor);
             _validityMesh.colors = _validityColors;
             _validityRenderer.gameObject.SetActive(true);
@@ -137,6 +129,8 @@ namespace MenuUI.Scripts.SoulHome
             _validityRenderer.sharedMaterial = _validityMaterial;
             _validityRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             _validityRenderer.receiveShadows = false;
+            // Set here because the room id isn't known when the slot is generated.
+            _validityRenderer.sortingOrder = roomId * 1000 + 901;
         }
 
         private void OnDestroy()

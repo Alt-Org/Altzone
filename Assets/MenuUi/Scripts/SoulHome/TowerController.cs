@@ -39,10 +39,6 @@ namespace MenuUI.Scripts.SoulHome
         [Tooltip("Rooms kept awake above and below the ones the camera sees. Characters in the other rooms are put to sleep."), SerializeField]
         private int _awakeRoomMargin = 1;
 
-        private readonly List<RoomData> _sleepRooms = new();
-        private readonly List<Bounds> _sleepRoomBounds = new();
-        private bool _sleepRoomsCached = false;
-
         private Bounds _roomBounds;
 
         private List<GameObject> _changedFurnitureList = new();
@@ -294,56 +290,39 @@ namespace MenuUI.Scripts.SoulHome
             if (_selectedFurniture != null && _mainScreen.HoverButtons.activeSelf) UpdateHoverButtons();
         }
 
-        // Puts the rooms outside the camera view (plus a margin) to sleep, see RoomData.Sleeping,
-        // and keeps creating the rooms that don't exist yet, see SoulHomeLoad.UpdateRoomLoading.
+        // Puts the rooms outside the camera view (plus a margin) to sleep, see RoomData.Sleeping.
         private void UpdateRoomsAroundView()
         {
             // The rooms are destroyed and created again while Soulhome reloads.
-            if (!_loadScript.LoadFinished)
-            {
-                _sleepRooms.Clear();
-                _sleepRoomBounds.Clear();
-                _sleepRoomsCached = false;
-                return;
-            }
-            // A reload can also happen while this is disabled, which leaves destroyed rooms in the cache.
-            // The count changes when a room is created.
-            if (!_sleepRoomsCached || _sleepRooms.Count != _loadScript.LoadedRoomCount
-                || (_sleepRooms.Count > 0 && _sleepRooms[0] == null)) CacheSleepRooms();
+            if (!_loadScript.LoadFinished || !TryGetViewYRange(out float viewMin, out float viewMax)) return;
 
-            float distance = Mathf.Abs(_camera.transform.position.z);
-            float viewBottom = _camera.ViewportToWorldPoint(new Vector3(0, 0, distance)).y;
-            float viewTop = _camera.ViewportToWorldPoint(new Vector3(1, 1, distance)).y;
-            float viewMin = Mathf.Min(viewBottom, viewTop);
-            float viewMax = Mathf.Max(viewBottom, viewTop);
             float roomHeight = _roomBounds.size.y;
             float awakeMin = viewMin - roomHeight * _awakeRoomMargin;
             float awakeMax = viewMax + roomHeight * _awakeRoomMargin;
 
-            for (int i = 0; i < _sleepRooms.Count; i++)
+            IReadOnlyList<RoomData> rooms = _loadScript.LoadedRooms;
+            for (int i = 0; i < rooms.Count; i++)
             {
-                Bounds bounds = _sleepRoomBounds[i];
-                _sleepRooms[i].Sleeping = bounds.max.y < awakeMin || bounds.min.y > awakeMax;
+                if (rooms[i] == null) continue; // Not created yet.
+                _loadScript.GetRoomRange(i, out float bottom, out float top);
+                rooms[i].Sleeping = top < awakeMin || bottom > awakeMax;
             }
-
-            // Done after the sleep update, so a new room is cached on the next frame, after its characters have run Start.
-            _loadScript.UpdateRoomLoading(viewMin, viewMax);
         }
 
-        // The rooms don't move after loading, so their bounds are read only once.
-        private void CacheSleepRooms()
+        /// <summary>
+        /// The world Y range the tower camera sees. False until the camera has been placed after the soulhome loads.
+        /// </summary>
+        public bool TryGetViewYRange(out float min, out float max)
         {
-            _sleepRooms.Clear();
-            _sleepRoomBounds.Clear();
-            Physics2D.SyncTransforms(); //Collider2D.bounds lags behind until physics syncs the transform.
-            foreach (Transform roomPosition in _rooms.transform)
-            {
-                if (roomPosition.childCount == 0) continue;
-                Transform room = roomPosition.GetChild(0);
-                _sleepRooms.Add(room.GetComponent<RoomData>());
-                _sleepRoomBounds.Add(room.GetComponent<BoxCollider2D>().bounds);
-            }
-            _sleepRoomsCached = true;
+            min = max = 0;
+            if (!_startFinished || _camera == null) return false;
+
+            float distance = Mathf.Abs(_camera.transform.position.z);
+            float bottom = _camera.ViewportToWorldPoint(new Vector3(0, 0, distance)).y;
+            float top = _camera.ViewportToWorldPoint(new Vector3(1, 1, distance)).y;
+            min = Mathf.Min(bottom, top);
+            max = Mathf.Max(bottom, top);
+            return true;
         }
 
         // Places the hover buttons around the selected furniture's collider

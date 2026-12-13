@@ -67,9 +67,18 @@ namespace MenuUI.Scripts.SoulHome
         private string _rHandLabel;
 
         private bool _sleeping = false;
-        private RoomData _pendingRoom;
-        private Vector2Int _pendingTarget;
+        // Set in Start. Waking up before it would start the idle before the character is set up, see Sleeping.
+        private bool _started = false;
+
+        private RoomData _moveRoom; // The room the character is changing to, null when it stays in its room or has already climbed.
+        private Vector2Int _moveTarget; // Where the whole move ends, in _moveRoom if that is set.
+        // A sleeping character stays where the stage started and finishes the stage at the end time.
+        private float _stageStartTime;
+        private float _stageEndTime;
+        private float _disabledTime;
+
         private GridNode[,] _grid => _roomData.Grid;
+        // Where the character is, or where the current walk ends.
         private Vector2Int _currentGridPosition;
         private int _gridWidth => _roomData.Grid.GetLength(0);
         private int _gridHeight => _roomData.Grid.GetLength(1);
@@ -80,36 +89,49 @@ namespace MenuUI.Scripts.SoulHome
 
         public AvatarStatus Status { get; private set; } = AvatarStatus.Idle;
         public float NextDecisionTime { get; private set; }
+        private bool IsMoving => Status is AvatarStatus.Wander or AvatarStatus.ClimbLadder;
 
         /// <summary>
-        /// Set by RoomData.Sleeping
-        /// The rig with the animator and sprites is turned off, but this object stays active so Update keeps making decisions,
-        /// which a sleeping character finishes instantly.
+        /// The rig with the animator and sprites is turned off, but this object stays active and the character keeps idling
+        /// and moving the same way as when it's awake. Its moves are only timed, the path is calculated if it wakes up during one.
         /// </summary>
         public bool Sleeping
         {
             get => _sleeping;
-            set
+            private set
             {
                 if (_sleeping == value) return;
                 _sleeping = value;
                 if (value)
                 {
-                    // A room change cut off mid-climb keeps _pendingRoom, the next decision finishes it.
                     StopAllCoroutines();
-                    Status = AvatarStatus.Idle;
+                    if (Status is AvatarStatus.Interact) StartIdle();
+                    else if (IsMoving) StartStageTimer(); // The rest of the stage, from where the character is now.
                     _animator.gameObject.SetActive(false);
                 }
                 else
                 {
                     _animator.gameObject.SetActive(true);
-                    WakeUp();
+                    // A character spawned this frame hasn't run Start yet, Start begins its idle itself.
+                    // While the Soulhome window is closed, OnEnable wakes it up instead.
+                    if (_started && isActiveAndEnabled) WakeUp();
                 }
             }
         }
 
+        /// <summary>
+        /// Sleeps or wakes up with the room, see <see cref="RoomData.Sleeping"/>.
+        /// On a ladder the character is awake if either of the rooms is, so it's seen climbing in and out of the awake rooms.
+        /// </summary>
+        public void UpdateSleeping()
+        {
+            bool climbing = Status is AvatarStatus.ClimbLadder;
+            Sleeping = _roomData.Sleeping && (!climbing || _moveRoom.Sleeping);
+        }
+
         void Start()
         {
+            _started = true;
             //_animator.keepAnimatorStateOnDisable = true;
             _animator.writeDefaultValuesOnDisable = true;
 
@@ -127,17 +149,41 @@ namespace MenuUI.Scripts.SoulHome
             _lHandLabel = _lHandResolver.GetLabel();
             _rHandLabel = _rHandResolver.GetLabel();
             _validatedInteractAnimation = ValidateAnimations(_interactAnimation);
-            StartIdle();
+            PlayIdle();
         }
         private void Update()
         {
-            if (hasInitialized && Time.time >= NextDecisionTime) Decide();
+            if (!hasInitialized) return;
+
+            // The room being climbed to doesn't tell this character when it goes to sleep or wakes up.
+            if (Status is AvatarStatus.ClimbLadder) UpdateSleeping();
+
+            if (IsMoving)
+            {
+                // MoveRoutine does this for the characters that are awake.
+                if (_sleeping && Time.time >= _stageEndTime) FinishStage();
+            }
+            else if (Status is AvatarStatus.Idle && Time.time >= NextDecisionTime) Decide();
         }
 
         // Also called when the Soulhome window is opened again.
         private void OnEnable()
         {
-            if (!hasInitialized || _sleeping) return;
+            if (!hasInitialized) return;
+
+            // Nothing happened while the window was closed, so the characters continue from where they were.
+            float closedTime = Time.time - _disabledTime;
+            NextDecisionTime += closedTime;
+            _stageStartTime += closedTime;
+            _stageEndTime += closedTime;
+
+            if (!_sleeping) StartCoroutine(WakeUpNextFrame());
+        }
+
+        // The animator is in a child object, which may not be enabled yet in OnEnable and wouldn't play anything.
+        private IEnumerator WakeUpNextFrame()
+        {
+            yield return null;
             WakeUp();
         }
 
@@ -149,13 +195,14 @@ namespace MenuUI.Scripts.SoulHome
                 _roomData.UpdateGrid();
             }
 
-            Status = AvatarStatus.Idle;
-            // Woke up before a room change cut off mid-climb was finished, so it stays at the ladder of this room.
-            _pendingRoom = null;
+            if (IsMoving)
+            {
+                StartCoroutine(MoveRoutine());
+                return;
+            }
 
-            transform.position = GridToWorld(_currentGridPosition);
             UpdateSortingOrder(_currentGridPosition.y);
-            StartIdle();
+            PlayIdle();
         }
 
         /// <summary>Called by <see cref="SoulHomeLoad"/> right after the character is created.</summary>
@@ -176,7 +223,7 @@ namespace MenuUI.Scripts.SoulHome
             if (!transform.parent.CompareTag("Room")) return;
             SetRoom(transform.parent.GetComponent<RoomData>());
             SetAvatar(_roomData);
-            Sleeping = _roomData.Sleeping;
+            UpdateSleeping();
             hasInitialized = true;
             // The first decisions are spread over the whole interval so the characters don't all decide at once.
             NextDecisionTime = Time.time + Random.Range(0f, _maxDecisionTime);
@@ -185,7 +232,10 @@ namespace MenuUI.Scripts.SoulHome
         private void OnDisable()
         {
             StopAllCoroutines();
-            Status = AvatarStatus.Idle;
+            _disabledTime = Time.time;
+            if (Status is AvatarStatus.Interact) SetIdle();
+            // An awake character has already moved to where it is, so the stage continues from there.
+            if (!_sleeping) _stageStartTime = Time.time;
         }
 
         private void OnDestroy()
@@ -208,17 +258,7 @@ namespace MenuUI.Scripts.SoulHome
         public void Decide()
         {
             NextDecisionTime = Time.time + Random.Range(_minDecisionTime, _maxDecisionTime);
-            if (!hasInitialized) return;
-
-            // Finish the room change that was cut off mid-climb before anything else
-            if (_pendingRoom != null && _sleeping)
-            {
-                RoomData pendingRoom = _pendingRoom;
-                _pendingRoom = null;
-                MoveOffScreen(pendingRoom, _pendingTarget);
-                return;
-            }
-            if (Status != AvatarStatus.Idle) return;
+            if (!hasInitialized || Status != AvatarStatus.Idle) return;
 
             float roll = Random.Range(0f, _stayWeight + _walkWeight + _changeRoomWeight);
             if (roll < _stayWeight) return;
@@ -230,28 +270,64 @@ namespace MenuUI.Scripts.SoulHome
             if (slots.Count == 0 && targetRoom == _roomData) return;
             Vector2Int target = slots.Count > 0 ? slots[Random.Range(0, slots.Count)] : LadderGridPosition;
 
-            if (_sleeping) MoveOffScreen(targetRoom, target);
-            else StartMove(targetRoom, target);
+            StartMove(targetRoom, target);
         }
 
         private void StartMove(RoomData targetRoom, Vector2Int target)
         {
             bool changeRoom = targetRoom != _roomData;
-            // A room change walks to the ladder first and continues to the target after climbing.
-            if (!SetPath(changeRoom ? LadderGridPosition : target)) return;
+            _moveRoom = changeRoom ? targetRoom : null;
+            _moveTarget = target;
 
-            Status = AvatarStatus.Wander;
-            StartCoroutine(MoveRoutine(changeRoom ? targetRoom : null, target));
+            // A room change walks to the ladder first and continues to the target after climbing.
+            StartStage(AvatarStatus.Wander, changeRoom ? LadderGridPosition : target);
+            if (!_sleeping) StartCoroutine(MoveRoutine());
         }
 
-        // Sleeping characters don't walk, they jump straight to where the move would end.
-        private void MoveOffScreen(RoomData room, Vector2Int target)
+        private void StartStage(AvatarStatus status, Vector2Int gridTarget)
         {
-            SetRoom(room);
-            _currentGridPosition = target;
-            transform.position = GridToWorld(target);
-            // Moving into a room that's awake wakes the character up there.
-            Sleeping = room.Sleeping;
+            Status = status;
+            _currentGridPosition = gridTarget;
+            StartStageTimer();
+        }
+
+        // Times the stage as a straight line at the normal speed, which is close enough when nobody sees it.
+        // Going around furniture only makes the real path longer, so a character that wakes up always has some of it left.
+        private void StartStageTimer()
+        {
+            _stageStartTime = Time.time;
+            _stageEndTime = _stageStartTime + Vector2.Distance(transform.position, StageDestination) / _speed;
+        }
+
+        private Vector2 StageDestination => Status is AvatarStatus.ClimbLadder
+            ? GridToWorld(_moveRoom, LadderGridPosition)
+            : GridToWorld(_roomData, _currentGridPosition);
+
+        // How far the character has gone since the stage started. Only more than zero when it wakes up in the middle of the stage.
+        private float StageProgress => (Time.time - _stageStartTime) * _speed;
+
+        // Moves the character to the end of the stage and starts the next one, or the idle if the whole move is done.
+        // Called by MoveRoutine, or by Update when sleeping.
+        private void FinishStage()
+        {
+            transform.position = StageDestination;
+
+            if (Status is AvatarStatus.ClimbLadder)
+            {
+                SetRoom(_moveRoom);
+                _moveRoom = null;
+                StartStage(AvatarStatus.Wander, _moveTarget);
+                UpdateSortingOrder(LadderGridPosition.y);
+            }
+            else
+            {
+                UpdateSortingOrder(_currentGridPosition.y);
+                if (_moveRoom != null) StartStage(AvatarStatus.ClimbLadder, LadderGridPosition);
+                else StartIdle();
+            }
+
+            // The character may have moved between a sleeping and an awake room.
+            UpdateSleeping();
         }
 
         private void SetRoom(RoomData room)
@@ -264,40 +340,58 @@ namespace MenuUI.Scripts.SoulHome
         private bool SetPath(Vector2Int target)
         {
             //Stopwatch stopwatch = Stopwatch.StartNew();
-            List<GridNode> nodePath = FindPath(_currentGridPosition, target);
+            List<GridNode> nodePath = FindPath(WorldToGrid(transform.position), target);
             if (nodePath == null) return false;
 
             _rawPath = GetTravelPoints(nodePath);
             _smoothPath = SmoothPath(_rawPath);
             _travelPoints = _smoothPath;
             //_travelPoints = GetTravelPoints(nodePath);
-            _currentGridPosition = target;
             //stopwatch.Stop();
             //UnityEngine.Debug.Log($"calculating path took {stopwatch.Elapsed.TotalMilliseconds} milliseconds");
             return true;
         }
 
-        // The path to the first target is already set. targetRoom is null when staying in the same room.
-        private IEnumerator MoveRoutine(RoomData targetRoom, Vector2Int target)
+        // Goes through the rest of the move, starting from the current stage.
+        private IEnumerator MoveRoutine()
         {
-            yield return FollowPath();
-
-            if (targetRoom != null)
+            while (IsMoving)
             {
-                yield return ClimbLadder(targetRoom, target);
-                // Climbed into a room that's sleeping off-screen, sleep with it at the target. WakeUp continues from there.
-                if (_roomData.Sleeping)
+                if (Status is AvatarStatus.ClimbLadder)
                 {
-                    _currentGridPosition = target;
-                    Sleeping = true;
+                    yield return ClimbLadder();
+                }
+                else if (SetPath(_currentGridPosition))
+                {
+                    SkipPath(StageProgress);
+                    yield return FollowPath();
+                }
+                else // No path, so the move ends here.
+                {
+                    _moveRoom = null;
+                    _currentGridPosition = WorldToGrid(transform.position);
+                    StartIdle();
                     yield break;
                 }
-                Status = AvatarStatus.Wander;
-                if (SetPath(target)) yield return FollowPath();
-            }
 
-            Status = AvatarStatus.Idle;
-            StartIdle();
+                FinishStage();
+                // Went into a room that's sleeping. Update continues the move from here.
+                if (_sleeping) yield break;
+            }
+        }
+
+        // Moves the character along the travel points without walking, to where it would be after this distance.
+        private void SkipPath(float distance)
+        {
+            while (distance > 0 && _travelPoints.Count > 0)
+            {
+                float pointDistance = Vector2.Distance(transform.position, _travelPoints[0]);
+                transform.position = Vector2.MoveTowards(transform.position, _travelPoints[0], distance);
+                if (distance < pointDistance) return;
+
+                distance -= pointDistance;
+                _travelPoints.RemoveAt(0);
+            }
         }
 
         private IEnumerator FollowPath()
@@ -342,18 +436,15 @@ namespace MenuUI.Scripts.SoulHome
             UseDefaultHands(false);
         }
 
-        private IEnumerator ClimbLadder(RoomData targetRoom, Vector2Int target)
+        private IEnumerator ClimbLadder()
         {
-            Status = AvatarStatus.ClimbLadder;
-            // If the room goes to sleep mid-climb, the next decision finishes the room change.
-            _pendingRoom = targetRoom;
-            _pendingTarget = target;
-
-            Vector3 targetWorldPosition = targetRoom.GetFloorSlot(LadderGridPosition.y, LadderGridPosition.x).transform.position;
+            Vector2 targetWorldPosition = StageDestination;
 
             bool movingDown = targetWorldPosition.y < transform.position.y;
 
             if (movingDown) _sortingGroup.sortingOrder = -1;
+
+            transform.position = Vector2.MoveTowards(transform.position, targetWorldPosition, StageProgress);
 
             _animator.Play(_climbAnimation.name);
             UseDefaultHands(true);
@@ -366,12 +457,6 @@ namespace MenuUI.Scripts.SoulHome
                 yield return null;
             }
 
-            _pendingRoom = null;
-            SetRoom(targetRoom);
-
-            transform.position = targetWorldPosition;
-            _currentGridPosition = LadderGridPosition;
-            UpdateSortingOrder(_currentGridPosition.y);
             UseDefaultHands(false);
         }
 
@@ -399,7 +484,20 @@ namespace MenuUI.Scripts.SoulHome
 
         private void StartIdle()
         {
-            if (_sleeping) return; // The rig is off, WakeUp starts the idle.
+            SetIdle();
+            PlayIdle();
+        }
+
+        // The time to the next decision starts here, so a long walk doesn't use it up.
+        private void SetIdle()
+        {
+            Status = AvatarStatus.Idle;
+            NextDecisionTime = Time.time + Random.Range(_minDecisionTime, _maxDecisionTime);
+        }
+
+        private void PlayIdle()
+        {
+            if (_sleeping) return; // The rig is off, WakeUp plays the idle.
             _animator.Play(_idleAnimation.name);
             UseDefaultHands(false);
         }
@@ -411,9 +509,11 @@ namespace MenuUI.Scripts.SoulHome
 
         #region pathfinding
 
-        private Vector2 GridToWorld(Vector2Int gridPosition)
+        private Vector2 GridToWorld(Vector2Int gridPosition) => GridToWorld(_roomData, gridPosition);
+
+        private static Vector2 GridToWorld(RoomData room, Vector2Int gridPosition)
         {
-            Vector3 slotPosition = _roomData.GetFloorSlot(gridPosition.y, gridPosition.x).transform.position;
+            Vector3 slotPosition = room.GetFloorSlot(gridPosition.y, gridPosition.x).transform.position;
 
             return new Vector2(slotPosition.x, slotPosition.y);
         }
@@ -722,7 +822,6 @@ namespace MenuUI.Scripts.SoulHome
                 yield return null;
             }
 
-            Status = AvatarStatus.Idle;
             StartIdle();
         }
         private List<AvatarAnimation> ValidateAnimations(List<AvatarAnimation> animationToValidate)
@@ -772,7 +871,8 @@ namespace MenuUI.Scripts.SoulHome
 
             if (Status is AvatarStatus.Wander)
             {
-                // Stops where it is, so the next path starts from here instead of the old target.
+                // Stops where it is and forgets the rest of the move.
+                _moveRoom = null;
                 _currentGridPosition = WorldToGrid(transform.position);
             }
             StopAllCoroutines();
@@ -792,7 +892,7 @@ namespace MenuUI.Scripts.SoulHome
 
             string state;
             Color color;
-            if (_sleeping) { state = _pendingRoom != null ? "Sleeping (mid-climb)" : "Sleeping"; color = Color.gray; }
+            if (_sleeping) { state = $"Sleeping ({Status})"; color = Color.gray; }
             else
             {
                 state = Status.ToString();
@@ -806,21 +906,16 @@ namespace MenuUI.Scripts.SoulHome
             }
 
             Vector3 position = transform.position;
-            Vector3 destination = GridToWorld(_currentGridPosition);
+            Vector3 destination = StageDestination;
+            // A sleeping character isn't really moved before the stage ends, so this is about where it would be.
+            if (_sleeping && IsMoving) position = Vector2.MoveTowards(position, destination, StageProgress);
 
             Gizmos.color = color;
             Gizmos.DrawWireSphere(position, 0.5f);
 
-            // Where the character is heading. For a sleeping character this is where it shows up when its room wakes up.
+            // Where the character is heading in this stage of the move.
             Gizmos.DrawWireCube(destination, new Vector3(0.6f, 0.6f, 0.1f));
             if (Vector3.Distance(position, destination) > 0.05f) Gizmos.DrawLine(position, destination);
-
-            // Room change cut off mid-climb, finished by the next decision.
-            if (_pendingRoom != null && _sleeping)
-            {
-                Gizmos.color = Color.magenta;
-                Gizmos.DrawLine(position, _pendingRoom.GetFloorSlot(_pendingTarget.y, _pendingTarget.x).transform.position);
-            }
 
             // Draw the Current Travel Path
             if (!_sleeping && _travelPoints != null && _travelPoints.Count > 0)
@@ -840,9 +935,9 @@ namespace MenuUI.Scripts.SoulHome
 
             _debugLabelStyle ??= new GUIStyle(UnityEditor.EditorStyles.boldLabel);
             _debugLabelStyle.normal.textColor = color;
-            float nextDecision = Mathf.Max(0f, NextDecisionTime - Time.time);
+            string nextDecision = IsMoving ? "moving" : $"{Mathf.Max(0f, NextDecisionTime - Time.time):0.0}s";
             UnityEditor.Handles.Label(position + Vector3.up,
-                $"{state}\nNext: {nextDecision:0.0}s",
+                $"{state}\nNext: {nextDecision}",
                 _debugLabelStyle);
         }
 

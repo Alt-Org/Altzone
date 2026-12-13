@@ -69,7 +69,8 @@ namespace MenuUI.Scripts.SoulHome {
         private BackgroundRoom _backgroundRoom;
 
         public bool LoadFinished { get => _loadFinished;}
-        public int LoadedRoomCount { get => _loadedRoomCount;}
+        /// <summary>The rooms by room position, null for the ones that aren't created yet. Empty while the soulhome reloads.</summary>
+        public IReadOnlyList<RoomData> LoadedRooms => _loadedRooms != null ? _loadedRooms : Array.Empty<RoomData>();
 
         // Start is called before the first frame update
         void Start()
@@ -100,6 +101,11 @@ namespace MenuUI.Scripts.SoulHome {
                 StopCoroutine(SpawnAvatar());
                 _runningCoroutines = 0;
                 RefreshSoulHome();
+            }
+            // Coroutines stop when the window is closed, so the room loading continues from here.
+            else if (_loadFinished && !AllRoomsLoaded)
+            {
+                StartCoroutine(RoomLoading());
             }
         }
 
@@ -330,12 +336,29 @@ namespace MenuUI.Scripts.SoulHome {
 
         private bool IsRoomLoaded(int index) => _loadedRooms != null && index >= 0 && index < _loadedRooms.Length && _loadedRooms[index] != null;
 
+        private bool AllRoomsLoaded => _loadedRooms != null && _loadedRoomCount >= _loadedRooms.Length && _backgroundRoom == null && _pendingAvatarRooms.Count == 0;
+
         /// <summary>
-        /// Called by the TowerController every frame with the world Y range the camera sees.
+        /// Started when the soulhome has finished loading, runs every frame until every room and character exists.
+        /// Stops when the soulhome is reloaded, and is started again in OnEnable if the window was closed before it finished.
+        /// </summary>
+        private IEnumerator RoomLoading()
+        {
+            int generation = _loadGeneration;
+            while (generation == _loadGeneration && !AllRoomsLoaded)
+            {
+                // The view is known once the TowerController has placed the camera.
+                if (_towerController.TryGetViewYRange(out float viewMin, out float viewMax)) UpdateRoomLoading(viewMin, viewMax);
+                yield return null;
+            }
+        }
+
+        /// <summary>
+        /// One frame of RoomLoading with the world Y range the camera sees.
         /// The rooms in view that don't exist yet are created right away.
         /// Within the frame budget, the characters of new rooms are spawned one at a time and the rest of the rooms are created in the background
         /// </summary>
-        public void UpdateRoomLoading(float viewMin, float viewMax)
+        private void UpdateRoomLoading(float viewMin, float viewMax)
         {
             if (!_loadFinished || _loadedRooms == null) return;
 
@@ -384,14 +407,14 @@ namespace MenuUI.Scripts.SoulHome {
 
         private void StartBackgroundRoom(int index)
         {
-            // Given in world space, so the room lands where Instantiate(prefab, parent) would put it relative to its room position.
+            // InstantiateAsync places the room by world position, not relative to the parent like Instantiate does,
+            // so it's given the room position's own position (the room prefab's root is at local zero).
             Transform parent = _roomPositions.transform.GetChild(index);
-            Transform prefab = _roomPrefab.transform;
             BackgroundRoom backgroundRoom = new()
             {
                 Index = index,
                 Generation = _loadGeneration,
-                Operation = InstantiateAsync(_roomPrefab, parent, parent.TransformPoint(prefab.localPosition), parent.rotation * prefab.localRotation),
+                Operation = InstantiateAsync(_roomPrefab, parent, parent.position, parent.rotation),
             };
             _backgroundRoom = backgroundRoom;
             backgroundRoom.Operation.completed += _ => OnBackgroundRoomCreated(backgroundRoom);
@@ -420,14 +443,6 @@ namespace MenuUI.Scripts.SoulHome {
                 return;
             }
 
-            // Makes sure the room sits in its room position like a room made with Instantiate(prefab, parent).
-            // Only moved when it's off, because moving the room also moves all of its slot colliders.
-            Transform roomTransform = roomObject.transform;
-            Transform prefabTransform = _roomPrefab.transform;
-            if (roomTransform.localPosition != prefabTransform.localPosition || roomTransform.localRotation != prefabTransform.localRotation)
-                roomTransform.SetLocalPositionAndRotation(prefabTransform.localPosition, prefabTransform.localRotation);
-            if (roomTransform.localScale != prefabTransform.localScale) roomTransform.localScale = prefabTransform.localScale;
-
             FinishRoom(backgroundRoom.Index, roomObject);
             QueueAvatars(backgroundRoom.Index);
         }
@@ -443,7 +458,7 @@ namespace MenuUI.Scripts.SoulHome {
             {
                 if (_loadedRooms[i] != null || (_backgroundRoom != null && _backgroundRoom.Index == i)) continue;
 
-                RoomRange(i, out float bottom, out float top);
+                GetRoomRange(i, out float bottom, out float top);
                 float distance = Mathf.Abs((bottom + top) / 2 - centerY);
                 if (distance < closestDistance)
                 {
@@ -456,12 +471,15 @@ namespace MenuUI.Scripts.SoulHome {
 
         private bool RoomInRange(int index, float minY, float maxY)
         {
-            RoomRange(index, out float bottom, out float top);
+            GetRoomRange(index, out float bottom, out float top);
             return top >= minY && bottom <= maxY;
         }
 
-        // Every room is the same size, so the bounds of the others are the first room's bounds moved to their position.
-        private void RoomRange(int index, out float bottom, out float top)
+        /// <summary>
+        /// The world Y range of the room at this room position, also for rooms that aren't created yet.
+        /// Every room is the same size, so it's the first room's bounds moved to the room position.
+        /// </summary>
+        public void GetRoomRange(int index, out float bottom, out float top)
         {
             float offset = _roomPositions.transform.GetChild(index).position.y - _roomPositions.transform.GetChild(0).position.y;
             bottom = _firstRoomBounds.min.y + offset;
@@ -642,6 +660,8 @@ namespace MenuUI.Scripts.SoulHome {
                 }
             }
             _loadFinished = true;
+            // Not tracked like the coroutines above, the soulhome counts as loaded while the rest of the rooms are created.
+            StartCoroutine(RoomLoading());
         }
 
         // Room i has the characters of player i.

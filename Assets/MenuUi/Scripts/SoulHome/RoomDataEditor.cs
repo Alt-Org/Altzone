@@ -1,3 +1,4 @@
+#if UNITY_EDITOR
 using System.Collections.Generic;
 using MenuUI.Scripts.SoulHome;
 using UnityEditor;
@@ -167,3 +168,4 @@ public class RoomDataEditor : Editor
         return missing;
     }
 }
+#endif

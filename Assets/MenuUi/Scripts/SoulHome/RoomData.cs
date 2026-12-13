@@ -167,7 +167,7 @@ namespace MenuUI.Scripts.SoulHome
                 _sleeping = value;
                 foreach (Transform child in transform)
                 {
-                    if (child.TryGetComponent(out SoulHomeAvatarController avatar)) avatar.Sleeping = value;
+                    if (child.TryGetComponent(out SoulHomeAvatarController avatar)) avatar.UpdateSleeping();
                 }
             }
         }
@@ -237,13 +237,25 @@ namespace MenuUI.Scripts.SoulHome
         private int BackWallSlotRows => (int)Mathf.Floor(_backWallBounds.size.y / 2.5f);
         private int LeftWallSlotRows => (int)Mathf.Floor(_leftSideWallBounds.size.y / 2.5f);
 
-        // True when the generated slots exist and were generated with the current slot settings
+        // Used by the furniture's depth scaling, see FurnitureSlot.maxDepthScale.
+        public float SlotMaxGrowthPercentage => _slotMaxGrowthPercentage;
+
+        // The row count a slot of this grid scales its furniture by, see FurnitureSlot.maxRow
+        public float GetMaxRow(FurnitureGrid grid) => grid switch
+        {
+            FurnitureGrid.BackWall => _slotColumns,
+            FurnitureGrid.RightWall => _slotRows,
+            FurnitureGrid.LeftWall => LeftWallSlotRows,
+            _ => _slotRows,
+        };
+
+        // True when the slot grids have the right size and were generated with the current slot settings
         public bool FurnitureSlotsUpToDate =>
-            _floorSlots != null && _floorSlots.IsComplete(_slotRows, _slotColumns) &&
-            _backWallSlots != null && _backWallSlots.IsComplete(BackWallSlotRows, _slotColumns) &&
-            _rightWallSlots != null && _rightWallSlots.IsComplete(BackWallSlotRows, _slotRows) &&
-            _leftWallSlots != null && _leftWallSlots.IsComplete(LeftWallSlotRows, _slotRows) &&
-            _ceilingSlots != null && _ceilingSlots.IsComplete(_slotRows, _slotColumns) &&
+            _floorSlots != null && _floorSlots.HasSize(_slotRows, _slotColumns) &&
+            _backWallSlots != null && _backWallSlots.HasSize(BackWallSlotRows, _slotColumns) &&
+            _rightWallSlots != null && _rightWallSlots.HasSize(BackWallSlotRows, _slotRows) &&
+            _leftWallSlots != null && _leftWallSlots.HasSize(LeftWallSlotRows, _slotRows) &&
+            _ceilingSlots != null && _ceilingSlots.HasSize(_slotRows, _slotColumns) &&
             _floorRowHeights != null && _floorRowHeights.Length == _slotRows &&
             _generatedSlotSettings == SlotSettings();
 
@@ -279,7 +291,7 @@ namespace MenuUI.Scripts.SoulHome
             float CenterX(int row, int column) => -_floorWidth * WidthGrowth(row, rows) / 2 + SlotWidth(row) * (0.5f + column);
 
             _floorRowHeights = rowY;
-            _floorSlots = GenerateRowSlots(instantiate, _floorFurniturePoints, "FloorFurnitureSlot", FurnitureGrid.Floor, rows,
+            _floorSlots = GenerateRowSlots(instantiate, _floorFurniturePoints, "FloorFurnitureSlot", FurnitureGrid.Floor,
                 rowY, rowDepth, columns, CenterX, SlotWidth, rowY, rowDepth);
         }
 
@@ -296,7 +308,7 @@ namespace MenuUI.Scripts.SoulHome
             float SlotWidth(int row) => wallWidth / columns;
             float CenterX(int row, int column) => -wallWidth / 2 + SlotWidth(row) * (0.5f + column);
 
-            _backWallSlots = GenerateRowSlots(instantiate, _wallBackFurniturePoints, "WallFurnitureSlot", FurnitureGrid.BackWall, columns,
+            _backWallSlots = GenerateRowSlots(instantiate, _wallBackFurniturePoints, "WallFurnitureSlot", FurnitureGrid.BackWall,
                 rowY, rowHeight, columns, CenterX, SlotWidth, rowY, rowHeight);
         }
 
@@ -323,7 +335,7 @@ namespace MenuUI.Scripts.SoulHome
             }
 
             // Ceiling slots use the floor grid
-            _ceilingSlots = GenerateRowSlots(instantiate, _ceilingFurniturePoints, "CeilingFurnitureSlot", FurnitureGrid.Floor, rows,
+            _ceilingSlots = GenerateRowSlots(instantiate, _ceilingFurniturePoints, "CeilingFurnitureSlot", FurnitureGrid.Floor,
                 rowY, rowDepth, columns, CenterX, SlotWidth, areaY, areaHeight);
         }
 
@@ -332,7 +344,7 @@ namespace MenuUI.Scripts.SoulHome
         /// Its collider covers the band areaY[row] ± areaHeight[row] / 2, and at the top and bottom of the band its width and center
         /// are interpolated between the rows, so the collider is a trapezoid that shares its edges with the slots next to it.
         /// </summary>
-        private FurnitureSlotGrid GenerateRowSlots(Func<GameObject, Transform, GameObject> instantiate, Transform points, string slotTag, FurnitureGrid grid, float maxRow,
+        private FurnitureSlotGrid GenerateRowSlots(Func<GameObject, Transform, GameObject> instantiate, Transform points, string slotTag, FurnitureGrid grid,
             float[] rowY, float[] slotHeight, int columns, Func<int, int, float> centerX, Func<int, float> slotWidth, float[] areaY, float[] areaHeight)
         {
             int rows = rowY.Length;
@@ -359,7 +371,7 @@ namespace MenuUI.Scripts.SoulHome
                         new(bottomX - bottomWidth / 2, bottom),
                     };
 
-                    slot.InitializeSlot(this, row, column, grid, _slotMaxGrowthPercentage, maxRow, slotWidth(row), slotHeight[row], ToSlotSpace(slot, points, corners));
+                    slot.InitializeSlot(this, row, column, grid, slotWidth(row), slotHeight[row], ToSlotSpace(slot, points, corners));
                     slots[row, column] = slot;
                 }
             }
@@ -395,7 +407,6 @@ namespace MenuUI.Scripts.SoulHome
 
             string slotTag = rightWall ? "RightWallFurnitureSlot" : "LeftWallFurnitureSlot";
             FurnitureGrid grid = rightWall ? FurnitureGrid.RightWall : FurnitureGrid.LeftWall;
-            float maxRow = rightWall ? columns : rows;
             FurnitureSlotGrid slots = new(rows, columns);
             for (int column = 0; column < columns; column++)
             {
@@ -422,7 +433,7 @@ namespace MenuUI.Scripts.SoulHome
                         new(inner, innerY - innerHeight / 2),
                     };
 
-                    slot.InitializeSlot(this, row, column, grid, _slotMaxGrowthPercentage, maxRow, columnWidth, SlotHeight(column), ToSlotSpace(slot, points, corners));
+                    slot.InitializeSlot(this, row, column, grid, columnWidth, SlotHeight(column), ToSlotSpace(slot, points, corners));
                     slots[row, column] = slot;
                 }
             }

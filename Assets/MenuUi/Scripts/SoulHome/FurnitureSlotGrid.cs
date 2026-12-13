@@ -30,16 +30,9 @@ namespace MenuUI.Scripts.SoulHome
             set => _slots[Index(row, column)] = value;
         }
 
-        // True when the grid has this size and every slot in it exists
-        public bool IsComplete(int rows, int columns)
-        {
-            if (_slots == null || _rows != rows || _columns != columns || _slots.Length != rows * columns) return false;
-            foreach (FurnitureSlot slot in _slots)
-            {
-                if (slot == null) return false;
-            }
-            return true;
-        }
+        // True when the grid has this size. If slots are manually edited or missing, generating the slots again fixes it.
+        public bool HasSize(int rows, int columns) =>
+            _slots != null && _rows == rows && _columns == columns && _slots.Length == rows * columns;
 
         private int Index(int row, int column)
         {
