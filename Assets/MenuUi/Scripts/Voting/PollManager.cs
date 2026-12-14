@@ -163,6 +163,11 @@ public static class PollManager // Handles the polls from creation to loading to
     {
         LoadClanData();
 
+        DataStore store = Storefront.Get();
+        PlayerData player = null;
+        ClanData clan = null;
+        store.GetPlayerData(GameConfig.Get().PlayerSettings.PlayerGuid, data => player = data);
+
         if (clan == null || player == null)
         {
             Debug.LogWarning("Clan or player data not loaded.");

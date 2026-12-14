@@ -17,6 +17,10 @@ public class PollInfoPopup : MonoBehaviour
 {
     public static PollInfoPopup Instance { get; private set; }
 
+    [Header("Colored Backgrounds")]
+    [SerializeField] private Image headerBackground;
+    [SerializeField] private Image tradeTagBackground;
+
     [Header("Sections")]
     [SerializeField] private GameObject furnitureSection;
     [SerializeField] private GameObject clanSection;
@@ -29,6 +33,7 @@ public class PollInfoPopup : MonoBehaviour
 
     [Header("Clan Role Poll UI Elements")]
     [SerializeField] private GameObject clanRolePollInfoObject;
+    [SerializeField] private TMP_Text clanDescriptionText;
     [SerializeField] private TMP_Text clanPlayerNameText;
     [SerializeField] private TMP_Text clanCurrentRoleText;
     [SerializeField] private TMP_Text clanTargetRoleText;
@@ -257,14 +262,20 @@ public class PollInfoPopup : MonoBehaviour
     {
         clanSection.SetActive(true);
         if (pollData == null) return;
+        string newRoleName = pollData.NewRole.name;
+        nameText.text = $"{newRoleName} - Rooli";
+        tradeTag.text = $"Rooli";
+        headerBackground.color = HexToColor("#8AA7D4");
+        tradeTagBackground.color = HexToColor("#8AA7D4");
         // var _targetRole = pollData.TargetRole.ToString();
 
         // nameText.text = _targetRole;
+
         var _targetUser = "Me";
 
-        // descriptionText.text = Language == SettingsCarrier.LanguageType.English
-        //     ? $"Do give {_targetRole} to {_targetUser}?"
-        //     : $"Annetaanko oikeudet?";
+        clanDescriptionText.text = Language == SettingsCarrier.LanguageType.English
+            ? $"Do give {newRoleName} to {_targetUser}?\nHas following rights:"
+            : $"Annetanko {newRoleName} to {_targetUser}?\nOn seuraavat oikeudet:";
     }
 
 

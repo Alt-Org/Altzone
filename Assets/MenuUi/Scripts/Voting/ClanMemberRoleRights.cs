@@ -295,7 +295,7 @@ public class ClanMemberRoleRights : MonoBehaviour
 
     private void StartPromotionVote(ClanRoles targetRole, Action<bool> onDone)
     {
-        Debug.Log("Stareted promotion");
+        Debug.Log("Started promotion");
         if (_currentMember == null || targetRole == null)
         {
             Debug.LogWarning("No target player or role selected");
