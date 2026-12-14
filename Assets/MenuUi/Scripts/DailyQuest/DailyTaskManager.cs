@@ -129,7 +129,7 @@ public class DailyTaskManager : AltMonoBehaviour
             if (gameVersion is VersionType.Education or VersionType.TurboEducation)
                 clanTasks = GenerateEducationTasks();
             else
-                clanTasks = TESTGenerateNormalTasks();
+                clanTasks = GenerateNormalTasks();
         }
         else
         {
@@ -140,13 +140,13 @@ public class DailyTaskManager : AltMonoBehaviour
                     // This is used to get playertasks, because the tasks on the server are incorrect
                     //Storefront.Get().GetPlayerTasks(content => clanTasks = content);
 
-                    serverTasks = content; // Uncomment when it's possible to get proper info from the server
+                    serverTasks = content;
                     if (serverTasks == null)
                     {
                         if (gameVersion is VersionType.Education or VersionType.TurboEducation)
                             clanTasks = GenerateEducationTasks();
                         else
-                            clanTasks = TESTGenerateNormalTasks();
+                            clanTasks = GenerateNormalTasks();
                     }
                 }
                 else
@@ -157,7 +157,7 @@ public class DailyTaskManager : AltMonoBehaviour
                     if (gameVersion is VersionType.Education or VersionType.TurboEducation)
                         clanTasks = GenerateEducationTasks();
                     else
-                        clanTasks = TESTGenerateNormalTasks();
+                        clanTasks = GenerateNormalTasks();
                     Debug.LogWarning("Using locally generated tasks.");
                 }
             }));
@@ -165,56 +165,6 @@ public class DailyTaskManager : AltMonoBehaviour
 
         yield return new WaitUntil(() => clanTasks != null || serverTasks != null);
 
-        /*ClanTasks referenceTasks = gameVersion is VersionType.Education or VersionType.TurboEducation ? GenerateEducationTasks() : GenerateNormalTasks();
-        ClanTasks validatedTasks = gameVersion is VersionType.Education or VersionType.TurboEducation ? new(TaskVersionType.Education, new()) : new(TaskVersionType.Normal, new());
-        if (referenceTasks.TaskVersionType == clanTasks.TaskVersionType)
-            for (int i = 0; i < clanTasks.Tasks.Count; i++)
-            {
-                for (int j = 0; j < referenceTasks.Tasks.Count; j++)
-                {
-                    if (clanTasks.TaskVersionType == TaskVersionType.Education && clanTasks.Tasks[i].EducationCategory == referenceTasks.Tasks[j].EducationCategory)
-                    {
-                        switch (clanTasks.Tasks[i].EducationCategory)
-                        {
-                            case EducationCategoryType.Action:
-                                {
-                                    if (clanTasks.Tasks[i].EducationActionType == referenceTasks.Tasks[j].EducationActionType)
-                                        validatedTasks.Tasks.Add(clanTasks.Tasks[i]);
-                                    break;
-                                }
-                            case EducationCategoryType.Social:
-                                {
-                                    if (clanTasks.Tasks[i].EducationSocialType == referenceTasks.Tasks[j].EducationSocialType)
-                                        validatedTasks.Tasks.Add(clanTasks.Tasks[i]);
-                                    break;
-                                }
-                            case EducationCategoryType.Story:
-                                {
-                                    if (clanTasks.Tasks[i].EducationStoryType == referenceTasks.Tasks[j].EducationStoryType)
-                                        validatedTasks.Tasks.Add(clanTasks.Tasks[i]);
-                                    break;
-                                }
-                            case EducationCategoryType.Culture:
-                                {
-                                    if (clanTasks.Tasks[i].EducationCultureType == referenceTasks.Tasks[j].EducationCultureType)
-                                        validatedTasks.Tasks.Add(clanTasks.Tasks[i]);
-                                    break;
-                                }
-                            case EducationCategoryType.Ethical:
-                                {
-                                    if (clanTasks.Tasks[i].EducationEthicalType == referenceTasks.Tasks[j].EducationEthicalType)
-                                        validatedTasks.Tasks.Add(clanTasks.Tasks[i]);
-                                    break;
-                                }
-                        }
-                    }
-                    else if (clanTasks.TaskVersionType == TaskVersionType.Normal)
-                    {
-                        if (clanTasks.Tasks[i].Type == referenceTasks.Tasks[j].Type)
-                            validatedTasks.Tasks.Add(clanTasks.Tasks[i]);
-                    }
-                }
-            }*/
         List<PlayerTask> validatedTasksList = new();
 
         foreach (ServerPlayerTask serverTask in serverTasks)
@@ -259,36 +209,6 @@ public class DailyTaskManager : AltMonoBehaviour
         }
 
         callback(true);
-    }
-
-    private ClanTasks TESTGenerateNormalTasks() //TODO: Remove when fetching normal tasks from server is stable.
-    {
-        ServerPlayerTasks serverTasks = new ServerPlayerTasks();
-
-        serverTasks.daily = new List<ServerPlayerTask>();
-        serverTasks.weekly = new List<ServerPlayerTask>();
-        serverTasks.monthly = new List<ServerPlayerTask>();
-        for (int i = 0; i < 15; i++)
-        {
-            ServerPlayerTask serverTask = new ServerPlayerTask();
-            serverTask._id = i.ToString();
-            serverTask.amount = (i + 1) * 5;
-            serverTask.amountLeft = serverTask.amount;
-            serverTask.title = new ServerPlayerTask.TaskTitle();
-            serverTask.title.fi = $"Lähetä {serverTask.amount} viestiä.";
-            serverTask.points = (i + 1) * 100;
-            serverTask.coins = (i + 1) * 100;
-            serverTask.type = "write_chat_message";
-
-            serverTasks.daily.Add(serverTask);
-        }
-
-        PlayerTasks tasks = new PlayerTasks(serverTasks);
-        List<PlayerTask> tasklist = null;
-        tasklist = tasks.Daily;
-        tasklist.AddRange(tasks.Week);
-        tasklist.AddRange(tasks.Month);
-        return new(TaskVersionType.Normal, tasklist);
     }
 
     private ClanTasks GenerateNormalTasks()
