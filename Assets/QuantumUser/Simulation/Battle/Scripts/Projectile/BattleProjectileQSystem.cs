@@ -422,9 +422,9 @@ namespace Battle.QSimulation.Projectile
                 case BattleCollisionTriggerType.Player:
                     BattlePlayerHitboxQComponent* playerCharacterHitbox = ((BattleCollisionQSystem.PlayerCharacterCollisionData*)data)->PlayerCharacterHitbox;
 
-                    if (projectile->EmotionCurrent == BattleEmotionState.Love) break;
-
                     if (FPVector2.Dot(playerCharacterHitbox->CalculateNormal(f), projectile->Direction.Normalized) >= 0) break;
+                    if (projectile->EmotionCurrent == BattleEmotionState.Love) break;
+                    if (playerCharacterHitbox->CollisionType == BattlePlayerCollisionType.None) break;
 
                     normal             = playerCharacterHitbox->CalculateNormal(f);
                     collisionType      = playerCharacterHitbox->CollisionType;
