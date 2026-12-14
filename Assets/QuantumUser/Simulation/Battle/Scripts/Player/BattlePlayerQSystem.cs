@@ -181,7 +181,7 @@ namespace Battle.QSimulation.Player
 
             if (damageTaken <= FP._0) goto ExitNoHit;
 
-            playerData->CurrentDefence = playerData->CurrentDefence - damageTaken;
+            playerData->CurrentDefence -= damageTaken;
 
             defenceUpdateVisual = true;
             defencePercentage = playerData->CurrentDefence / playerData->Stats.Defence;
