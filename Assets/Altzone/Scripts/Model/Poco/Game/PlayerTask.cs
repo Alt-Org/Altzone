@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Newtonsoft.Json;
 
 namespace Altzone.Scripts.Model.Poco.Game
@@ -135,6 +136,23 @@ namespace Altzone.Scripts.Model.Poco.Game
         public List<PlayerTask> Daily { get => _daily; }
         public List<PlayerTask> Week { get => _week; }
         public List<PlayerTask> Month { get => _month; }
+
+        public static bool ValidateTask(ServerPlayerTask serverTask, out PlayerTask validatedTask)
+        {
+            List<EducationDailyTaskData> educationTasks = DailyTaskConfig.Instance.GetEducationTasks();
+
+            EducationDailyTaskData storedTask = educationTasks.FirstOrDefault(x => x.educationCategoryTaskType == serverTask.type);
+
+            if (storedTask == null)
+            {
+                validatedTask = null;
+                return false;
+            }
+
+            validatedTask = new PlayerTask(serverTask, storedTask);
+
+            return true;
+        }
     }
 
     public class PlayerTask
@@ -272,6 +290,46 @@ namespace Altzone.Scripts.Model.Poco.Game
                 case "story": _educationStoryType = GetEducationStoryTypeEnum(task.educationCategoryTaskType); break;
                 case "culture": _educationCultureType = GetEducationCultureTypeEnum(task.educationCategoryTaskType); break;
                 case "ethical": _educationEthicalType = GetEducationEthicalTypeEnum(task.educationCategoryTaskType); break;
+                default: break;
+            }
+        }
+
+        public PlayerTask(ServerPlayerTask task, EducationDailyTaskData storedTask)
+        {
+            _id = task._id;
+
+            if (task.title != null) _title = new(task.title);
+            else _title = new(storedTask);
+
+            if (task.description != null) _description = new(task.description);
+            else _description = new(storedTask);
+
+            if (task.execution != null) _execution = new(task.execution);
+            else _execution = new(storedTask);
+
+            //_content = new(task.description, task.execution);
+
+            if (task.instruction != null) _instruction = new(task.instruction);
+            else _instruction = new(storedTask);
+
+            _gameLiteracy = storedTask.gameLiteracy;
+            _amount = task.amount;
+            _amountLeft = task.amountLeft;
+            _coins = task.coins;
+            _points = task.points;
+            _normalTaskType = GetTaskTypeEnum(task.type);
+            _playerId = string.IsNullOrWhiteSpace(task.player_id) ? "" : task.player_id;
+            _startedAt = task.startedAt;
+            _educationCategory = GetEducationTypeEnum(storedTask.educationCategoryType);
+            _offline = task.isPlaceHolder;
+
+            switch (storedTask.educationCategoryType)
+            {
+                case "action": _educationActionType = GetEducationActionTypeEnum(storedTask.educationCategoryTaskType); break;
+                case "social": _educationSocialType = GetEducationSocialTypeEnum(storedTask.educationCategoryTaskType); break;
+                case "story": _educationStoryType = GetEducationStoryTypeEnum(storedTask.educationCategoryTaskType); break;
+                case "culture": _educationCultureType = GetEducationCultureTypeEnum(storedTask.educationCategoryTaskType); break;
+                case "ethical": _educationEthicalType = GetEducationEthicalTypeEnum(storedTask.educationCategoryTaskType); break;
                 default: break;
             }
         }
@@ -650,6 +708,12 @@ namespace Altzone.Scripts.Model.Poco.Game
                 _fi = title.fi;
                 _en = title.en;
             }
+
+            public TaskTitle(DailyTaskData storedData)
+            {
+                _fi = storedData.title;
+                _en = storedData.englishTitle;
+            }
         }
 
         public class TaskDescription
@@ -665,6 +729,12 @@ namespace Altzone.Scripts.Model.Poco.Game
                 _fi = description?.fi ?? "";
                 _en = description?.en ?? "";
             }
+
+            public TaskDescription(DailyTaskData storedData)
+            {
+                _fi = storedData.description;
+                _en = storedData.englishDescription;
+            }
         }
 
         public class TaskExecution
@@ -679,6 +749,12 @@ namespace Altzone.Scripts.Model.Poco.Game
             {
                 _fi = execution?.fi ?? "";
                 _en = execution?.en ?? "";
+            }
+
+            public TaskExecution(DailyTaskData storedData)
+            {
+                _fi = storedData.execution;
+                _en = storedData.englishExecution;
             }
         }
 
@@ -708,6 +784,12 @@ namespace Altzone.Scripts.Model.Poco.Game
             {
                 _fi = instruction?.fi ?? "";
                 _en = instruction?.en ?? "";
+            }
+
+            public TaskInstruction(DailyTaskData storedData)
+            {
+                _fi = storedData.instruction;
+                _en = storedData.englishInstruction;
             }
         }
 

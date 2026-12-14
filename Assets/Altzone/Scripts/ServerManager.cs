@@ -339,7 +339,18 @@ public class ServerManager : MonoBehaviour
                     }
                     else
                     {
-                        Storefront.Get().SavePlayerTasks(tasks, tasks =>
+                        List<PlayerTask> validatedTasksList = new();
+
+                        foreach (ServerPlayerTask serverTask in tasks)
+                        {
+                            if (PlayerTasks.ValidateTask(serverTask, out PlayerTask validatedTask))
+                            {
+                                validatedTasksList.Add(validatedTask);
+                            }
+                        }
+
+                        ClanTasks validatedTasks = GameConfig.Get().GameVersionType is VersionType.Education or VersionType.TurboEducation ? new(TaskVersionType.Education, validatedTasksList) : new(TaskVersionType.Normal, validatedTasksList);
+                        Storefront.Get().SavePlayerTasks(validatedTasks, tasks =>
                         {
                             gettingTasks = false;
                         });
@@ -1703,7 +1714,7 @@ public class ServerManager : MonoBehaviour
 
     #region DailyTasks
 
-    public IEnumerator GetPlayerTasksFromServer(Action<ClanTasks> callback)
+    public IEnumerator GetPlayerTasksFromServer(Action<List<ServerPlayerTask>> callback)
     {
         yield return StartCoroutine(WebRequests.Get(SERVERADDRESS + "dailyTasks", AccessToken, request =>
         {
@@ -1715,10 +1726,8 @@ public class ServerManager : MonoBehaviour
                 //Clan = clan;
                 if (serverTasks.Count < 1) { callback(null); return; }
 
-                List<PlayerTask> tasks = new();
                 foreach (ServerPlayerTask task in serverTasks)
                 {
-                    tasks.Add(new(task));
                     if (task._id == Player.DailyTask?._id) Player.DailyTask = task;
                 }
 
@@ -1729,12 +1738,8 @@ public class ServerManager : MonoBehaviour
                     }));
                 }
 
-                ClanTasks clanTasks;
-                if(GameConfig.Get().GameVersionType is VersionType.Standard) clanTasks = new(TaskVersionType.Normal,tasks);
-                else clanTasks = new(TaskVersionType.Education, tasks);
-
                 if (callback != null)
-                    callback(clanTasks);
+                    callback(serverTasks);
             }
             else
             {

@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using Altzone.Scripts;
 using Altzone.Scripts.Config;
 using Altzone.Scripts.Model.Poco.Game;
@@ -119,6 +120,7 @@ public class DailyTaskManager : AltMonoBehaviour
         var gameVersion = GameConfig.Get().GameVersionType;
 
         ClanTasks clanTasks = null;
+        List<ServerPlayerTask> serverTasks = null;
         
         StartCoroutine(GetPlayerData(content => _currentPlayerData = content)); //MQTT message tells if we need to fetch the data again.
 
@@ -136,10 +138,10 @@ public class DailyTaskManager : AltMonoBehaviour
                 if (content != null)
                 {
                     // This is used to get playertasks, because the tasks on the server are incorrect
-                    Storefront.Get().GetPlayerTasks(content => clanTasks = content);
+                    //Storefront.Get().GetPlayerTasks(content => clanTasks = content);
 
-                    //clanTasks = content; // Uncomment when it's possible to get proper info from the server
-                    if(clanTasks == null)
+                    serverTasks = content; // Uncomment when it's possible to get proper info from the server
+                    if (serverTasks == null)
                     {
                         if (gameVersion is VersionType.Education or VersionType.TurboEducation)
                             clanTasks = GenerateEducationTasks();
@@ -161,9 +163,9 @@ public class DailyTaskManager : AltMonoBehaviour
             }));
         }
 
-        yield return new WaitUntil(() => clanTasks != null);
+        yield return new WaitUntil(() => clanTasks != null || serverTasks != null);
 
-        ClanTasks referenceTasks = gameVersion is VersionType.Education or VersionType.TurboEducation ? GenerateEducationTasks() : GenerateNormalTasks();
+        /*ClanTasks referenceTasks = gameVersion is VersionType.Education or VersionType.TurboEducation ? GenerateEducationTasks() : GenerateNormalTasks();
         ClanTasks validatedTasks = gameVersion is VersionType.Education or VersionType.TurboEducation ? new(TaskVersionType.Education, new()) : new(TaskVersionType.Normal, new());
         if (referenceTasks.TaskVersionType == clanTasks.TaskVersionType)
             for (int i = 0; i < clanTasks.Tasks.Count; i++)
@@ -212,7 +214,19 @@ public class DailyTaskManager : AltMonoBehaviour
                             validatedTasks.Tasks.Add(clanTasks.Tasks[i]);
                     }
                 }
+            }*/
+        List<PlayerTask> validatedTasksList = new();
+
+        foreach (ServerPlayerTask serverTask in serverTasks)
+        {
+            if(PlayerTasks.ValidateTask(serverTask, out PlayerTask validatedTask))
+            {
+                validatedTasksList.Add(validatedTask);
             }
+        }
+
+        ClanTasks validatedTasks = gameVersion is VersionType.Education or VersionType.TurboEducation ? new(TaskVersionType.Education, validatedTasksList) : new(TaskVersionType.Normal, validatedTasksList);
+
         // Generate a list of working tasks if none of the tasks from server were validated
         if (validatedTasks.Tasks.Count == 0)
         {
