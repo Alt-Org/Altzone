@@ -48,7 +48,7 @@ MonoBehaviour:
     coins: 10
     points: 100
     educationCategoryType: action
-    educationCategoryTaskType: change_song_soulhome
+    educationCategoryTaskType: change_the_music
   - active: 0
     deactivateOnTurboEducation: 0
     title: Henkinen Valuutta
@@ -68,7 +68,7 @@ MonoBehaviour:
     coins: 100
     points: 10
     educationCategoryType: ethical
-    educationCategoryTaskType: press_money_stuff
+    educationCategoryTaskType: identify_game_influences
   - active: 1
     deactivateOnTurboEducation: 0
     title: Tutustu defenssisoturiin
@@ -90,7 +90,7 @@ MonoBehaviour:
     coins: 100
     points: 10
     educationCategoryType: story
-    educationCategoryTaskType: press_character_description
+    educationCategoryTaskType: learn_about_a_defence_soldier
   - active: 1
     deactivateOnTurboEducation: 0
     title: Soita Ukko Nooa
@@ -114,7 +114,7 @@ MonoBehaviour:
     coins: 10
     points: 100
     educationCategoryType: action
-    educationCategoryTaskType: make_music_with_buttons
+    educationCategoryTaskType: play_ukko_nooa
   - active: 0
     deactivateOnTurboEducation: 0
     title: Reagoi emojilla viestiin
@@ -165,7 +165,7 @@ MonoBehaviour:
     coins: 100
     points: 10
     educationCategoryType: social
-    educationCategoryTaskType: create_clan_voting
+    educationCategoryTaskType: start_a_vote
   - active: 0
     deactivateOnTurboEducation: 0
     title: "Muokkaa avatarisi ulkon\xE4k\xF6\xE4"
@@ -199,7 +199,7 @@ MonoBehaviour:
     coins: 100
     points: 10
     educationCategoryType: social
-    educationCategoryTaskType: write_chat_message_clan
+    educationCategoryTaskType: message_your_clan
   - active: 1
     deactivateOnTurboEducation: 0
     title: Tunnekirjo chatissa
@@ -221,7 +221,7 @@ MonoBehaviour:
     coins: 100
     points: 10
     educationCategoryType: social
-    educationCategoryTaskType: use_all_chat_feelings
+    educationCategoryTaskType: spectrum_of_emotions
   - active: 0
     deactivateOnTurboEducation: 0
     title: "L\xE4het\xE4 viesti global chatissa"
@@ -280,7 +280,7 @@ MonoBehaviour:
     coins: 100
     points: 10
     educationCategoryType: story
-    educationCategoryTaskType: create_unified_interior
+    educationCategoryTaskType: furnish_with_one_collection
   - active: 0
     deactivateOnTurboEducation: 0
     title: Tunnista pelihahmon tarinallinen mekaniikka
@@ -317,7 +317,7 @@ MonoBehaviour:
     coins: 100
     points: 10
     educationCategoryType: ethical
-    educationCategoryTaskType: press_sustainable_consumption_objects
+    educationCategoryTaskType: find_the_carbon_footprint_meter
   - active: 1
     deactivateOnTurboEducation: 0
     title: Etsi kulttuuriviite
@@ -339,7 +339,7 @@ MonoBehaviour:
     coins: 100
     points: 10
     educationCategoryType: culture
-    educationCategoryTaskType: press_famous_thing_referring_objects
+    educationCategoryTaskType: spot_a_cultural_reference
   - active: 1
     deactivateOnTurboEducation: 0
     title: Tunnista pelin genre
@@ -362,7 +362,7 @@ MonoBehaviour:
     coins: 100
     points: 10
     educationCategoryType: culture
-    educationCategoryTaskType: what_style_types_game_has
+    educationCategoryTaskType: identify_the_game_genre
   - active: 1
     deactivateOnTurboEducation: 0
     title: Tunnista pelin arvot
@@ -384,7 +384,7 @@ MonoBehaviour:
     coins: 100
     points: 10
     educationCategoryType: ethical
-    educationCategoryTaskType: press_values_objects
+    educationCategoryTaskType: identify_game_values
   - active: 1
     deactivateOnTurboEducation: 0
     title: "\xC4\xE4nest\xE4 p\xE4\xE4t\xF6ksest\xE4"
@@ -405,7 +405,7 @@ MonoBehaviour:
     coins: 100
     points: 10
     educationCategoryType: social
-    educationCategoryTaskType: participate_clan_voting
+    educationCategoryTaskType: cast_your_vote
   - active: 1
     deactivateOnTurboEducation: 0
     title: "Ehdota myynti\xE4"
@@ -425,7 +425,7 @@ MonoBehaviour:
     coins: 100
     points: 10
     educationCategoryType: social
-    educationCategoryTaskType: suggest_item_to_flea_market
+    educationCategoryTaskType: propose_an_item_sale
   - active: 1
     deactivateOnTurboEducation: 0
     title: Laita tavara myyntiin
@@ -445,7 +445,7 @@ MonoBehaviour:
     coins: 100
     points: 10
     educationCategoryType: social
-    educationCategoryTaskType: add_item_to_flea_market
+    educationCategoryTaskType: list_an_item_for_sale
   - active: 0
     deactivateOnTurboEducation: 0
     title: "P\xE4ivit\xE4 klaanin motto"
@@ -467,7 +467,7 @@ MonoBehaviour:
     coins: 100
     points: 10
     educationCategoryType: social
-    educationCategoryTaskType: change_clan_motto
+    educationCategoryTaskType: update_clan_motto
   - active: 1
     deactivateOnTurboEducation: 0
     title: "Etsi p\xE4\xE4t\xF6ksenteon n\xE4kym\xE4"
@@ -489,7 +489,7 @@ MonoBehaviour:
     coins: 100
     points: 10
     educationCategoryType: culture
-    educationCategoryTaskType: find_power_or_equality_referring_window
+    educationCategoryTaskType: locate_decision_making
   - active: 1
     deactivateOnTurboEducation: 0
     title: Tunnista pelin tapahtumapaikka
@@ -510,7 +510,7 @@ MonoBehaviour:
     coins: 100
     points: 10
     educationCategoryType: story
-    educationCategoryTaskType: where_game_happens
+    educationCategoryTaskType: identify_the_setting
   - active: 0
     deactivateOnTurboEducation: 0
     title: Moraaliset dilemmat
@@ -556,7 +556,7 @@ MonoBehaviour:
     coins: 100
     points: 10
     educationCategoryType: story
-    educationCategoryTaskType: press_3_symbol_furniture
+    educationCategoryTaskType: identify_a_symbol
   - active: 1
     deactivateOnTurboEducation: 0
     title: Tunnista palkitseminen
@@ -578,7 +578,7 @@ MonoBehaviour:
     coins: 100
     points: 10
     educationCategoryType: ethical
-    educationCategoryTaskType: press_prize_giving_items
+    educationCategoryTaskType: spot_the_reward
   - active: 0
     deactivateOnTurboEducation: 0
     title: "Ehdota s\xE4\xE4nt\xF6muutosta"
@@ -598,7 +598,7 @@ MonoBehaviour:
     coins: 100
     points: 10
     educationCategoryType: culture
-    educationCategoryTaskType: choose_cultural_guideline_cultural_description
+    educationCategoryTaskType: propose_a_rule_change
   - active: 1
     deactivateOnTurboEducation: 0
     title: Vertaile defenssisotureita
@@ -622,7 +622,7 @@ MonoBehaviour:
     coins: 100
     points: 10
     educationCategoryType: ethical
-    educationCategoryTaskType: choose_ethically_better_character
+    educationCategoryTaskType: compare_defence_soldiers
   - active: 0
     deactivateOnTurboEducation: 0
     title: Muokkaa hahmosi statseja
@@ -660,7 +660,7 @@ MonoBehaviour:
     coins: 10
     points: 100
     educationCategoryType: action
-    educationCategoryTaskType: change_character_be_fast
+    educationCategoryTaskType: upgrade_a_defence_soldier
   - active: 0
     deactivateOnTurboEducation: 0
     title: "Muokkaa pelihahmosta kest\xE4v\xE4"
@@ -717,7 +717,7 @@ MonoBehaviour:
     coins: 100
     points: 10
     educationCategoryType: action
-    educationCategoryTaskType: play_battle
+    educationCategoryTaskType: play_a_battle
   - active: 0
     deactivateOnTurboEducation: 0
     title: Muokkaa pelihahmosta isokokoinen
@@ -821,7 +821,7 @@ MonoBehaviour:
     coins: 100
     points: 10
     educationCategoryType: action
-    educationCategoryTaskType: find_bug
+    educationCategoryTaskType: spot_the_glitch
   - active: 0
     deactivateOnTurboEducation: 0
     title: "Etsi kolme t\xE4rke\xE4\xE4 painiketta"
@@ -894,4 +894,4 @@ MonoBehaviour:
     coins: 100
     points: 10
     educationCategoryType: story
-    educationCategoryTaskType: choose_most_touching_intro
+    educationCategoryTaskType: choose_a_story_scene
