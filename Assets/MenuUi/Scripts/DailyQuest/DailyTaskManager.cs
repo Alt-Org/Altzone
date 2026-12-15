@@ -48,6 +48,8 @@ public class DailyTaskManager : AltMonoBehaviour
     // This is for the TurboEducation ChooseTask (so if the current task was a forced selection or not)
     private bool _currentTaskForced;
     public bool CurrentTaskForced { get { return _currentTaskForced; } set { _currentTaskForced = value; } }
+
+    public PlayerTask CurrentTask { get => _currentTask;}
     #endregion
 
 
@@ -578,10 +580,5 @@ public class DailyTaskManager : AltMonoBehaviour
         
         Debug.Log("Task id: " + DailyTaskManager.Instance.OwnTaskId + ", has been accepted.");
         
-    }
-
-    public PlayerTask GetCurrentTask()
-    {
-        return _currentTask;
     }
 }

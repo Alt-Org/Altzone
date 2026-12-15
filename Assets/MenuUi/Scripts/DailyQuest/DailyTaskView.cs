@@ -162,7 +162,7 @@ public class DailyTaskView : AltMonoBehaviour
 
     void OnMultipleChoiceProgress()
     {
-        gameObject.GetComponent<MultipleChoiceProgressListener>().UpdateProgressMultipleChoice(DailyTaskManager.Instance.GetCurrentTask());
+        gameObject.GetComponent<MultipleChoiceProgressListener>().UpdateProgressMultipleChoice(DailyTaskManager.Instance.CurrentTask);
     }
 
     void OnTaskAccept()
@@ -173,7 +173,7 @@ public class DailyTaskView : AltMonoBehaviour
     void OnTaskCancel()
     {
 
-        PlayerTask currentTask = DailyTaskManager.Instance.GetCurrentTask();
+        PlayerTask currentTask = DailyTaskManager.Instance.CurrentTask;
 
         if (currentTask != null)
         {
@@ -313,7 +313,7 @@ public class DailyTaskView : AltMonoBehaviour
             DailyQuest quest = AddTaskCardToView(task);
 
             // Update visually
-            quest.SetTaskAvailability(task != DailyTaskManager.Instance.GetCurrentTask());
+            quest.SetTaskAvailability(task != DailyTaskManager.Instance.CurrentTask);
 
         }
 
@@ -529,7 +529,7 @@ public class DailyTaskView : AltMonoBehaviour
 
     private void ShowCurrentTaskInfo()
     {
-        PlayerTask currentTask = DailyTaskManager.Instance.GetCurrentTask();
+        PlayerTask currentTask = DailyTaskManager.Instance.CurrentTask;
 
         if (currentTask == null) return;
 
