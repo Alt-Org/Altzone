@@ -61,6 +61,7 @@ namespace MenuUi.Scripts.Login
         [SerializeField] private Button _registerButton;
         [SerializeField] private Button _backButton;
         [SerializeField] private Button _backButton2;
+        [SerializeField] private Button _oldUserButton;
         [SerializeField] private Button _ageAuthButton;
         [SerializeField] private Button _skipHintButton;
         [SerializeField] private Button _setHintButton;
@@ -281,6 +282,7 @@ namespace MenuUi.Scripts.Login
             _backButton2.onClick.AddListener(() => _registerWindow.SetActive(false));
             _passwordResetExitButton.onClick.AddListener(ClosePasswordResetPanel);
             _ageVerificationExitButton.onClick.AddListener(CloseAgeVerificationPanel);
+            _oldUserButton.onClick.AddListener(SwitchToOldUser);
             _ageAuthButton.onClick.AddListener(OpenAgeVerificationPanel);
             _passwordHintExitButton.onClick.AddListener(ClosePasswordHintPanel);
             _passwordHintConfirmExitButton.onClick.AddListener(ClosePasswordHintPanel);
@@ -303,6 +305,7 @@ namespace MenuUi.Scripts.Login
             _registerPassword2VisibilityToggle.onValueChanged.RemoveListener((value) => SetPasswordVisibilityState(_registerPassword2InputField, value));
             _registerButton.onClick.RemoveListener(OpenRegister);
             _logInButton.onClick.RemoveListener(LogIn);
+            _oldUserButton.onClick.RemoveListener(SwitchToOldUser);
             _returnToSignInScreenButton.onClick.RemoveListener(CloseRegister);
             _ageAuthButton.onClick.RemoveListener(OpenAgeVerificationPanel);
             _setHintButton.onClick.RemoveListener(() => Register(_registerPasswordHintInputField.text, _registerPasswordHintAnswerInputField.text));
@@ -543,9 +546,16 @@ namespace MenuUi.Scripts.Login
             _ageVerificationPanel.SetActive(false);
         }
         private void OpenAgeVerificationPanel()
-        {
+        {   
             _ageVerificationPanel.SetActive(true);
         }
+        private void SwitchToOldUser()
+        {
+            _signInWindow.SetActive(true);
+            _registerWindow.SetActive(false);
+            Reset();
+        }
+
         private void ClosePasswordHintPanel()
         {
             _passwordHintWindow.SetActive(false);
