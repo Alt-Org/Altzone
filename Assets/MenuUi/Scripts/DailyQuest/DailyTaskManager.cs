@@ -141,13 +141,6 @@ public class DailyTaskManager : AltMonoBehaviour
                     //Storefront.Get().GetPlayerTasks(content => clanTasks = content);
 
                     serverTasks = content;
-                    if (serverTasks == null)
-                    {
-                        if (gameVersion is VersionType.Education or VersionType.TurboEducation)
-                            clanTasks = GenerateEducationTasks();
-                        else
-                            clanTasks = GenerateNormalTasks();
-                    }
                 }
                 else
                 {
