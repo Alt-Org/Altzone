@@ -65,7 +65,15 @@ public class DailyTaskProgressManager : AltMonoBehaviour
     private void Start()
     {
         StartCoroutine(Setup());
+        ServerManager.OnLogInStatusChanged += Setup;
     }
+
+    private void OnDestroy()
+    {
+        ServerManager.OnLogInStatusChanged -= Setup;
+    }
+
+    private void Setup(bool login) => StartCoroutine(Setup());
 
     private IEnumerator Setup()
     {

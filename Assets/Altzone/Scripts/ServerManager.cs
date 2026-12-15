@@ -587,7 +587,9 @@ public class ServerManager : MonoBehaviour
             playerData.friendPlayers = new(friendList);
             playerData.friendRequests = new(friendRequestList);
 
-            if(player.DailyTask == null) playerData.Task = null; //Reset Task if one cannot be gotten from server.
+            PlayerTasks.ValidateTask(player.DailyTask, out PlayerTask validatedTask);
+            playerData.Task = validatedTask;
+
         }
         PlayerPrefs.SetString("profileId", player.profile_id);
 

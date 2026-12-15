@@ -139,6 +139,12 @@ namespace Altzone.Scripts.Model.Poco.Game
 
         public static bool ValidateTask(ServerPlayerTask serverTask, out PlayerTask validatedTask)
         {
+            if (serverTask == null)
+            {
+                validatedTask = null;
+                return false;
+            }
+
             List<EducationDailyTaskData> educationTasks = DailyTaskConfig.Instance.GetEducationTasks();
 
             EducationDailyTaskData storedTask = educationTasks.FirstOrDefault(x => x.educationCategoryTaskType == serverTask.type);
