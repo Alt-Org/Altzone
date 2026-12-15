@@ -83,8 +83,8 @@ public class DailyTaskView : AltMonoBehaviour
 
     private List<GameObject> _clanPlayers = new List<GameObject>();
 
-    private List<GameObject> _dailyTaskCardSlots = new List<GameObject>();
-    [HideInInspector] public List<GameObject> DailyTaskCardSlots { get { return _dailyTaskCardSlots; } }
+    private List<DailyQuest> _dailyTaskCardSlots = new List<DailyQuest>();
+    [HideInInspector] public List<DailyQuest> DailyTaskCardSlots { get { return _dailyTaskCardSlots; } }
 
 
     private VersionType _gameVersion;
@@ -165,20 +165,23 @@ public class DailyTaskView : AltMonoBehaviour
         gameObject.GetComponent<MultipleChoiceProgressListener>().UpdateProgressMultipleChoice(DailyTaskManager.Instance.CurrentTask);
     }
 
-    void OnTaskAccept()
+    void OnTaskAccept(string id)
     {
+        if (!string.IsNullOrEmpty(id))
+        {
+            if (FindDailyQuestForTask(id) != null)
+                FindDailyQuestForTask(id).SetTaskAvailability(false); // Set task back to available (visually)
+        }
+
         SwitchTab(SelectedTab.OwnTask);
     }
 
-    void OnTaskCancel()
+    void OnTaskCancel(string id)
     {
-
-        PlayerTask currentTask = DailyTaskManager.Instance.CurrentTask;
-
-        if (currentTask != null)
+        if (!string.IsNullOrEmpty(id))
         {
-            if (FindDailyQuestForTask(currentTask) != null)
-                FindDailyQuestForTask(currentTask).SetTaskAvailability(true); // Set task back to available (visually)
+            if (FindDailyQuestForTask(id) != null)
+                FindDailyQuestForTask(id).SetTaskAvailability(true); // Set task back to available (visually)
         }
 
         _ownTaskPageHandler.ClearCurrentTask();
@@ -305,11 +308,13 @@ public class DailyTaskView : AltMonoBehaviour
 
     private void PopulateTasks(System.Action<bool> callback)
     {
-
+        _dailyTaskCardSlots.Clear();
         foreach (PlayerTask task in DailyTaskManager.Instance.ValidTasks)
         {
 
             DailyQuest quest = AddTaskCardToView(task);
+
+            if (quest != null) _dailyTaskCardSlots.Add(quest);
 
             // Update visually
             quest.SetTaskAvailability(task != DailyTaskManager.Instance.CurrentTask);
@@ -354,7 +359,7 @@ public class DailyTaskView : AltMonoBehaviour
         // Update OwnTaskPage in case already on OwnTask page
         if (_ownTaskPageHandler.isActiveAndEnabled) _ownTaskPageHandler.UpdateOwnTaskPage();
 
-        DailyQuest currentQuest = FindDailyQuestForTask(taskData);
+        DailyQuest currentQuest = FindDailyQuestForTask(taskData.Id);
         if (currentQuest == null) return;
         currentQuest.ReserveTask(taskData);
         currentQuest.UpdateProgressBar();
@@ -493,13 +498,13 @@ public class DailyTaskView : AltMonoBehaviour
         DailyTaskManager.Instance.SetHandleOwnTask(playerData.Task);
     }
 
-    private DailyQuest FindDailyQuestForTask(PlayerTask task)
+    private DailyQuest FindDailyQuestForTask(string id)
     {
-        foreach (GameObject taskCard in DailyTaskCardSlots)
+        foreach (DailyQuest taskCard in DailyTaskCardSlots)
         {
             DailyQuest taskQuest = taskCard.GetComponent<DailyQuest>();
 
-            if (taskQuest.TaskData.Id == task.Id)
+            if (taskQuest.TaskData.Id == id)
             {
                 return taskQuest;
             }

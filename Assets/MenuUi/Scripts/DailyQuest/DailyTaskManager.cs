@@ -31,10 +31,10 @@ public class DailyTaskManager : AltMonoBehaviour
 
     public List<PlayerTask> ValidTasks { get { return _validTasks; } }
 
-    public delegate void StopTask();
+    public delegate void StopTask(string id);
     public static event StopTask OnCancelTask;
 
-    public delegate void StartTask();
+    public delegate void StartTask(string id);
     public static event StartTask OnAcceptTask;
 
     public delegate void MultipleChoiceProgress();
@@ -396,7 +396,7 @@ public class DailyTaskManager : AltMonoBehaviour
 
         _currentTask = null;
         _currentPlayerData = savePlayerData;
-        DailyTaskProgressManager.Instance.ChangeCurrentTask(savePlayerData.Task);
+        DailyTaskProgressManager.Instance.ChangeCurrentTask(null);
         Debug.Log("Task id: " + _ownTaskId + ", has been canceled.");
         _ownTaskId = null;
         done(true);
@@ -480,7 +480,7 @@ public class DailyTaskManager : AltMonoBehaviour
                             break;
                         }
 
-                        OnAcceptTask?.Invoke();
+                        OnAcceptTask?.Invoke(_currentPlayerData.Task.Id);
 
                         ShowMultipleChoiceTask();
 
@@ -488,6 +488,7 @@ public class DailyTaskManager : AltMonoBehaviour
                     }
                 case PopupData.PopupDataType.CancelTask:
                     {
+                        var currentTask = _ownTaskId;
                         StartCoroutine(CancelTask(data2 => done = data2));
                         yield return new WaitUntil(() => done != null);   
 
@@ -497,7 +498,7 @@ public class DailyTaskManager : AltMonoBehaviour
                             break;
                         }
 
-                        OnCancelTask?.Invoke();
+                        OnCancelTask?.Invoke(currentTask);
 
                         break;
                     }
