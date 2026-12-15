@@ -339,17 +339,16 @@ public class ServerManager : MonoBehaviour
                     }
                     else
                     {
-                        List<PlayerTask> validatedTasksList = new();
+                        List<PlayerTask> validatedTasks = new();
 
                         foreach (ServerPlayerTask serverTask in tasks)
                         {
                             if (PlayerTasks.ValidateTask(serverTask, out PlayerTask validatedTask))
                             {
-                                validatedTasksList.Add(validatedTask);
+                                validatedTasks.Add(validatedTask);
                             }
                         }
 
-                        ClanTasks validatedTasks = GameConfig.Get().GameVersionType is VersionType.Education or VersionType.TurboEducation ? new(TaskVersionType.Education, validatedTasksList) : new(TaskVersionType.Normal, validatedTasksList);
                         Storefront.Get().SavePlayerTasks(validatedTasks, tasks =>
                         {
                             gettingTasks = false;

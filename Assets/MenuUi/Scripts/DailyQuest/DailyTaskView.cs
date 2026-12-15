@@ -307,7 +307,7 @@ public class DailyTaskView : AltMonoBehaviour
     private void PopulateTasks(System.Action<bool> callback)
     {
 
-        foreach (PlayerTask task in DailyTaskManager.Instance.ValidTasks.Tasks)
+        foreach (PlayerTask task in DailyTaskManager.Instance.ValidTasks)
         {
 
             DailyQuest quest = AddTaskCardToView(task);

@@ -323,7 +323,7 @@ public class ChooseTask : MonoBehaviour
     private PlayerTask GetRandomTaskFromCategory(EducationCategoryType category)
     {
         // Get all tasks from DailyTaskManager
-        List<PlayerTask> tasks = DailyTaskManager.Instance.ValidTasks.Tasks;
+        List<PlayerTask> tasks = DailyTaskManager.Instance.ValidTasks;
 
         List<PlayerTask> categoryTasks = new List<PlayerTask>();
 

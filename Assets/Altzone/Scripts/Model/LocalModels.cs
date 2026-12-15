@@ -300,12 +300,12 @@ namespace Altzone.Scripts.Model
             callback(new ReadOnlyCollection<CustomCharacter>(_storageData.CustomCharacters));
         }
 
-        internal void GetPlayerTasks(Action<ClanTasks> callback)
+        internal void GetPlayerTasks(Action<List<PlayerTask>> callback)
         {
             callback(_storageData.PlayerTasks);
         }
 
-        internal void SavePlayerTasks(ClanTasks tasks, Action<ClanTasks> callback)
+        internal void SavePlayerTasks(List<PlayerTask> tasks, Action<List<PlayerTask>> callback)
         {
             _storageData.PlayerTasks = tasks;
             callback(_storageData.PlayerTasks);
@@ -425,7 +425,7 @@ namespace Altzone.Scripts.Model
         public List<GameFurniture> GameFurniture = new();
         public List<PlayerData> PlayerData = new();
         public List<ClanData> ClanData = new();
-        public ClanTasks PlayerTasks= null;
+        public List<PlayerTask> PlayerTasks= null;
 
         public List<BaseCharacter> Characters { get => _characters; }
 
@@ -459,7 +459,7 @@ namespace Altzone.Scripts.Model
         public List<CustomCharacter> CustomCharacters = new();
         public List<PlayerData> PlayerData = new();
         public List<ClanData> ClanData = new();
-        public ClanTasks PlayerTasks = null;
+        public List<PlayerTask> PlayerTasks = null;
 
         [JsonConstructor]
         private StorageSaveData(){ }

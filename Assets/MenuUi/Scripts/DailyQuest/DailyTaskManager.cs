@@ -27,9 +27,9 @@ public class DailyTaskManager : AltMonoBehaviour
     private string _ownTaskId;
     public string OwnTaskId { get { return _ownTaskId; } set { _ownTaskId = value; } }
 
-    private ClanTasks _validTasks;
+    private List<PlayerTask> _validTasks;
 
-    public ClanTasks ValidTasks { get { return _validTasks; } }
+    public List<PlayerTask> ValidTasks { get { return _validTasks; } }
 
     public delegate void StopTask();
     public static event StopTask OnCancelTask;
@@ -119,7 +119,7 @@ public class DailyTaskManager : AltMonoBehaviour
     {
         var gameVersion = GameConfig.Get().GameVersionType;
 
-        ClanTasks clanTasks = null;
+        List<PlayerTask> clanTasks = null;
         List<ServerPlayerTask> serverTasks = null;
         
         StartCoroutine(GetPlayerData(content => _currentPlayerData = content)); //MQTT message tells if we need to fetch the data again.
@@ -165,53 +165,57 @@ public class DailyTaskManager : AltMonoBehaviour
 
         yield return new WaitUntil(() => clanTasks != null || serverTasks != null);
 
-        List<PlayerTask> validatedTasksList = new();
+        List<PlayerTask> validatedTasks = new();
 
         foreach (ServerPlayerTask serverTask in serverTasks)
         {
             if(PlayerTasks.ValidateTask(serverTask, out PlayerTask validatedTask))
             {
-                validatedTasksList.Add(validatedTask);
+                validatedTasks.Add(validatedTask);
+            }
+            else
+            {
+                Debug.LogWarning(serverTask.title.fi + " -> " + serverTask.type);
             }
         }
 
-        ClanTasks validatedTasks = gameVersion is VersionType.Education or VersionType.TurboEducation ? new(TaskVersionType.Education, validatedTasksList) : new(TaskVersionType.Normal, validatedTasksList);
-
         // Generate a list of working tasks if none of the tasks from server were validated
-        if (validatedTasks.Tasks.Count == 0)
+        if (validatedTasks.Count == 0)
         {
-            switch (gameVersion)
-            {
-                case VersionType.Education:
-                case VersionType.TurboEducation:
-                    validatedTasks = GenerateEducationTasks(); break;
-                case VersionType.Standard:
-                    validatedTasks = GenerateNormalTasks(); break;
-            }
+            if(clanTasks != null) validatedTasks = clanTasks;
+            else
+                switch (gameVersion)
+                {
+                    case VersionType.Education:
+                    case VersionType.TurboEducation:
+                        validatedTasks = GenerateEducationTasks(); break;
+                    case VersionType.Standard:
+                        validatedTasks = GenerateNormalTasks(); break;
+                }
         }
         // Store validated tasks
         _validTasks = validatedTasks;
 
         // Find a matching task from playerdata with a validated task, if it exists
-        for (int i = 0; i < validatedTasks.Tasks.Count; i++)
+        for (int i = 0; i < validatedTasks.Count; i++)
         {
 
-            PlayerTask task = validatedTasks.Tasks[i];
+            PlayerTask task = validatedTasks[i];
 
             if (_currentPlayerData.Task != null && _currentPlayerData.Task.Id == task.Id) _currentTask = task;
-
-            if (_currentPlayerData.Id == task.PlayerId)
-            {
-                _currentPlayerData.Task = task; //TODO: Remove when fetching task data works.
-                _currentTask = task;
-            }
+            else
+                if (_currentPlayerData.Id == task.PlayerId)
+                {
+                    _currentPlayerData.Task = task; //TODO: Remove when fetching task data works.
+                    _currentTask = task;
+                }
             Debug.Log("Created Task: " + task.Id);
         }
 
         callback(true);
     }
 
-    private ClanTasks GenerateNormalTasks()
+    private List<PlayerTask> GenerateNormalTasks()
     {
         List<PlayerTask> tasklist = new();
         List<NormalDailyTaskData> normalTasks = DailyTaskConfig.Instance.GetNormalTasks();
@@ -250,10 +254,10 @@ public class DailyTaskManager : AltMonoBehaviour
             tasklist.Add(new(serverTask));
         }
 
-        return new(TaskVersionType.Normal, tasklist);
+        return tasklist;
     }
 
-    private ClanTasks GenerateEducationTasks()
+    private List<PlayerTask> GenerateEducationTasks()
     {
         List<PlayerTask> tasklist = new();
         List<EducationDailyTaskData> educationTasks = DailyTaskConfig.Instance.GetEducationTasks();
@@ -293,7 +297,7 @@ public class DailyTaskManager : AltMonoBehaviour
             tasklist.Add(new(serverTask));
         }
 
-        return new(TaskVersionType.Education, tasklist);
+        return tasklist;
     }
 
     public void TESTAddTaskProgress()
