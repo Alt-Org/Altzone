@@ -1,13 +1,8 @@
 //! @file BattlePlayerManagerData.qtn
 //! <summary>
 //! Contains @cref{Quantum,BattlePlayerManagerDataQSingleton} that is used internally by @cref{Battle.QSimulation.Player,BattlePlayerManager}
-//! to store <b>{Player Manager Data}</b> that is affected by the current state of the game.  
-//! Contains enum used for managing all players' states.
+//! to store <b>{Player Manager Data}</b> that is affected by the current state of the game.
 //! </summary>
-//!
-//! ## Generated Enums
-//! - @cref{Quantum,BattlePlayerPlayState}  
-//!   @copybrief Quantum.BattlePlayerPlayState
 //!
 //! ## Generated Structs
 //! - @cref{Quantum,BattlePlayerManagerDataQSingleton}  
@@ -15,33 +10,6 @@
 
 // ---------------------------------------------------------------------------------------------------- //
 
-/// @enum Quantum::BattlePlayerPlayState
-/// <summary>
-/// Player state enum used to track the state of each player.
-/// </summary>
-///
-/// Tracks the state of the player itself and is detached from characters that the player uses.  
-/// Each PlayerSlot has a play state associated with it including slots that have no player.
-///
-/// @bigtext{Generated from @ref BattlePlayerManagerData.qtn}  
-/// @bigtext{Extended with @cref{Battle.QSimulation.Player,BattlePlayerPlayStateExtension}}
-///
-// {
-    /// @var Quantum::BattlePlayerPlayState Quantum::BattlePlayerPlayState::NotInGame
-    /// Player is not in game.
-
-    /// @var Quantum::BattlePlayerPlayState Quantum::BattlePlayerPlayState::OutOfPlay
-    /// Player is in the game but has no character in the arena.
-
-    /// @var Quantum::BattlePlayerPlayState Quantum::BattlePlayerPlayState::OutOfPlayRespawning
-    /// Player is in the game but their character is respawning.
-
-    /// @var Quantum::BattlePlayerPlayState Quantum::BattlePlayerPlayState::OutOfPlayFinal
-    /// Player is in the game but they have run out of characters.
-
-    /// @var Quantum::BattlePlayerPlayState Quantum::BattlePlayerPlayState::InPlay
-    /// Player is in the game and has a character in the arena.
-// }
 
 /// @struct Quantum::BattlePlayerManagerDataQSingleton
 /// <summary>

@@ -1,7 +1,11 @@
 //! @file BattlePlayerData.qtn
 //! <summary>
-//! Contains @cref{Quantum,BattlePlayerData} struct for **Data** related to the **Player** itself.
+//! Contains @cref{Quantum,BattlePlayerData} struct for [{Player Data}](#page-concepts-player-data) related to the **Player** itself and other related @ref BattlePlayerData.qtn "Types".
 //! </summary>
+//!
+//! ## Generated Enums
+//! - @cref{Quantum,BattlePlayerPlayState}  
+//!   @copybrief Quantum.BattlePlayerPlayState
 //!
 //! ## Generated Structs
 //! - @cref{Quantum,BattlePlayerData}  
@@ -9,7 +13,33 @@
 
 // ---------------------------------------------------------------------------------------------------- //
 
-// Using experimental formatting
+/// @enum Quantum::BattlePlayerPlayState
+/// <summary>
+/// Player state enum used to track the state of each player.
+/// </summary>
+///
+/// Tracks the state of the player itself and is detached from characters that the player uses.  
+/// Each PlayerSlot has a play state associated with it including slots that have no player.
+///
+/// @bigtext{Generated from @ref BattlePlayerData.qtn}  
+/// @bigtext{Extended with @cref{Battle.QSimulation.Player,BattlePlayerPlayStateExtension}}
+///
+// {
+    /// @var Quantum::BattlePlayerPlayState Quantum::BattlePlayerPlayState::NotInGame
+    /// Player is not in game.
+
+    /// @var Quantum::BattlePlayerPlayState Quantum::BattlePlayerPlayState::OutOfPlay
+    /// Player is in the game but has no character in the arena.
+
+    /// @var Quantum::BattlePlayerPlayState Quantum::BattlePlayerPlayState::OutOfPlayRespawning
+    /// Player is in the game but their character is respawning.
+
+    /// @var Quantum::BattlePlayerPlayState Quantum::BattlePlayerPlayState::OutOfPlayFinal
+    /// Player is in the game but they have run out of characters.
+
+    /// @var Quantum::BattlePlayerPlayState Quantum::BattlePlayerPlayState::InPlay
+    /// Player is in the game and has a character in the arena.
+// }
 
 /// @struct Quantum::BattlePlayerData
 /// <summary>
