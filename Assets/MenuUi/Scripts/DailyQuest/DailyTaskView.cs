@@ -286,7 +286,6 @@ public class DailyTaskView : AltMonoBehaviour
     /// <returns>DailyQuest from the given PlayerTask</returns>
     public DailyQuest AddTaskCardToView(PlayerTask task)
     {
-
         GameObject prefabToInstantiate = (
                 _gameVersion is VersionType.Education or VersionType.TurboEducation ?
                 GetEducationPrefabCategory(task.EducationCategory) :

@@ -1770,19 +1770,19 @@ public class ServerManager : MonoBehaviour
         }));
     }
 
-    public IEnumerator ReservePlayerTaskFromServer(string taskId, Action<PlayerTask> callback)
+    public IEnumerator ReservePlayerTaskFromServer(PlayerTask task, Action<PlayerTask> callback)
     {
-        yield return StartCoroutine(WebRequests.Put(SERVERADDRESS + "dailyTasks/reserve/" + taskId, "", AccessToken, request =>
+        yield return StartCoroutine(WebRequests.Put(SERVERADDRESS + "dailyTasks/reserve/" + task.Id, "", AccessToken, request =>
         {
             if (request.result == UnityWebRequest.Result.Success)
             {
                 JObject result = JObject.Parse(request.downloadHandler.text);
-                //Debug.LogWarning(result);
-                ServerPlayerTask task = result["data"]["Object"].ToObject<ServerPlayerTask>();
+                Debug.LogWarning(result);
+                //ServerPlayerTask task = result["data"]["DailyTask"].ToObject<ServerPlayerTask>();
                 //Clan = clan;
 
                 if (callback != null)
-                    callback(new(task));
+                    callback(task);
             }
             else
             {

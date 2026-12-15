@@ -548,7 +548,7 @@ public class DailyTaskManager : AltMonoBehaviour
         {
             bool? timeout = null;
             Coroutine coroutineTimeout;
-            StartCoroutine(ServerManager.Instance.ReservePlayerTaskFromServer(playerTask.Id, data => reserveResult = data));
+            StartCoroutine(ServerManager.Instance.ReservePlayerTaskFromServer(playerTask, data => reserveResult = data));
             coroutineTimeout = StartCoroutine(WaitUntilTimeout(TimeoutSeconds, data => timeout = data));
             yield return new WaitUntil(() => (reserveResult != null || timeout != null));
 
