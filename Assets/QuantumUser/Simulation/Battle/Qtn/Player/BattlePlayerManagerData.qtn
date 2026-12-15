@@ -1,12 +1,3 @@
-enum BattlePlayerPlayState
-{
-   NotInGame,
-   OutOfPlay,
-   OutOfPlayRespawning,
-   OutOfPlayFinal,
-   InPlay
-}
-
 singleton component BattlePlayerManagerDataQSingleton
 {
     int PlayerCount;

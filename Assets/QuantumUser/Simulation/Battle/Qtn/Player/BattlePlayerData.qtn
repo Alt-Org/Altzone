@@ -1,3 +1,12 @@
+enum BattlePlayerPlayState
+{
+   NotInGame,
+   OutOfPlay,
+   OutOfPlayRespawning,
+   OutOfPlayFinal,
+   InPlay
+}
+
 struct BattlePlayerData
 {
     PlayerRef             PRef;
