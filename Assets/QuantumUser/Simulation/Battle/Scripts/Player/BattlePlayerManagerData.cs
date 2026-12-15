@@ -17,15 +17,17 @@ namespace Battle.QSimulation.Player
     public unsafe partial class BattlePlayerManager
     {
         /// <summary>
-        /// Private class used internally by <see cref="BattlePlayerManager"/> for accessing <b>%Data</b> related to <b>%Players</b>.
+        /// Private class used internally by <see cref="BattlePlayerManager"/> for handling <b>{%Player Manager %Data}</b>.
         /// </summary>
         ///
-        /// This class handles both constant **%Data** access that is not affected by the current state of the game and **%Data** access that is affected by it.<br/>
-        /// **%Data** that is affected by the current state of the game is stored in the @cref{Quantum,BattlePlayerManagerDataQSingleton}.
+        /// This class handles both **constant** <b>{%Player Manager %Data}</b> that **is not affected** by the **current state of the game** and <b>{%Player Manager %Data}</b> that **is affected** by **it**.<br/>
+        /// <b>{%Player Manager %Data}</b> that **is affected** by the **current state of the game** is stored in the @cref{Quantum,BattlePlayerManagerDataQSingleton}.
         ///
-        /// For simplicity, all **%Data** access methods are implemented statically, but methods that are affected by the current state of the game take the
+        /// For simplicity, all <b>{%Player Manager %Data}</b> access methods are implemented statically, but methods that **are affected** by the **current state of the game** take the
         /// @cref{Battle.QSimulation.Player.BattlePlayerManager,Data.Ref} struct as an argument.<br/>
         /// The @cref{Battle.QSimulation.Player.BattlePlayerManager,Data.Ref} is a wrapper for the @cref{Quantum,BattlePlayerManagerDataQSingleton}.
+        ///
+        /// See [{Player Manager Data}](#page-concepts-player-simulation-management-playermanager-player-manager-data) for info.
         private static class Data
         {
             /// <summary>

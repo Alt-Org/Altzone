@@ -743,18 +743,21 @@ methods also affect the [{Player PlayState}](#page-concepts-player-playstate) of
 ##### Player Manager Data {#page-concepts-player-simulation-management-playermanager-player-manager-data}
 
 The [{PlayerManager}](#page-concepts-player-simulation-management-playermanager) internally uses the @cref{Battle.QSimulation.Player,BattlePlayerManager.Data}
-struct to handle [{Data related to Players}](#page-concepts-player-simulation-management-playermanager-data-related-to-players).
+static class to **handle** [{Data related to Players}](#page-concepts-player-simulation-management-playermanager-data-related-to-players).
 
-The @cref{Quantum,BattlePlayerManagerDataQSingleton} struct is a **%Quantum Singleton Component** defined in and generated from @ref BattlePlayerManagerData.qtn,
-which is used to store **Data** that is affected by the current state of the game.  
-There is also **%Data** that is constant and not affected by the current state of the game.
+The @cref{Quantum,BattlePlayerManagerDataQSingleton} **%Quantum Singleton Component** is used to store **%Player Manager %Data** that **is affected** by the **current state of the game**.  
+There is also **%Player Manager %Data** that is **constant** and **not affected** by the **current state of the game**.
 
-The @cref{Battle.QSimulation.Player,BattlePlayerManager.Data} struct handles all **%Data** regardless of if it is affected by the current state of the game or not.
+The @cref{Battle.QSimulation.Player,BattlePlayerManager.Data} static class **handles** all **%Player Manager %Data regardless of whether it is affected** by the **current state of the game or not**.
 
 The @cref{Quantum,BattlePlayerManagerDataQSingleton} is accessed using the
 @cref{Battle.QSimulation.Player,BattlePlayerManager.Data.Ref} wrapper struct.  
-In practice, the @cref{Battle.QSimulation.Player,BattlePlayerManager.Data.Ref} struct is given as an argument to @cref{Battle.QSimulation.Player,BattlePlayerManager.Data}
+In practice, the @cref{Battle.QSimulation.Player,BattlePlayerManager.Data.Ref} struct is given as an argument to @cref{Battle.QSimulation.Player,BattlePlayerManager.Data} static class
 methods that need to access the @cref{Quantum,BattlePlayerManagerDataQSingleton}.
+
+The @cref{Battle.QSimulation.Player,BattlePlayerManager.Data} static class and @cref{Battle.QSimulation.Player,BattlePlayerManager.Data.Ref} struct
+are defined in @ref BattlePlayerManagerData.cs  
+The @cref{Quantum,BattlePlayerManagerDataQSingleton} **%Quantum Singleton Component** is defined in and generated from @ref BattlePlayerManagerData.qtn
 
 <br/>
 

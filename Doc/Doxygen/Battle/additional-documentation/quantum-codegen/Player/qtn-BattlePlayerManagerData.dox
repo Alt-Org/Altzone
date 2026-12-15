@@ -1,7 +1,7 @@
 //! @file BattlePlayerManagerData.qtn
 //! <summary>
 //! Contains @cref{Quantum,BattlePlayerManagerDataQSingleton} that is used internally by @cref{Battle.QSimulation.Player,BattlePlayerManager}
-//! to store <b>{Player Manager Data}</b> that is affected by the current state of the game.
+//! to store [{Player Manager Data}](#page-concepts-player-simulation-management-playermanager-player-manager-data) that **is affected** by the **current state of the game**.
 //! </summary>
 //!
 //! ## Generated Structs
@@ -13,7 +13,7 @@
 
 /// @struct Quantum::BattlePlayerManagerDataQSingleton
 /// <summary>
-/// Singleton component that is used internally by @cref{Battle.QSimulation.Player,BattlePlayerManager} to store <b>{Player Manager Data}</b> that is affected by the current state of the game.
+/// Singleton component that is used internally by @cref{Battle.QSimulation.Player,BattlePlayerManager} to store <b>{Player Manager Data}</b> that **is affected** by the **current state of the game**.
 /// </summary>
 ///
 /// See [{BattlePlayerManager}](#page-concepts-player-simulation-management-playermanager) for more info.  
