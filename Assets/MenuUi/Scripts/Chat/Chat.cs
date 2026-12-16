@@ -181,6 +181,14 @@ public class Chat : AltMonoBehaviour
             _inputField.text = textFromButton;
         }
 
+        //Clears the current Responses
+        if (_chatResponseContent.transform.childCount > 0)
+            foreach (Transform child in _chatResponseContent.transform)
+            {
+
+                Destroy(child.gameObject);
+            }
+
         StartCoroutine(GetPlayerData(data =>
         {
 
