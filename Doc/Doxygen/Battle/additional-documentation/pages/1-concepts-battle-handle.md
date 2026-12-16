@@ -47,7 +47,7 @@ C#
 ```cs
 struct Battle(Entity Type)Handle
 {
-  public static Battle(entity type)Handle Create(EntityRef entityRef)
+  public static Battle(Entity Type)Handle Create(EntityRef entityRef)
 
   // Fields for EntityRef, Component pointers and other data/references
   ...
@@ -98,9 +98,9 @@ implement other properties and methods overlapping with the more general [{Battl
 
 C#
 ```cs
-struct Battle(entity type)Handle : BattleManagedEntityHandle.IComposite
+struct Battle(Entity Type)Handle : BattleManagedEntityHandle.IComposite
 {
-  public static Battle(entity type)Handle Create(EntityRef entityRef)
+  public static Battle(Entity Type)Handle Create(EntityRef entityRef)
 
   // Fields for ManagedEntityHandle, Component pointers and other data/references
   ...
