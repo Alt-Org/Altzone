@@ -761,10 +761,10 @@ The @cref{Quantum,BattlePlayerManagerDataQSingleton} **%Quantum Singleton Compon
 
 <br/>
 
-#### PlayerHandle {#page-concepts-player-simulation-management-playerhandle}
+#### PlayerHandle (struct) {#page-concepts-player-simulation-management-playerhandle}
 
-The @cref{Battle.QSimulation.Game,BattlePlayerHandle} is a special case [{Managed Composite Entity Type Handle}](#page-concepts-battle-handle-managed-composite-type-handle),
-as it contains data on the **Player** itself, who is not an entity, and optionally, data on one [{Loaded Character}](#page-concepts-player-simulation-management-playerhandle-loaded-character).  
+The @cref{Battle.QSimulation.Game,BattlePlayerHandle} struct is a special case [{Managed Composite Entity Type Handle}](#page-concepts-battle-handle-managed-composite-type-handle),
+as it contains data on the **Player** itself, who is not an **Entity**, and optionally, data on one [{Loaded Character}](#page-concepts-player-simulation-management-playerhandle-loaded-character).  
 As stated before, the @cref{Battle.QSimulation.Game,BattlePlayerHandle} can be used to **Handle** the **Player** itself detached from any **Character**.
 
 A @cref{Battle.QSimulation.Game,BattlePlayerHandle} for the **Player** itself with **no** [{Loaded Character}](#page-concepts-player-simulation-management-playerhandle-loaded-character)
@@ -787,7 +787,8 @@ Each **Linked/Associated Entity** has a @cref{Quantum,BattlePlayerLinkEntityType
 | The **Hitbox Entities** of the [{Player Shield Entities}](#page-concepts-player-character-and-shield-entity) associated with the main [{Player Character Entity}](#page-concepts-player-character-and-shield-entity). | @cref{Quantum.BattlePlayerLinkEntityType,Shield}    |
 
 If a [{PlayerHandle}](#page-concepts-player-simulation-management-playerhandle) is **Created** from a **Linked/Associated Entity** of **Type** @cref{Quantum.BattlePlayerLinkEntityType,Hitbox},
-the [{PlayerHandle}](#page-concepts-player-simulation-management-playerhandle) will have an [{Available Collided Hitbox}](#page-concepts-player-simulation-management-playerhandle-collided-hitbox).  
+the [{PlayerHandle}](#page-concepts-player-simulation-management-playerhandle) will have an [{Available Collided Hitbox}](#page-concepts-player-simulation-management-playerhandle-collided-hitbox)
+in addition to a [{Loaded Character}](#page-concepts-player-simulation-management-playerhandle-loaded-character).  
 If a [{PlayerHandle}](#page-concepts-player-simulation-management-playerhandle) is **Created** from a **Linked/Associated Entity** of **Type** @cref{Quantum.BattlePlayerLinkEntityType,Character}
 or @cref{Quantum.BattlePlayerLinkEntityType,Shield}, the [{PlayerHandle}](#page-concepts-player-simulation-management-playerhandle)
 will just have a [{Loaded Character}](#page-concepts-player-simulation-management-playerhandle-loaded-character).

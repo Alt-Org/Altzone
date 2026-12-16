@@ -1,6 +1,6 @@
 //! @file BattleArenaQSpec.cs
 //! <summary>
-//! Contains @cref{Battle.QSimulation.Game,BattleArenaQSpec} class for defining the battlearena layout, settings and spawn positions.
+//! Contains @cref{Battle.QSimulation.Game,BattleArenaQSpec} class for defining <b>BattleArena</b> specification, meaning layout and other <b>Arena</b> settings.
 //! </summary>
 //!
 //! @bigtext{Filled with data from @ref BattleArenaQSpec.asset "BattleArenaQSpec" data asset.}

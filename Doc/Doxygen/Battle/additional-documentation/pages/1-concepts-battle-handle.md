@@ -35,7 +35,7 @@ Each **Entity Type Handle** usually has a [{Create method}](#page-concepts-battl
 that takes an **EntityRef** as an [{Identifier}](#page-concepts-battle-handle) used to fetch the **Components**.
 
 An **Entity Type Handle** can have a [{Handle Link Component}](#page-concepts-battle-handle-entity-type-handle-link-component),
-allowing the use of any [{Linked/Associated}](#page-concepts-battle-handle-entity-type-handle-link-component) **Entities** as an argument.  
+allowing the use of any [{Linked/Associated}](#page-concepts-battle-handle-entity-type-handle-link-component) **Entities** as an argument for a [{Create method}](#page-concepts-battle-handle).  
 Each **Entity Type Handle** that has a [{Handle Link Component}](#page-concepts-battle-handle-entity-type-handle-link-component) should implement a **static CreateLink** method
 for creating and adding it's respective [{Handle Link Component}](#page-concepts-battle-handle-entity-type-handle-link-component) to a given **Entity** that should be
 [{Linked/Associated}](#page-concepts-battle-handle-entity-type-handle-link-component).
@@ -45,7 +45,7 @@ implement other properties and methods overlapping with the more general [{Battl
 
 C#
 ```cs
-struct Battle(entity type)Handle
+struct Battle(Entity Type)Handle
 {
   public static Battle(entity type)Handle Create(EntityRef entityRef)
 

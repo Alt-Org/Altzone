@@ -18,7 +18,7 @@ using Battle.QSimulation.Projectile;
 namespace Battle.QSimulation.Game
 {
     /// <summary>
-    /// <b>{Entity Type Handle}</b> for handling <b>{Managed Entities}</b>
+    /// An <b>{Entity Type Handle}</b> for handling <b>{Managed Entities}</b>
     /// </summary>
     ///
     /// This **Type Handle** differs from the usual implementation, as it wraps the **EntityRef**
@@ -200,9 +200,9 @@ namespace Battle.QSimulation.Game
     /// </summary>
     ///
     /// See [{PlayerHandle}](#page-concepts-player-simulation-management-playerhandle) for more info.<br/>
-    /// See [{BattleHandle}](#page-concepts-battle-handle) for more info.<br/>
+    /// See [{Battle Handle}](#page-concepts-battle-handle), <b>{Handle}</b> for more info.<br/>
     /// See [{Managed Composite Entity Type Handle}](#page-concepts-battle-handle-managed-composite-type-handle) for more info.<br/>
-    /// See [{Character Entity}](#page-concepts-player-character-and-shield-entity) for more info.
+    /// See [{Player Character Entities}](#page-concepts-player-character-and-shield-entity) for more info.
     public unsafe struct BattlePlayerHandle : BattleManagedEntityHandle.IComposite
     {
         //! @anchor BattlePlayerHandle-CreateMethods
@@ -221,10 +221,11 @@ namespace Battle.QSimulation.Game
         /// Use @cref{Battle.QSimulation.Game.BattlePlayerHandle,Create(Frame\, EntityRef)}
         /// to <b>Create</b> a <b>Handle</b> for the <b>%Player</b> and a <b>Character</b>.
         ///
-        /// See [{PlayerHandle}](#page-concepts-player-simulation-management-playerhandle) for more info.
+        /// See [{PlayerHandle}](#page-concepts-player-simulation-management-playerhandle) for more info.<br/>
+        /// See [{Player Slot}](#page-concepts-player-slots-teams) for more info.
         ///
         /// <param name="f">Current simulation frame.</param>
-        /// <param name="slot">Slot of the <b>%Player</b> the handle is being created for.</param>
+        /// <param name="slot"><b>{Slot}</b> of the <b>%Player</b> the <b>Handle</b> is being <b>Created</b> for.</param>
         ///
         /// <returns>The <b>Created Handle</b>.</returns>
         public static BattlePlayerHandle Create(Frame f, BattlePlayerSlot slot)
@@ -246,7 +247,7 @@ namespace Battle.QSimulation.Game
         /// See [{PlayerHandle}](#page-concepts-player-simulation-management-playerhandle) for more info.<br/>
         /// See [{Player Data}](#page-concepts-player-data) for more info.
         ///
-        /// <param name="playerData">Reference to <b>{Data}</b> of the <b>%Player</b> the handle is being <b>Created</b> for.</param>
+        /// <param name="playerData">Reference to <b>{%Player Data}</b> of the <b>%Player</b> the <b>Handle</b> is being <b>Created</b> for.</param>
         ///
         /// <returns>The <b>Created Handle</b>.</returns>
         public static BattlePlayerHandle Create(BattlePlayerData.Ref playerData)
@@ -270,7 +271,7 @@ namespace Battle.QSimulation.Game
         /// See [{Linked/Associated Entity}](#page-concepts-player-simulation-management-playerhandle-linked-entities) for more info.
         ///
         /// <param name="f">Current simulation frame.</param>
-        /// <param name="entityRef">EntityRef of the <b>%Player</b> the handle is being created for.</param>
+        /// <param name="entityRef"><b>{Linked/Associated Entity}</b> the <b>{PlayerHandle}</b> will be <b>Created</b> based on.</param>
         ///
         /// <returns>The <b>Created Handle</b>.</returns>
         public static BattlePlayerHandle Create(Frame f, EntityRef entityRef)
@@ -301,13 +302,15 @@ namespace Battle.QSimulation.Game
         /// and <paramref name="linkEntityRef"/> of <paramref name="type"/>.
         /// </summary>
         ///
-        /// See [{Linked/Associated Entity}](#page-concepts-player-simulation-management-playerhandle-linked-entities) for more info.
+        /// See [{Linked/Associated Entity}](#page-concepts-player-simulation-management-playerhandle-linked-entities), <b>{Associated}</b> for more info.<br/>
+        /// See [{Player Slot}](#page-concepts-player-slots-teams) for more info.<br/>
+        /// See [{Player Character Entities}](#page-concepts-player-character-and-shield-entity) for more info.
         ///
         /// <param name="f">Current simulation frame.</param>
-        /// <param name="slot">Slot <b>{Associated}</b> with <paramref name="linkEntityRef"/></param>
-        /// <param name="characterEntityRef">Character EntityRef <b>{Associated}</b> with <paramref name="linkEntityRef"/></param>
-        /// <param name="type">The type of entity this <b>{Association}</b> is being created for.</param>
-        /// <param name="linkEntityRef">EntityRef of the entity this <b>{Link/Association}</b> is being created for.</param>
+        /// <param name="slot"><b>{Slot}</b> of the <b>%Player</b> <b>{Associated}</b> with <paramref name="linkEntityRef"/></param>
+        /// <param name="characterEntityRef"><b>EntityRef</b> of the <b>{Character Entity}</b> <b>{Associated}</b> with <paramref name="linkEntityRef"/></param>
+        /// <param name="type">The <see cref="BattlePlayerLinkEntityType"/> of <paramref name="linkEntityRef"/> this <b>{Link/Association}</b> is being created for.</param>
+        /// <param name="linkEntityRef"><b>EntityRef</b> of the <b>Entity</b> this <b>{Link/Association}</b> is being created for.</param>
         public static void CreateLink(Frame f, BattlePlayerSlot slot, EntityRef characterEntityRef, BattlePlayerLinkEntityType type, EntityRef linkEntityRef)
         {
             BattlePlayerLinkQComponent playerLink = new()
@@ -656,11 +659,11 @@ namespace Battle.QSimulation.Game
     }
 
     /// <summary>
-    /// <b>{Managed Composite Entity Type Handle}</b> for handling <b>{Shield Entities}</b>.
+    /// A <b>{Managed Composite Entity Type Handle}</b> for handling <b>{Shield Entities}</b>.
     /// </summary>
     ///
-    /// See [{Managed Composite Type Handle}](#page-concepts-battle-handle-managed-composite-type-handle) for more info.<br/>
     /// See [{PlayerShieldHandle}](#page-concepts-player-simulation-management-playershieldhandle) for more info.<br/>
+    /// See [{Managed Composite Type Handle}](#page-concepts-battle-handle-managed-composite-type-handle) for more info.<br/>
     /// See [{Shield Entity}](#page-concepts-player-character-and-shield-entity) for more info.
     public unsafe struct BattlePlayerShieldHandle : BattleManagedEntityHandle.IComposite
     {
@@ -672,7 +675,7 @@ namespace Battle.QSimulation.Game
         /// See [{Linked/Associated Entity}](#page-concepts-player-simulation-management-playershieldhandle-linked-associated-entities) for more info.
         ///
         /// <param name="f">Current simulation frame.</param>
-        /// <param name="entityRef">EntityRef of the shield the handle is being created for.</param>
+        /// <param name="entityRef"><b>{Linked/Associated Entity}</b> the <b>{PlayerShieldHandle}</b> will be <b>Created</b> based on.</param>
         ///
         /// <returns>The created handle.</returns>
         public static BattlePlayerShieldHandle Create(Frame f, EntityRef entityRef)
@@ -695,12 +698,13 @@ namespace Battle.QSimulation.Game
         /// and <paramref name="linkEntityRef"/> of <paramref name="type"/>.
         /// </summary>
         ///
-        /// See [{Linked/Associated Entity}](#page-concepts-player-simulation-management-playershieldhandle-linked-associated-entities) for more info.
+        /// See [{Linked/Associated Entity}](#page-concepts-player-simulation-management-playershieldhandle-linked-associated-entities) for more info.<br/>
+        /// See [{Player Shield Entities}](#page-concepts-player-character-and-shield-entity) for more info.
         ///
         /// <param name="f">Current simulation frame.</param>
-        /// <param name="shieldEntityRef">Shield EntityRef <b>{Associated}</b> with <paramref name="linkEntityRef"/></param>
-        /// <param name="type">The type of entity this <b>{Association}</b> is being created for.</param>
-        /// <param name="linkEntityRef">EntityRef of the entity this <b>{Link/Association}</b> is being created for.</param>
+        /// <param name="shieldEntityRef"><b>EntityRef</b> of the <b>{Shield Entity}</b> <b>{Associated}</b> with <paramref name="linkEntityRef"/></param>
+        /// <param name="type">The <see cref="BattlePlayerShieldLinkEntityType"/> of <paramref name="linkEntityRef"/> this <b>{Link/Association}</b> is being created for.</param>
+        /// <param name="linkEntityRef"><b>EntityRef</b> of the <b>Entity</b> this <b>{Link/Association}</b> is being created for.</param>
         public static void CreateLink(Frame f, EntityRef shieldEntityRef, BattlePlayerShieldLinkEntityType type, EntityRef linkEntityRef)
         {
             BattlePlayerShieldLinkQComponent shieldLink = new()
@@ -869,7 +873,7 @@ namespace Battle.QSimulation.Game
     }
 
     /// <summary>
-    /// <b>{Managed Composite Entity Type Handle}</b> for handling projectiles.
+    /// A <b>{Managed Composite Entity Type Handle}</b> for handling projectiles.
     /// </summary>
     ///
     /// See [{Managed Composite Type Handle}](#page-concepts-battle-handle-managed-composite-type-handle) for more info.
@@ -879,10 +883,10 @@ namespace Battle.QSimulation.Game
         /// Creates a <see cref="BattleProjectileHandle"/> for a projectile based on {Linked/Associated} <paramref name="entityRef"/>
         /// </summary>
         ///
-        /// See [{Linked/Associated Entity}](#page-concepts-player-simulation-management-playerhandle-linked-entities) for more info.
+        /// See Linked/Associated Entity for more info. (definition for this concept does not exist yet. there needs to be a concept definition for what is a Linked/Associated Entity in the context of projectiles.)
         ///
         /// <param name="f">Current simulation frame.</param>
-        /// <param name="entityRef">EntityRef of the projectile the handle is being created for.</param>
+        /// <param name="entityRef">{Linked/Associated Entity} the {ProjectileHandle} will be <b>Created</b> based on.</param>
         ///
         /// <returns>The created handle.</returns>
         public static BattleProjectileHandle Create(Frame f, EntityRef entityRef)
@@ -918,15 +922,15 @@ namespace Battle.QSimulation.Game
         }
 
         /// <summary>
-        /// Creates a <b>{Link/Association}</b> between <paramref name="projectileEntityRef"/>
+        /// Creates a {Link/Association} between <paramref name="projectileEntityRef"/>
         /// and <paramref name="linkEntityRef"/>.
         /// </summary>
         ///
-        /// See [{Linked/Associated Entity}](#page-concepts-player-simulation-management-playerhandle-linked-entities) for more info.
+        /// See Linked/Associated Entity for more info. (definition for this concept does not exist yet. there needs to be a concept definition for what is a Linked/Associated Entity in the context of projectiles.)
         ///
         /// <param name="f">Current simulation frame.</param>
-        /// <param name="projectileEntityRef">Shield EntityRef <b>{Associated}</b> with <paramref name="linkEntityRef"/></param>
-        /// <param name="linkEntityRef">EntityRef of the entity this <b>{Link/Association}</b> is being created for.</param>
+        /// <param name="projectileEntityRef"><b>EntityRef</b> of the {Projectile Entity} {Associated} with <paramref name="linkEntityRef"/></param>
+        /// <param name="linkEntityRef"><b>EntityRef</b> of the <b>Entity</b> this {Link/Association} is being created for.</param>
         public static void CreateLink(Frame f, EntityRef projectileEntityRef, EntityRef linkEntityRef)
         {
             BattleProjectileLinkQComponent projectileLink = new()
