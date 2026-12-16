@@ -815,7 +815,7 @@ namespace Battle.QSimulation.Game
         /// </summary>
         ///
         /// See [{Protected Transform Component}](#page-concepts-battle-handle-managed-composite-type-handle) for more info.
-        private Transform2D* _shieldTransformInternalPtr { get; set; }
+        private Transform2D* _shieldTransformInternalPtr;
 
         /// <summary>
         /// Private helper method that handles loading a <b>{Shield}</b> <paramref name="entityHandle"/>.
@@ -1038,7 +1038,7 @@ namespace Battle.QSimulation.Game
         /// </summary>
         ///
         /// See [{Protected Transform Component}](#page-concepts-battle-handle-managed-composite-type-handle) for more info.
-        private Transform2D* _transformInternalPtr { get; set; }
+        private Transform2D* _transformInternalPtr;
 
         //! @name BattleManagedEntityHandle.IComposite Implementation
         //!
