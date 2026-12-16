@@ -382,7 +382,7 @@ namespace Battle.QSimulation.Game
         /// <see cref="BattleManagedEntityHandle"/> of the <b>{Loaded Character}</b>, if any <b>{Character is Loaded}</b>.
         /// </summary>
         ///
-        /// Use @cref{HandleHasCharacterLoaded} to check if the handle has a <b>{Loaded Character}</b>.
+        /// Use @cref{HandleHasCharacterLoaded} to check if <b>this Handle</b> has a <b>{Loaded Character}</b>.
         ///
         /// See [{Loaded Character}](#page-concepts-player-simulation-management-playerhandle-loaded-character), <b>{Character is Loaded}</b> for more info.
         public BattleManagedEntityHandle LoadedCharacterEntityHandle { get; private set; }
@@ -391,20 +391,20 @@ namespace Battle.QSimulation.Game
         /// Pointer to the <see cref="BattlePlayerCharacterDataQComponent"/> of the <b>{Loaded Character}</b>, if any <b>{Character is Loaded}</b>.
         /// </summary>
         ///
-        /// Use @cref{HandleHasCharacterLoaded} to check if the handle has a <b>{Loaded Character}</b>.
+        /// Use @cref{HandleHasCharacterLoaded} to check if <b>this Handle</b> has a <b>{Loaded Character}</b>.
         ///
         /// See [{Loaded Character}](#page-concepts-player-simulation-management-playerhandle-loaded-character), <b>{Character is Loaded}</b> for more info.
         public BattlePlayerCharacterDataQComponent* LoadedCharacterData { get; private set; }
 
         /// <summary>
-        /// Pointer to the <b>Transform2D</b> of the <b>{Loaded Character}</b> when their <b>{Registered Entity}</b> is <b>{InPlay}</b>, if any <b>{Character is Loaded}</b>.
+        /// Pointer to the <b>{Protected} Transform2D</b> of the <b>{Loaded Character}</b> when their <b>{Registered Entity}</b> is <b>{InPlay}</b>, if any <b>{Character is Loaded}</b>.
         /// @note <b>{Protected}</b> from possible unauthorized modification when the <b>{Loaded Character's}</b> <b>{Registered Entity}</b> is <b>{OutOfPlay}</b>.
         /// </summary>
         ///
-        /// Use @cref{LoadedCharacterTransformCopy} to access the transform when the <b>Player's Character's</b> <b>{Registered Entity}</b> is <b>{OutOfPlay}</b>.<br/>
+        /// Use @cref{LoadedCharacterTransformCopy} to access the transform when the <b>{Loaded Character's}</b> <b>{Registered Entity}</b> is <b>{OutOfPlay}</b>.<br/>
         /// Use @cref{HandleHasCharacterLoaded} to check if the handle has a <b>{Loaded Character}</b>.<br/>
         ///
-        /// See [{Protected Transform Component}](#page-concepts-battle-handle-managed-composite-type-handle) for more info.<br/>
+        /// See [{Protected Transform Component}](#page-concepts-battle-handle-managed-composite-type-handle), <b>{Protected}</b> for more info.<br/>
         /// See [{Loaded Character}](#page-concepts-player-simulation-management-playerhandle-loaded-character), <b>{Character is Loaded}</b> for more info.<br/>
         /// See [{Registered Entities}](#page-concepts-entity-management-registered-entities) for more info.<br/>
         /// See [{PlayState}](#page-concepts-entity-management-registered-entities-playstate), <b>{InPlay}, {OutOfPlay}</b> for more info.
@@ -425,10 +425,10 @@ namespace Battle.QSimulation.Game
         /// Use @cref{LoadedCharacterTransformPtr} to modify the transform when the <b>{Loaded Character's}</b> <b>{Registered Entity}</b> is <b>{InPlay}</b>.<br/>
         /// Use @cref{HandleHasCharacterLoaded} to check if the handle has a <b>{Loaded Character}</b>.<br/>
         ///
-        /// See [{Protected Transform Component}](#page-concepts-battle-handle-managed-composite-type-handle) for more info.<br/>
+        /// See [{Protected Transform Component}](#page-concepts-battle-handle-managed-composite-type-handle), <b>{Protected}</b> for more info.<br/>
         /// See [{Loaded Character}](#page-concepts-player-simulation-management-playerhandle-loaded-character), <b>{Character is Loaded}</b> for more info.<br/>
         /// See [{Registered Entities}](#page-concepts-entity-management-registered-entities) for more info.<br/>
-        /// See [{InPlay/OutOfPlay}](#page-concepts-entity-management-registered-entities-playstate) for more info.
+        /// See [{PlayState}](#page-concepts-entity-management-registered-entities-playstate), <b>{InPlay}, {OutOfPlay}</b> for more info.
         public Transform2D LoadedCharacterTransformCopy => *_loadedCharacterTransformInternalPtr;
 
         //! @}
@@ -476,7 +476,7 @@ namespace Battle.QSimulation.Game
         public readonly bool HandleHasCollidedHitbox => CollidedHitboxEntityRef != EntityRef.None;
 
         /// <summary>
-        /// The EntityRef of the collided hitbox, if <b>{Available}</b>.
+        /// The <b>EntityRef</b> of the collided hitbox, if <b>{Available}</b>.
         /// </summary>
         ///
         /// Use @cref{HandleHasCollidedHitbox} to check if collided hitbox is <b>{Available}</b>.
@@ -536,7 +536,7 @@ namespace Battle.QSimulation.Game
         /// </summary>
         ///
         /// See [{PlayerHandle}](#page-concepts-player-simulation-management-playerhandle) for more info.<br/>
-        /// See [{Loaded Character}](#page-concepts-player-simulation-management-playerhandle-loaded-character) for more info.<br/>
+        /// See [{Loaded Character}](#page-concepts-player-simulation-management-playerhandle-loaded-character), <b>{Loaded}</b> for more info.<br/>
         /// See [{Player Character Entities}](#page-concepts-player-character-and-shield-entity), <b>{Character}</b> for more info.<br/>
         /// See [{Character Number}](#page-concepts-player-character-entity-character-number) for more info.
         ///
@@ -591,8 +591,11 @@ namespace Battle.QSimulation.Game
         //! @{
 
         /// <summary>
-        /// Retrieves the <see cref="BattlePlayerShieldHandle"/> of the <b>{Loaded Character's}</b> <b>{Attached Shield}</b>.
+        /// Retrieves the <see cref="BattlePlayerShieldHandle"/> of the <b>{Loaded Character's}</b> <b>{Attached Shield}</b>,
+        /// if the <b>{Loaded Character}</b> has an <b>{Attached Shield}</b>.
         /// </summary>
+        ///
+        /// Use @cref{LoadedCharacterHasShieldAttached} to check if the <b>{Loaded Character}</b> has an <b>{Attached Shield}</b>.
         ///
         /// See [{Loaded Character}](#page-concepts-player-simulation-management-playerhandle-loaded-character) for more info.<br/>
         /// See [{Attached Shield}](#page-concepts-player-character-entity-shield-attach) for more info.
@@ -611,7 +614,7 @@ namespace Battle.QSimulation.Game
         /// Private internal storage for the <b>{Protected}</b> <b>Transform2D</b> pointer of the <b>{Loaded Character}</b>.
         /// </summary>
         ///
-        /// See [{Protected Transform Component}](#page-concepts-battle-handle-managed-composite-type-handle) for more info.<br/>
+        /// See [{Protected Transform Component}](#page-concepts-battle-handle-managed-composite-type-handle), <b>{Protected}</b> for more info.<br/>
         /// See [{Loaded Character}](#page-concepts-player-simulation-management-playerhandle-loaded-character) for more info.
         private Transform2D* _loadedCharacterTransformInternalPtr;
 
@@ -811,7 +814,7 @@ namespace Battle.QSimulation.Game
         public readonly bool HandleHasCollidedHitbox => CollidedHitboxEntityRef != EntityRef.None;
 
         /// <summary>
-        /// The EntityRef of the collided hitbox, if <b>{Available}</b>.
+        /// The <b>EntityRef</b> of the collided hitbox, if <b>{Available}</b>.
         /// </summary>
         ///
         /// Use @cref{HandleHasCollidedHitbox} to check if collided hitbox is <b>{Available}</b>.
