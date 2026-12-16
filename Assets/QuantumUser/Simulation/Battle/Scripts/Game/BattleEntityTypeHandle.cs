@@ -373,10 +373,9 @@ namespace Battle.QSimulation.Game
         {
             get
             {
-                DevAssertPlayerHandleHasCharacterLoaded(nameof(BattlePlayerHandle), "Can not check whether the character is selected");
+                DevAssertPlayerHandleHasCharacterLoaded(nameof(BattlePlayerHandle), "Can not check whether" + nameof(LoadedCharacterIsSelected));
                 return LoadedCharacterData->Number == PlayerData.SelectedCharacterNumber;
             }
-
         }
 
         /// <summary>
@@ -413,7 +412,7 @@ namespace Battle.QSimulation.Game
         {
             get
             {
-                LoadedCharacterEntityHandle.DevAssertIsInPlay(nameof(BattlePlayerHandle), "Improper transform access: possible unauthorized modification");
+                LoadedCharacterEntityHandle.DevAssertIsInPlay(nameof(BattlePlayerHandle), $"Improper {nameof(LoadedCharacterTransformPtr)} access: possible unauthorized modification");
                 return _loadedCharacterTransformInternalPtr;
             }
         }
@@ -450,7 +449,14 @@ namespace Battle.QSimulation.Game
         ///
         /// See [{Loaded Character}](#page-concepts-player-simulation-management-playerhandle-loaded-character) for more info.<br/>
         /// See [{Attached Shield}](#page-concepts-player-character-entity-shield-attach) for more info.
-        public readonly bool LoadedCharacterHasShieldAttached => LoadedCharacterData->AttachedShieldEntityRef != EntityRef.None;
+        public readonly bool LoadedCharacterHasShieldAttached
+        {
+            get
+            {
+                DevAssertPlayerHandleHasCharacterLoaded(nameof(BattlePlayerHandle), "Can not check whether " + nameof(LoadedCharacterHasShieldAttached));
+                return LoadedCharacterData->AttachedShieldEntityRef != EntityRef.None;
+            }
+        }
 
         //! @}
 
@@ -556,7 +562,20 @@ namespace Battle.QSimulation.Game
         /// <param name="errorContext">Context included in the assert error message to indicate where the assertion was called from.</param>
         public readonly void DevAssertPlayerHandleHasCharacterLoaded(string source, string errorContext)
         {
-            BattleDebugLogger.DevAssertFormat(source, HandleHasCharacterLoaded, "{0}, PlayerHandle has no loaded character", errorContext);
+            BattleDebugLogger.DevAssertFormat(source, HandleHasCharacterLoaded, "{0}, PlayerHandle has no Loaded Character", errorContext);
+        }
+
+        /// <summary>
+        /// Asserts that <see cref="LoadedCharacterHasShieldAttached"/>
+        /// </summary>
+        ///
+        /// See @ref BattleDebugLogger-LogMethodsDoc "{Error Message Source}" for more info.
+        ///
+        /// <param name="source">Specifies the <b>{Source}</b> of the assert error message.</param>
+        /// <param name="errorContext">Context included in the assert error message to indicate where the assertion was called from.</param>
+        public readonly void DevAssertLoadedCharacterHasShieldAttached(string source, string errorContext)
+        {
+            BattleDebugLogger.DevAssertFormat(source, LoadedCharacterHasShieldAttached, "{0}, Loaded Character has no Attached Shield.", errorContext);
         }
 
         //! @}
@@ -757,7 +776,7 @@ namespace Battle.QSimulation.Game
         {
             get
             {
-                ShieldEntityHandle.DevAssertIsInPlay(nameof(BattlePlayerShieldHandle), "Improper transform access: possible unauthorized modification");
+                ShieldEntityHandle.DevAssertIsInPlay(nameof(BattlePlayerShieldHandle), $"Improper {nameof(ShieldTransformPtr)} access: possible unauthorized modification");
                 return _shieldTransformInternalPtr;
             }
         }
@@ -975,7 +994,7 @@ namespace Battle.QSimulation.Game
         {
             get
             {
-                EntityHandle.DevAssertIsInPlay(nameof(BattleProjectileHandle), "Improper transform access: possible unauthorized modification");
+                EntityHandle.DevAssertIsInPlay(nameof(BattleProjectileHandle), $"Improper {nameof(TransformPtr)} access: possible unauthorized modification");
                 return _transformInternalPtr;
             }
         }
