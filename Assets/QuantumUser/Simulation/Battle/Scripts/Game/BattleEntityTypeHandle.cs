@@ -368,7 +368,15 @@ namespace Battle.QSimulation.Game
         /// </summary>
         ///
         /// See [{Selected Character}](#page-concepts-player-character-entity-selected-character) for more info.
-        public readonly bool LoadedCharacterIsSelected => LoadedCharacterData->Number == PlayerData.SelectedCharacterNumber;
+        public readonly bool LoadedCharacterIsSelected
+        {
+            get
+            {
+                DevAssertPlayerHandleHasCharacterLoaded(nameof(BattlePlayerHandle), "Can not check whether the character is selected");
+                return LoadedCharacterData->Number == PlayerData.SelectedCharacterNumber;
+            }
+
+        }
 
         /// <summary>
         /// <see cref="BattleManagedEntityHandle"/> of the <b>{Loaded Character}</b>, if any <b>{Character is Loaded}</b>.
@@ -545,7 +553,7 @@ namespace Battle.QSimulation.Game
         ///
         /// <param name="source">Specifies the <b>{Source}</b> of the assert error message.</param>
         /// <param name="errorContext">Context included in the assert error message to indicate where the assertion was called from.</param>
-        public void DevAssertPlayerHandleHasCharacterLoaded(string source, string errorContext)
+        public readonly void DevAssertPlayerHandleHasCharacterLoaded(string source, string errorContext)
         {
             BattleDebugLogger.DevAssertFormat(source, HandleHasCharacterLoaded, "{0}, PlayerHandle has no loaded character", errorContext);
         }
