@@ -810,7 +810,7 @@ is **Created**, upgrading the [{PlayerHandle}](#page-concepts-player-simulation-
 If there already is a **Loaded Character**, another **Character** can still be **Loaded**, replacing the currently **Loaded Character**.
 
 **Multiple Characters** can be **Handled** using the @cref{Battle.QSimulation.Game.BattlePlayerHandle,LoadCharacterCopy} method.  
-The @cref{Battle.QSimulation.Game.BattlePlayerHandle,LoadCharacterCopy} method returns a copy of the
+The @cref{Battle.QSimulation.Game.BattlePlayerHandle,LoadCharacterCopy} method returns a **Copy** of the
 [{PlayerHandle}](#page-concepts-player-simulation-management-playerhandle) with the desired **Character Loaded**.
 
 Whether a [{Character}](#page-concepts-player-character-and-shield-entity) is **Loaded** or not can be **Checked** using the

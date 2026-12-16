@@ -364,10 +364,11 @@ namespace Battle.QSimulation.Game
         public readonly bool HandleHasCharacterLoaded => LoadedCharacterEntityHandle.ERef != EntityRef.None;
 
         /// <summary>
-        /// Whether <b>this Handle's</b> <b>{Character is Selected}</b> or not.
+        /// Whether the <b>{Loaded Character} {is Selected}</b> or not.
         /// </summary>
         ///
-        /// See [{Selected Character}](#page-concepts-player-character-entity-selected-character) for more info.
+        /// See [{Loaded Character}](#page-concepts-player-simulation-management-playerhandle-loaded-character) for more info.<br/>
+        /// See [{Selected Character}](#page-concepts-player-character-entity-selected-character), <b>{is Selected}</b> for more info.
         public readonly bool LoadedCharacterIsSelected
         {
             get
@@ -384,7 +385,7 @@ namespace Battle.QSimulation.Game
         ///
         /// Use @cref{HandleHasCharacterLoaded} to check if the handle has a <b>{Loaded Character}</b>.
         ///
-        /// See [{Loaded Character}](#page-concepts-player-simulation-management-playerhandle-loaded-character) for more info.
+        /// See [{Loaded Character}](#page-concepts-player-simulation-management-playerhandle-loaded-character), <b>{Character is Loaded}</b> for more info.
         public BattleManagedEntityHandle LoadedCharacterEntityHandle { get; private set; }
 
         /// <summary>
@@ -393,7 +394,7 @@ namespace Battle.QSimulation.Game
         ///
         /// Use @cref{HandleHasCharacterLoaded} to check if the handle has a <b>{Loaded Character}</b>.
         ///
-        /// See [{Loaded Character}](#page-concepts-player-simulation-management-playerhandle-loaded-character) for more info.
+        /// See [{Loaded Character}](#page-concepts-player-simulation-management-playerhandle-loaded-character), <b>{Character is Loaded}</b> for more info.
         public BattlePlayerCharacterDataQComponent* LoadedCharacterData { get; private set; }
 
         /// <summary>
@@ -405,9 +406,9 @@ namespace Battle.QSimulation.Game
         /// Use @cref{HandleHasCharacterLoaded} to check if the handle has a <b>{Loaded Character}</b>.<br/>
         ///
         /// See [{Protected Transform Component}](#page-concepts-battle-handle-managed-composite-type-handle) for more info.<br/>
-        /// See [{Loaded Character}](#page-concepts-player-simulation-management-playerhandle-loaded-character) for more info.<br/>
+        /// See [{Loaded Character}](#page-concepts-player-simulation-management-playerhandle-loaded-character), <b>{Character is Loaded}</b> for more info.<br/>
         /// See [{Registered Entities}](#page-concepts-entity-management-registered-entities) for more info.<br/>
-        /// See [{OutOfPlay}](#page-concepts-entity-management-registered-entities-playstate) for more info.
+        /// See [{PlayState}](#page-concepts-entity-management-registered-entities-playstate), <b>{InPlay}, {OutOfPlay}</b> for more info.
         public Transform2D* LoadedCharacterTransformPtr
         {
             get
@@ -422,11 +423,11 @@ namespace Battle.QSimulation.Game
         /// The <b>Transform2D</b> is copied to ensure immutability when the <b>{Loaded Character}</b>'s <b>{Registered Entity}</b> is <b>{OutOfPlay}</b>.
         /// </summary>
         ///
-        /// Use @cref{LoadedCharacterTransformPtr} to modify the transform when the <b>Player's Character's</b> <b>{Registered Entity}</b> is <b>{InPlay}</b>.<br/>
+        /// Use @cref{LoadedCharacterTransformPtr} to modify the transform when the <b>{Loaded Character's}</b> <b>{Registered Entity}</b> is <b>{InPlay}</b>.<br/>
         /// Use @cref{HandleHasCharacterLoaded} to check if the handle has a <b>{Loaded Character}</b>.<br/>
         ///
         /// See [{Protected Transform Component}](#page-concepts-battle-handle-managed-composite-type-handle) for more info.<br/>
-        /// See [{Loaded Character}](#page-concepts-player-simulation-management-playerhandle-loaded-character) for more info.<br/>
+        /// See [{Loaded Character}](#page-concepts-player-simulation-management-playerhandle-loaded-character), <b>{Character is Loaded}</b> for more info.<br/>
         /// See [{Registered Entities}](#page-concepts-entity-management-registered-entities) for more info.<br/>
         /// See [{InPlay/OutOfPlay}](#page-concepts-entity-management-registered-entities-playstate) for more info.
         public Transform2D LoadedCharacterTransformCopy => *_loadedCharacterTransformInternalPtr;
@@ -444,7 +445,7 @@ namespace Battle.QSimulation.Game
         //! @{
 
         /// <summary>
-        /// Whether <b>this Handle's</b> <b>{Loaded Character}</b> has an <b>{Attached Shield}</b> or not.
+        /// Whether the <b>{Loaded Character}</b> has an <b>{Attached Shield}</b> or not.
         /// </summary>
         ///
         /// See [{Loaded Character}](#page-concepts-player-simulation-management-playerhandle-loaded-character) for more info.<br/>
@@ -462,7 +463,7 @@ namespace Battle.QSimulation.Game
         //! @{
 
         /// <summary>
-        /// Whether this handle has a <see cref="CollidedHitboxEntityRef"/> <b>{Available}</b> or not.
+        /// Whether <b>this Handle</b> has a <see cref="CollidedHitboxEntityRef"/> <b>{Available}</b> or not.
         /// </summary>
         ///
         /// See [{Available Collided Hitbox}](#page-concepts-player-simulation-management-playerhandle-collided-hitbox) for more info.
@@ -511,12 +512,12 @@ namespace Battle.QSimulation.Game
         /// <b>{Loads a Character}</b> based on <paramref name="characterNumber"/>
         /// </summary>
         ///
-        /// See [{Loaded Character}](#page-concepts-player-simulation-management-playerhandle-loaded-character) for more info.<br/>
-        /// See [{Character Entity}](#page-concepts-player-character-and-shield-entity) for more info.<br/>
+        /// See [{Loaded Character}](#page-concepts-player-simulation-management-playerhandle-loaded-character), <b>{Loads a Character}</b>, <b>{Loaded}</b> for more info.<br/>
+        /// See [{Player Character Entities}](#page-concepts-player-character-and-shield-entity), <b>{Character}</b> for more info.<br/>
         /// See [{Character Number}](#page-concepts-player-character-entity-character-number) for more info.
         ///
         /// <param name="f">Current simulation frame.</param>
-        /// <param name="characterNumber">Number of the <b>{Character}</b> to be <b>{Loaded}</b>.</param>
+        /// <param name="characterNumber"><b>{Character Number}</b> of the <b>{Character}</b> to be <b>{Loaded}</b>.</param>
         public void LoadCharacter(Frame f, int characterNumber)
         {
             BattlePlayerData.DevAssertIsValidCharacterNumber(nameof(BattlePlayerHandle), characterNumber);
@@ -524,17 +525,17 @@ namespace Battle.QSimulation.Game
         }
 
         /// <summary>
-        /// <b>Creates</b> a <b>Copy</b> of the <b>{%Player Handle}</b> with a specific <b>{Loaded Character}</b>
+        /// <b>Creates</b> a <b>Copy</b> of the <b>{PlayerHandle}</b> with a specific <b>{Loaded Character}</b>
         /// based on <paramref name="characterNumber"/>.
         /// </summary>
         ///
         /// See [{PlayerHandle}](#page-concepts-player-simulation-management-playerhandle) for more info.<br/>
         /// See [{Loaded Character}](#page-concepts-player-simulation-management-playerhandle-loaded-character) for more info.<br/>
-        /// See [{Character Entity}](#page-concepts-player-character-and-shield-entity) for more info.<br/>
+        /// See [{Player Character Entities}](#page-concepts-player-character-and-shield-entity), <b>{Character}</b> for more info.<br/>
         /// See [{Character Number}](#page-concepts-player-character-entity-character-number) for more info.
         ///
         /// <param name="f">Current simulation frame.</param>
-        /// <param name="characterNumber">Number of the <b>{Character}</b> to be <b>{Loaded}</b> in the <b>Copy</b>.</param>
+        /// <param name="characterNumber"><b>{Character Number}</b> of the <b>{Character}</b> to be <b>{Loaded}</b> in the <b>Copy</b>.</param>
         ///
         /// <returns>The <b>Created</b> <b>Copy</b> of the <b>{%Player Handle}</b>.</returns>
         public BattlePlayerHandle LoadCharacterCopy(Frame f, int characterNumber)
@@ -599,11 +600,11 @@ namespace Battle.QSimulation.Game
         /// Private helper method that handles <b>{Loading}</b> a <b>{Character}</b> <paramref name="entityHandle"/>.
         /// </summary>
         ///
-        /// See [{Loaded Character}](#page-concepts-player-simulation-management-playerhandle-loaded-character) for more info.<br/>
-        /// See [{Character Entity}](#page-concepts-player-character-and-shield-entity) for more info.
+        /// See [{Loaded Character}](#page-concepts-player-simulation-management-playerhandle-loaded-character), <b>{Loading}</b>, <b>{Loaded}</b> for more info.<br/>
+        /// See [{Player Character Entity}](#page-concepts-player-character-and-shield-entity), <b>{Character}</b> for more info.
         ///
         /// <param name="f">Current simulation frame.</param>
-        /// <param name="entityHandle"><b>{Character Entity}</b> to be <b>{Loaded}</b></param>
+        /// <param name="entityHandle"><b>{Player Character Entity}</b> to be <b>{Loaded}</b></param>
         private void SetCharacter(Frame f, BattleManagedEntityHandle entityHandle)
         {
             LoadedCharacterEntityHandle          = BattleManagedEntityHandle.Create(f, entityHandle);
@@ -667,25 +668,26 @@ namespace Battle.QSimulation.Game
     }
 
     /// <summary>
-    /// A <b>{Managed Composite Entity Type Handle}</b> for handling <b>{Shield Entities}</b>.
+    /// A <b>{Managed Composite Entity Type Handle}</b> for handling <b>{Player Shield Entities}</b>.
     /// </summary>
     ///
     /// See [{PlayerShieldHandle}](#page-concepts-player-simulation-management-playershieldhandle) for more info.<br/>
     /// See [{Managed Composite Type Handle}](#page-concepts-battle-handle-managed-composite-type-handle) for more info.<br/>
-    /// See [{Shield Entity}](#page-concepts-player-character-and-shield-entity) for more info.
+    /// See [{Player Shield Entities}](#page-concepts-player-character-and-shield-entity) for more info.
     public unsafe struct BattlePlayerShieldHandle : BattleManagedEntityHandle.IComposite
     {
         /// <summary>
-        /// <b>Creates</b> a <b>{PlayerShieldHandle}</b> for a shield based on <b>{Linked/Associated}</b> <paramref name="entityRef"/>
+        /// <b>Creates</b> a <b>{PlayerShieldHandle}</b> for a <b>{Shield}</b> based on <b>{Linked/Associated}</b> <paramref name="entityRef"/>
         /// </summary>
         ///
-        /// See [{PlayerShieldHandle}](#page-concepts-player-simulation-management-playershieldhandle) for more info.
-        /// See [{Linked/Associated Entity}](#page-concepts-player-simulation-management-playershieldhandle-linked-associated-entities) for more info.
+        /// See [{PlayerShieldHandle}](#page-concepts-player-simulation-management-playershieldhandle) for more info.<br/>
+        /// See [{Linked/Associated Entity}](#page-concepts-player-simulation-management-playershieldhandle-linked-associated-entities) for more info.<br/>
+        /// See [{Player Shield Entities}](#page-concepts-player-character-and-shield-entity), <b>{Shield}</b> for more info.
         ///
         /// <param name="f">Current simulation frame.</param>
         /// <param name="entityRef"><b>{Linked/Associated Entity}</b> the <b>{PlayerShieldHandle}</b> will be <b>Created</b> based on.</param>
         ///
-        /// <returns>The created handle.</returns>
+        /// <returns>The <b>Created Handle</b>.</returns>
         public static BattlePlayerShieldHandle Create(Frame f, EntityRef entityRef)
         {
             BattlePlayerShieldHandle handle = new();
@@ -750,7 +752,7 @@ namespace Battle.QSimulation.Game
         ///
         /// See [{Protected Transform Component}](#page-concepts-battle-handle-managed-composite-type-handle) for more info.<br/>
         /// See [{Registered Entities}](#page-concepts-entity-management-registered-entities) for more info.<br/>
-        /// See [{OutOfPlay}](#page-concepts-entity-management-registered-entities-playstate) for more info.
+        /// See [{PlayState}](#page-concepts-entity-management-registered-entities-playstate), <b>{InPlay}, {OutOfPlay}</b> for more info.
         public Transform2D* ShieldTransformPtr
         {
             get
@@ -783,7 +785,7 @@ namespace Battle.QSimulation.Game
         //! @{
 
         /// <summary>
-        /// Whether this handle has a <see cref="CollidedHitboxEntityRef"/> <b>{Available}</b> or not.
+        /// Whether <b>this Handle</b> has a <see cref="CollidedHitboxEntityRef"/> <b>{Available}</b> or not.
         /// </summary>
         ///
         /// See [{Available Collided Hitbox}](#page-concepts-player-simulation-management-playershieldhandle-available-collided-hitbox) for more info.
@@ -896,7 +898,7 @@ namespace Battle.QSimulation.Game
         /// <param name="f">Current simulation frame.</param>
         /// <param name="entityRef">{Linked/Associated Entity} the {ProjectileHandle} will be <b>Created</b> based on.</param>
         ///
-        /// <returns>The created handle.</returns>
+        /// <returns>The <b>Created Handle</b>.</returns>
         public static BattleProjectileHandle Create(Frame f, EntityRef entityRef)
         {
             BattleProjectileHandle handle = new();
@@ -917,7 +919,7 @@ namespace Battle.QSimulation.Game
         /// <param name="f">Current simulation frame.</param>
         /// <param name="filter">Filter containing the projectile's data.</param>
         ///
-        /// <returns>The created handle.</returns>
+        /// <returns>The <b>Created Handle</b>.</returns>
         public static BattleProjectileHandle Create(Frame f, BattleProjectileQSystem.Filter filter)
         {
             BattleProjectileHandle handle = new();
@@ -968,7 +970,7 @@ namespace Battle.QSimulation.Game
         ///
         /// See [{Protected Transform Component}](#page-concepts-battle-handle-managed-composite-type-handle) for more info.<br/>
         /// See [{Registered Entities}](#page-concepts-entity-management-registered-entities) for more info.<br/>
-        /// See [{OutOfPlay}](#page-concepts-entity-management-registered-entities-playstate) for more info.
+        /// See [{PlayState}](#page-concepts-entity-management-registered-entities-playstate), <b>{InPlay}, {OutOfPlay}</b> for more info.
         public Transform2D* TransformPtr
         {
             get
