@@ -89,6 +89,24 @@ namespace Altzone.Scripts.MQTT
         public delegate void JukeboxSongUpdated(MQTTCurrentSong song);
         public static event JukeboxSongUpdated OnJukeboxSongUpdated;
 
+        public delegate void DailyTaskReceived(MQTTDailyTaskReserve task);
+        public static event DailyTaskReceived OnDailyTaskReceived;
+
+        public delegate void DailyTaskUpdated(MQTTDailyTaskUpdate task);
+        public static event DailyTaskUpdated OnDailyTaskUpdated;
+
+        public delegate void DailyTaskCompleted(MQTTDailyTaskComplete task);
+        public static event DailyTaskCompleted OnDailyTaskCompleted;
+
+        public delegate void DailyTaskError();
+        public static event DailyTaskError OnDailyTaskError;
+
+        public delegate void ClanDailyTaskComplete(MQTTDailyTaskClanMemberComplete task);
+        public static event ClanDailyTaskComplete OnClanDailyTaskComplete;
+
+        public delegate void ClanDailyTaskMilestone(MQTTDailyTaskClanMilestone task);
+        public static event ClanDailyTaskMilestone OnClanDailyTaskMilestone;
+
         private void Awake()
         {
             if (Instance != null && Instance != this)
@@ -541,6 +559,35 @@ namespace Altzone.Scripts.MQTT
                             break;
                     }
                     Debug.Log($"Voting received: {message}");
+                }
+                else if (result["topic"].ToString().Equals("daily_task"))
+                {
+                    switch (result["type"].ToString())
+                    {
+                        case "TASK_RECEIVED":
+                            MQTTDailyTaskReserve task = result["payload"].ToObject<MQTTDailyTaskReserve>();
+                            OnDailyTaskReceived?.Invoke(task);
+                            break;
+                        case "TASK_UPDATED":
+                            MQTTDailyTaskUpdate taskUpdate = result["payload"].ToObject<MQTTDailyTaskUpdate>();
+                            OnDailyTaskUpdated?.Invoke(taskUpdate);
+                            break;
+                        case "TASK_ERROR":
+                            OnDailyTaskError?.Invoke();
+                            break;
+                        case "TASK_COMPLETED":
+                            MQTTDailyTaskComplete taskCompleteOwn = result["payload"].ToObject<MQTTDailyTaskComplete>();
+                            OnDailyTaskCompleted?.Invoke(taskCompleteOwn);
+                            break;
+                        case "CLAN_TASK_COMPLETED":
+                            MQTTDailyTaskClanMemberComplete taskCompleteOther = result["payload"].ToObject<MQTTDailyTaskClanMemberComplete>();
+                            OnClanDailyTaskComplete?.Invoke(taskCompleteOther);
+                            break;
+                        case "MILESTONE_REACHED":
+                            MQTTDailyTaskClanMilestone milestone = result["payload"].ToObject<MQTTDailyTaskClanMilestone>();
+                            OnClanDailyTaskMilestone?.Invoke(milestone);
+                            break;
+                    }
                 }
             }
             catch (Exception ex)
