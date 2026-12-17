@@ -3,7 +3,7 @@
 //! Contains @ref BattleManagedEntity.qtn "Types" used by [{Managed Entities}](#page-concepts-entity-management-managed-entities),
 //! such as @cref{Quantum,BattleManagedEntityQComponent},  
 //! as well as @cref{Quantum,BattleEntityID},
-//! which is used to reference [{Managed Entities of type Registered}](#page-concepts-entity-management-registered-entities).
+//! which is used to reference [{Managed Entities of type Registered}](#page-concepts-entity-management-entity-manager-registered-entities).
 //! </summary>
 //!
 //! ## Generated Enums
@@ -25,8 +25,8 @@
 /// Struct used by @cref{Battle.QSimulation.Game,BattleEntityManager} to reference <b>{Registered Entities}</b>.
 /// </summary>
 ///
-/// See [{Entity ID}](#page-concepts-entity-management-entity-id) for more info.  
-/// See [{Registered Entities}](#page-concepts-entity-management-registered-entities) for more info.
+/// See [{Entity ID}](#page-concepts-entity-management-entity-manager-registered-entities-id) for more info.  
+/// See [{Registered Entities}](#page-concepts-entity-management-entity-manager-registered-entities) for more info.
 ///
 /// @bigtext{Generated from @ref BattleManagedEntity.qtn}  
 /// @bigtext{Extended in @ref BattleEntityID.cs}
@@ -37,7 +37,7 @@
     /// Integer representation of the <b>{ID}</b>.
     /// </summary>
     ///
-    /// See [{Entity ID}](#page-concepts-entity-management-entity-id) for more info.
+    /// See [{Entity ID}](#page-concepts-entity-management-entity-manager-registered-entities-id) for more info.
 
     //! @name Quantum Built-in
     //! @{
@@ -57,8 +57,8 @@
 /// Enum that defines the possible <b>{PlayStates}</b> of <b>{Registered Entities}</b>.
 /// </summary>
 ///
-/// See [{PlayState}, {OutOfPlay/InPlay}](#page-concepts-entity-management-registered-entities-playstate) for more info.  
-/// See [{Registered Entities}](#page-concepts-entity-management-registered-entities) for more info.
+/// See [{PlayState}, {OutOfPlay/InPlay}](#page-concepts-entity-management-entity-manager-registered-entities-playstate) for more info.  
+/// See [{Registered Entities}](#page-concepts-entity-management-entity-manager-registered-entities) for more info.
 ///
 /// @bigtext{Generated from @ref BattleManagedEntity.qtn}
 ///
@@ -75,7 +75,7 @@
 /// Struct used in @cref{Quantum,BattleManagedEntityQComponent} to reference **%Quantum Entities** **Linked** to a <b>{Compound}</b> and define their relative positions.
 /// </summary>
 ///
-/// See [{Compound Entities}](#page-concepts-entity-management-compound-entities) for more info.
+/// See [{Compound Entities}](#page-concepts-entity-management-managed-entities-compound) for more info.
 ///
 /// @bigtext{Generated from @ref BattleManagedEntity.qtn}
 ///
@@ -85,14 +85,14 @@
     /// Reference to the **%Quantum Entity** **Linked** to the <b>{Compound}</b>.
     /// </summary>
     ///
-    /// See [{Compound Entities}](#page-concepts-entity-management-compound-entities) for more info.
+    /// See [{Compound Entities}](#page-concepts-entity-management-managed-entities-compound) for more info.
 
     /// @var FPVector2 Quantum::BattleEntityLink::Offset
     /// <summary>
     /// **Linked** **Entity's** position relative to the <b>{Compound}</b> **Parent**.
     /// </summary>
     ///
-    /// See [{Compound Entities}](#page-concepts-entity-management-compound-entities) for more info.
+    /// See [{Compound Entities}](#page-concepts-entity-management-managed-entities-compound) for more info.
 
     //! @name Quantum Built-in
     //! @{
@@ -123,14 +123,14 @@
     /// </summary>
     ///
     /// See [{Managed Entities}](#page-concepts-entity-management-managed-entities) for more info.  
-    /// See [{Registered Entity}](#page-concepts-entity-management-registered-entities) for more info.
+    /// See [{Registered Entity}](#page-concepts-entity-management-entity-manager-registered-entities) for more info.
 
     /// @var BattleEntityPlayState Quantum::BattleManagedEntityQComponent::RegisteredState
     /// <summary>
     /// The <b>{PlayState}</b> of a <b>{Registered Entity}</b>. Unused if @cref{Quantum.BattleManagedEntityQComponent,IsRegistered} is false.
     /// </summary>
     ///
-    /// See [{PlayState}](#page-concepts-entity-management-registered-entities-playstate) for more info.
+    /// See [{PlayState}](#page-concepts-entity-management-entity-manager-registered-entities-playstate) for more info.
 
     /// @var bool Quantum::BattleManagedEntityQComponent::IsCompound
     /// <summary>
@@ -138,14 +138,14 @@
     /// </summary>
     ///
     /// See [{Managed Entities}](#page-concepts-entity-management-managed-entities) for more info.  
-    /// See [{Compound Entities}](#page-concepts-entity-management-compound-entities) for more info.
+    /// See [{Compound Entities}](#page-concepts-entity-management-managed-entities-compound) for more info.
 
     /// @var QListPtr<BattleEntityLink> Quantum::BattleManagedEntityQComponent::CompoundLinkedEntities
     /// <summary>
     /// <b>List of Entities linked</b> to the <b>{Compound}</b> parent. Unused if @cref{Quantum.BattleManagedEntityQComponent,IsCompound} is false.
     /// </summary>
     ///
-    /// See [{Compound Entities}](#page-concepts-entity-management-compound-entities) for more info.
+    /// See [{Compound Entities}](#page-concepts-entity-management-managed-entities-compound) for more info.
 
     //! @name Quantum Built-in
     //! @{

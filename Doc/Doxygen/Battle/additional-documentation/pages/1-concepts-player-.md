@@ -166,11 +166,11 @@ allowing full access to the underlying @cref{Quantum,BattlePlayerData} struct fo
 
 ## Player PlayState {#page-concepts-player-playstate}
 
-This concept extends the more general [{PlayState}](#page-concepts-entity-management-registered-entities-playstate) concept. However, this is tracked explicitly.  
+This concept extends the more general [{PlayState}](#page-concepts-entity-management-entity-manager-registered-entities-playstate) concept. However, this is tracked explicitly.  
 Each **Player** has a @cref{Quantum,BattlePlayerPlayState} used to track their state in the game,
 which is detached from [{Player Character Entities}](#page-concepts-player-character-and-shield-entity) that the **Player** controls.  
 Each [{PlayerSlot}](#page-concepts-player-slots-teams) has a **Player PlayState** associated with it including slots that have no player.  
-The general [{PlayState}](#page-concepts-entity-management-registered-entities-playstate) applies to
+The general [{PlayState}](#page-concepts-entity-management-entity-manager-registered-entities-playstate) applies to
 the individual [{Player Character And Shield Entities}](#page-concepts-player-character-and-shield-entity).
 
 <br/>
@@ -484,7 +484,7 @@ Each **Character %Quantum Entity** always has a @cref{Quantum,BattlePlayerCharac
 
 ### Selected Character {#page-concepts-player-character-entity-selected-character}
 
-The **Selected Character** is the **Character Entity** that is currently [{InPlay}](#page-concepts-entity-management-registered-entities-playstate).  
+The **Selected Character** is the **Character Entity** that is currently [{InPlay}](#page-concepts-entity-management-entity-manager-registered-entities-playstate).  
 The **Selected Character** is tracked using [{Player Character Number}](#page-concepts-player-character-entity-character-number).  
 This is managed by the [{PlayerManager}](#page-concepts-player-simulation-management-playermanager).
 
@@ -725,16 +725,16 @@ The [{PlayerHandle}](#page-concepts-player-simulation-management-playerhandle) s
 ##### Player Character Entity Management {#page-concepts-player-simulation-management-playermanager-player-entity-management}
 
 **Characters** can be [{Alive}](#page-concepts-player-character-entity-character-state) or [{Dead}](#page-concepts-player-character-entity-character-state)
-and [{InPlay}](#page-concepts-entity-management-registered-entities-playstate) or [{OutOfPlay}](#page-concepts-entity-management-registered-entities-playstate).
+and [{InPlay}](#page-concepts-entity-management-entity-manager-registered-entities-playstate) or [{OutOfPlay}](#page-concepts-entity-management-entity-manager-registered-entities-playstate).
 
 A **Character** can be **Spawned** using the @clink{SpawnPlayerCharacter:Battle.QSimulation.Player.BattlePlayerManager.SpawnPlayerCharacter(Frame, BattlePlayerSlot, int, bool)} method.
-([{InPlay}](#page-concepts-entity-management-registered-entities-playstate))  
+([{InPlay}](#page-concepts-entity-management-entity-manager-registered-entities-playstate))  
 The **Character** is spawned based on it's chosen [{Spawn Behaviour}](#page-concepts-player-character-entity-spawn-behaviour).  
 If a **Character** is [{Dead}](#page-concepts-player-character-entity-character-state), it cannot be **Spawned**.
 
 A **Character** can be **Despawned** using the
 @clink{DespawnPlayerCharacter:Battle.QSimulation.Player.BattlePlayerManager.DespawnPlayerCharacter(Frame, Battle.QSimulation.Game.BattlePlayerHandle, int, bool)} method.
-([{OutOfPlay}](#page-concepts-entity-management-registered-entities-playstate))  
+([{OutOfPlay}](#page-concepts-entity-management-entity-manager-registered-entities-playstate))  
 
 The @clink{SpawnPlayerCharacter:Battle.QSimulation.Player.BattlePlayerManager.SpawnPlayerCharacter(Frame, BattlePlayerSlot, int, bool)}
 and @clink{DespawnPlayerCharacter:Battle.QSimulation.Player.BattlePlayerManager.DespawnPlayerCharacter(Frame, Battle.QSimulation.Game.BattlePlayerHandle, int, bool)}
@@ -838,24 +838,24 @@ Handles **Initializing Shields** that are present in the game, as well as attach
 ##### Shield Entity Management {#page-concepts-player-simulation-management-shieldmanager-shield-entity-management}
 
 **Shields** can be [{Attached}](#page-concepts-player-character-entity-shield-attach) or **Detached**
-and [{InPlay}](#page-concepts-entity-management-registered-entities-playstate) or [{OutOfPlay}](#page-concepts-entity-management-registered-entities-playstate).
+and [{InPlay}](#page-concepts-entity-management-entity-manager-registered-entities-playstate) or [{OutOfPlay}](#page-concepts-entity-management-entity-manager-registered-entities-playstate).
 
 A **Shield** can be [{Attached}](#page-concepts-player-character-entity-shield-attach) to a player's **Character**
 using @clink{AttachShield:Battle.QSimulation.Player.BattlePlayerShieldManager.AttachShield(Frame, Battle.QSimulation.Game.BattlePlayerHandle, int)}.
-This has no effect on the [{InPlay/OutOfPlay}](#page-concepts-entity-management-registered-entities-playstate).  
+This has no effect on the [{InPlay/OutOfPlay}](#page-concepts-entity-management-entity-manager-registered-entities-playstate).  
 If a **Character** already has a shield [{Attached}](#page-concepts-player-character-entity-shield-attach), the shield will be swapped.  
-When [{Attached}](#page-concepts-player-character-entity-shield-attach), [{InPlay/OutOfPlay}](#page-concepts-entity-management-registered-entities-playstate)
+When [{Attached}](#page-concepts-player-character-entity-shield-attach), [{InPlay/OutOfPlay}](#page-concepts-entity-management-entity-manager-registered-entities-playstate)
 logic is handled by the [{PlayerManager}](#page-concepts-player-simulation-management-playermanager).
-([{InPlay}](#page-concepts-entity-management-registered-entities-playstate) when **Character** is [{InPlay}](#page-concepts-entity-management-registered-entities-playstate),
-[{OutOfPlay}](#page-concepts-entity-management-registered-entities-playstate) when **Character** is [{OutOfPlay}](#page-concepts-entity-management-registered-entities-playstate))
+([{InPlay}](#page-concepts-entity-management-entity-manager-registered-entities-playstate) when **Character** is [{InPlay}](#page-concepts-entity-management-entity-manager-registered-entities-playstate),
+[{OutOfPlay}](#page-concepts-entity-management-entity-manager-registered-entities-playstate) when **Character** is [{OutOfPlay}](#page-concepts-entity-management-entity-manager-registered-entities-playstate))
 
 **Shields** can be used **Detached**
 using @clink{GetDetachedShieldEntityRef:Battle.QSimulation.Player.BattlePlayerShieldManager.GetDetachedShieldEntityRef(Frame, Battle.QSimulation.Game.BattlePlayerHandle, int)}.
-The method will retrieve the shield to be used in the arena (**Detached** and [{InPlay}](#page-concepts-entity-management-registered-entities-playstate))
+The method will retrieve the shield to be used in the arena (**Detached** and [{InPlay}](#page-concepts-entity-management-entity-manager-registered-entities-playstate))
 [{Attached}](#page-concepts-player-character-entity-shield-attach) or not, **Detaching** the **Shield** if needed.  
 A **Shield** can be **Removed** using @clink{RemoveShield:Battle.QSimulation.Player.BattlePlayerShieldManager.RemoveShield(Frame, Battle.QSimulation.Game.BattlePlayerHandle, int, int)},
 teleporting it out of the arena.
-(**Detached** and [{OutOfPlay}](#page-concepts-entity-management-registered-entities-playstate))  
+(**Detached** and [{OutOfPlay}](#page-concepts-entity-management-entity-manager-registered-entities-playstate))  
 [{Attached}](#page-concepts-player-character-entity-shield-attach) or not, **Detaching** the **Shield** if needed.
 
 <br/>

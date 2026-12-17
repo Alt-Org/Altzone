@@ -21,16 +21,16 @@ namespace Battle.QSimulation.Game
     /// Entities are registered, and can be retrieved and returned.
     /// </summary>
     ///
-    /// See [{Entity Manager}](#page-concepts-entity-management-entity-manager) for more info.
+    /// See [{EntityManager}](#page-concepts-entity-management-entity-manager) for more info.
     ///
-    /// [{Registered Entities}](#page-concepts-entity-management-registered-entities) are stored offscreen when [{OutOfPlay}](#page-concepts-entity-management-registered-entities-playstate)
-    /// and are assigned an [{Entity ID}](#page-concepts-entity-management-entity-id) for accessing them.<br/>
+    /// [{Registered Entities}](#page-concepts-entity-management-entity-manager-registered-entities) are stored offscreen when [{OutOfPlay}](#page-concepts-entity-management-entity-manager-registered-entities-playstate)
+    /// and are assigned an [{Entity ID}](#page-concepts-entity-management-entity-manager-registered-entities-id) for accessing them.<br/>
     /// Entities can be Retrieved using
-    /// @clink{Get:Battle.QSimulation.Game.BattleEntityManager.Get(Frame, BattleEntityID)} to be used in the arena. [{InPlay}](#page-concepts-entity-management-registered-entities-playstate)<br/>
+    /// @clink{Get:Battle.QSimulation.Game.BattleEntityManager.Get(Frame, BattleEntityID)} to be used in the arena. [{InPlay}](#page-concepts-entity-management-entity-manager-registered-entities-playstate)<br/>
     /// Entities can be Returned using
-    /// @clink{Return:Battle.QSimulation.Game.BattleEntityManager.Return(Frame, BattleEntityID)}, teleporting them back offscreen. [{OutOfPlay}](#page-concepts-entity-management-registered-entities-playstate)
+    /// @clink{Return:Battle.QSimulation.Game.BattleEntityManager.Return(Frame, BattleEntityID)}, teleporting them back offscreen. [{OutOfPlay}](#page-concepts-entity-management-entity-manager-registered-entities-playstate)
     ///
-    /// The @cref{Quantum,BattleEntityManagerDataQSingleton} struct is used internally to manage [{Registered Entities}](#page-concepts-entity-management-registered-entities).
+    /// The @cref{Quantum,BattleEntityManagerDataQSingleton} struct is used internally to manage [{Registered Entities}](#page-concepts-entity-management-entity-manager-registered-entities).
     public static unsafe class BattleEntityManager
     {
         /// <summary>
@@ -41,7 +41,7 @@ namespace Battle.QSimulation.Game
         /// See @cref{BattleEntityManager.RegisterCompound(Frame\, CompoundEntityTemplate)}<br/>
         /// See @cref{BattleEntityManager.RegisterCompound(Frame\, CompoundEntityTemplate[])}
         ///
-        /// See [{Compound Entities}](#page-concepts-entity-management-compound-entities) for more info.
+        /// See [{Compound Entities}](#page-concepts-entity-management-managed-entities-compound) for more info.
         public struct CompoundEntityTemplate
         {
             /// <summary>Parent entity reference of the compound.</summary>
@@ -127,7 +127,7 @@ namespace Battle.QSimulation.Game
 
         //! @anchor BattleEntityManager-RegisterMethods
         //! @name Register Methods
-        //! Methods for [{Registering}](#page-concepts-entity-management-registered-entities) entityrefs.
+        //! Methods for [{Registering}](#page-concepts-entity-management-entity-manager-registered-entities) entityrefs.
         //! @{
         #region Public Register Methods
 
@@ -139,8 +139,8 @@ namespace Battle.QSimulation.Game
         ///
         /// Use @cref{Register(Frame\, EntityRef[])} to register a group of entities.
         ///
-        /// See [{Registered Entities}](#page-concepts-entity-management-registered-entities) for more info.<br/>
-        /// See [{Entity ID}](#page-concepts-entity-management-entity-id) for more info.
+        /// See [{Registered Entities}](#page-concepts-entity-management-entity-manager-registered-entities) for more info.<br/>
+        /// See [{Entity ID}](#page-concepts-entity-management-entity-manager-registered-entities-id) for more info.
         ///
         /// <param name="f">Current simulation frame.</param>
         /// <param name="entityRef">Entity to register.</param>
@@ -169,9 +169,9 @@ namespace Battle.QSimulation.Game
         ///
         /// Use @cref{Register(Frame\, EntityRef)} to register a single entity.
         ///
-        /// See [{Registered Entities}](#page-concepts-entity-management-registered-entities) for more info.<br/>
-        /// See [{Entity ID}](#page-concepts-entity-management-entity-id) for more info.<br/>
-        /// See [{Entity Group}](#page-concepts-entity-management-entity-group) for more info.
+        /// See [{Registered Entities}](#page-concepts-entity-management-entity-manager-registered-entities) for more info.<br/>
+        /// See [{Entity ID}](#page-concepts-entity-management-entity-manager-registered-entities-id) for more info.<br/>
+        /// See [{Entity Group}](#page-concepts-entity-management-entity-manager-registered-entities-group) for more info.
         ///
         /// <param name="f">Current simulation frame.</param>
         /// <param name="entityRefs">Array of entities to register.</param>
@@ -206,9 +206,9 @@ namespace Battle.QSimulation.Game
         /// Use @cref{MakeCompound} method to make non-registered compound.<br/>
         /// Use @cref{Register(Frame\, EntityRef)} to register a non-compound entity.
         ///
-        /// See [{Compound Entities}](#page-concepts-entity-management-compound-entities) for more info.<br/>
-        /// See [{Registered Entities}](#page-concepts-entity-management-registered-entities) for more info.<br/>
-        /// See [{Entity ID}](#page-concepts-entity-management-entity-id) for more info.<br/>
+        /// See [{Compound Entities}](#page-concepts-entity-management-managed-entities-compound) for more info.<br/>
+        /// See [{Registered Entities}](#page-concepts-entity-management-entity-manager-registered-entities) for more info.<br/>
+        /// See [{Entity ID}](#page-concepts-entity-management-entity-manager-registered-entities-id) for more info.<br/>
         ///
         /// Uses @cref{MakeCompound} method to make compounds.
         ///
@@ -241,10 +241,10 @@ namespace Battle.QSimulation.Game
         /// Use @cref{MakeCompound} method to make non-registered compound.<br/>
         /// Use @cref{Register(Frame\, EntityRef[])} to register a group of non-compound entities.
         ///
-        /// See [{Compound Entities}](#page-concepts-entity-management-compound-entities) for more info.<br/>
-        /// See [{Registered Entities}](#page-concepts-entity-management-registered-entities) for more info.<br/>
-        /// See [{Entity ID}](#page-concepts-entity-management-entity-id) for more info.<br/>
-        /// See [{Entity Group}](#page-concepts-entity-management-entity-group) for more info.
+        /// See [{Compound Entities}](#page-concepts-entity-management-managed-entities-compound) for more info.<br/>
+        /// See [{Registered Entities}](#page-concepts-entity-management-entity-manager-registered-entities) for more info.<br/>
+        /// See [{Entity ID}](#page-concepts-entity-management-entity-manager-registered-entities-id) for more info.<br/>
+        /// See [{Entity Group}](#page-concepts-entity-management-entity-manager-registered-entities-group) for more info.
         ///
         /// Uses @cref{MakeCompound} method to make compounds.
         ///
@@ -278,7 +278,7 @@ namespace Battle.QSimulation.Game
 
         //! @anchor BattleEntityManager-GetReturnMethods
         //! @name Get Methods
-        //! Methods for accessing [{Registered Entities}](#page-concepts-entity-management-registered-entities).
+        //! Methods for accessing [{Registered Entities}](#page-concepts-entity-management-entity-manager-registered-entities).
         //! @{
         #region Public Get Methods
 
@@ -290,8 +290,8 @@ namespace Battle.QSimulation.Game
         ///
         /// Use @cref{Get(Frame\, BattleEntityID\, int\)} to retrieve an entity in a group.
         ///
-        /// See [{Registered Entities}](#page-concepts-entity-management-registered-entities) for more info.<br/>
-        /// See [{Entity ID}](#page-concepts-entity-management-entity-id) for more info.<br/>
+        /// See [{Registered Entities}](#page-concepts-entity-management-entity-manager-registered-entities) for more info.<br/>
+        /// See [{Entity ID}](#page-concepts-entity-management-entity-manager-registered-entities-id) for more info.<br/>
         ///
         /// <param name="f">Current simulation frame.</param>
         /// <param name="id">Entity ID of the entity to retrieve.</param>
@@ -315,8 +315,8 @@ namespace Battle.QSimulation.Game
         ///
         /// Use @cref{Get(Frame\, BattleEntityID\, int\)} to retrieve an entity in a group.
         ///
-        /// See [{Registered Entities}](#page-concepts-entity-management-registered-entities) for more info.<br/>
-        /// See [{Entity ID}](#page-concepts-entity-management-entity-id) for more info.<br/>
+        /// See [{Registered Entities}](#page-concepts-entity-management-entity-manager-registered-entities) for more info.<br/>
+        /// See [{Entity ID}](#page-concepts-entity-management-entity-manager-registered-entities-id) for more info.<br/>
         ///
         /// <typeparam name="T">The type of <see cref="BattleManagedEntityHandle.IComposite"/> that should be returned.</typeparam>
         ///
@@ -338,9 +338,9 @@ namespace Battle.QSimulation.Game
         ///
         /// Use @cref{Get(Frame\, BattleEntityID\, int\)} to retrieve an entity not in any group.
         ///
-        /// See [{Registered Entities}](#page-concepts-entity-management-registered-entities) for more info.<br/>
-        /// See [{Entity ID}](#page-concepts-entity-management-entity-id) for more info.<br/>
-        /// See [{Entity Group}](#page-concepts-entity-management-entity-group) for more info.
+        /// See [{Registered Entities}](#page-concepts-entity-management-entity-manager-registered-entities) for more info.<br/>
+        /// See [{Entity ID}](#page-concepts-entity-management-entity-manager-registered-entities-id) for more info.<br/>
+        /// See [{Entity Group}](#page-concepts-entity-management-entity-manager-registered-entities-group) for more info.
         ///
         /// <param name="f">Current simulation frame.</param>
         /// <param name="id">Entity ID of the entity to retrieve.</param>
@@ -365,9 +365,9 @@ namespace Battle.QSimulation.Game
         ///
         /// Use @cref{Get(Frame\, BattleEntityID\, int\)} to retrieve an entity not in any group.
         ///
-        /// See [{Registered Entities}](#page-concepts-entity-management-registered-entities) for more info.<br/>
-        /// See [{Entity ID}](#page-concepts-entity-management-entity-id) for more info.<br/>
-        /// See [{Entity Group}](#page-concepts-entity-management-entity-group) for more info.
+        /// See [{Registered Entities}](#page-concepts-entity-management-entity-manager-registered-entities) for more info.<br/>
+        /// See [{Entity ID}](#page-concepts-entity-management-entity-manager-registered-entities-id) for more info.<br/>
+        /// See [{Entity Group}](#page-concepts-entity-management-entity-manager-registered-entities-group) for more info.
         ///
         /// <param name="f">Current simulation frame.</param>
         /// <param name="id">Entity ID of the entity to retrieve.</param>
@@ -385,7 +385,7 @@ namespace Battle.QSimulation.Game
 
         //! @anchor BattleEntityManager-UseReturnMethods
         //! @name Use/Return Methods
-        //! Methods for using and returning [{Registered Entities}](#page-concepts-entity-management-registered-entities).
+        //! Methods for using and returning [{Registered Entities}](#page-concepts-entity-management-entity-manager-registered-entities).
         //! @{
         #region Public Use/Return Methods
 
@@ -396,9 +396,9 @@ namespace Battle.QSimulation.Game
         ///
         /// Use @cref{Use(Frame\, BattleEntityID\, int\)} to mark an entity in a group.
         ///
-        /// See [{InPlay}](#page-concepts-entity-management-registered-entities-playstate)<br/>
-        /// See [{Registered Entities}](#page-concepts-entity-management-registered-entities) for more info.<br/>
-        /// See [{Entity ID}](#page-concepts-entity-management-entity-id) for more info.<br/>
+        /// See [{InPlay}](#page-concepts-entity-management-entity-manager-registered-entities-playstate)<br/>
+        /// See [{Registered Entities}](#page-concepts-entity-management-entity-manager-registered-entities) for more info.<br/>
+        /// See [{Entity ID}](#page-concepts-entity-management-entity-manager-registered-entities-id) for more info.<br/>
         ///
         /// <param name="f">Current simulation frame.</param>
         /// <param name="id">Entity ID of the entity to retrieve.</param>
@@ -422,9 +422,9 @@ namespace Battle.QSimulation.Game
         ///
         /// Use @cref{Use(Frame\, BattleEntityID\)} to mark an entity not in any group.
         ///
-        /// See [{InPlay}](#page-concepts-entity-management-registered-entities-playstate)<br/>
-        /// See [{Registered Entities}](#page-concepts-entity-management-registered-entities) for more info.<br/>
-        /// See [{Entity ID}](#page-concepts-entity-management-entity-id) for more info.<br/>
+        /// See [{InPlay}](#page-concepts-entity-management-entity-manager-registered-entities-playstate)<br/>
+        /// See [{Registered Entities}](#page-concepts-entity-management-entity-manager-registered-entities) for more info.<br/>
+        /// See [{Entity ID}](#page-concepts-entity-management-entity-manager-registered-entities-id) for more info.<br/>
         ///
         /// <param name="f">Current simulation frame.</param>
         /// <param name="id">Entity ID of the entity to retrieve.</param>
@@ -449,8 +449,8 @@ namespace Battle.QSimulation.Game
         ///
         /// Use @cref{Return(Frame\, BattleEntityID\, int)} to return an entity in a group.
         ///
-        /// See [{OutOfPlay}](#page-concepts-entity-management-registered-entities-playstate)<br/>
-        /// See [{Entity ID}](#page-concepts-entity-management-entity-id) for more info.
+        /// See [{OutOfPlay}](#page-concepts-entity-management-entity-manager-registered-entities-playstate)<br/>
+        /// See [{Entity ID}](#page-concepts-entity-management-entity-manager-registered-entities-id) for more info.
         ///
         /// Return logic handled by private @clink{Return:BattleEntityManager.Return(Frame, BattleEntityManagerDataQSingleton*, EntityRef, int)} method.
         ///
@@ -475,9 +475,9 @@ namespace Battle.QSimulation.Game
         ///
         /// Use @cref{Return(Frame\, BattleEntityID)} to return an entity not in any group.
         ///
-        /// See [{OutOfPlay}](#page-concepts-entity-management-registered-entities-playstate)<br/>
-        /// See [{Entity ID}](#page-concepts-entity-management-entity-id) for more info.<br/>
-        /// See [{Entity Group}](#page-concepts-entity-management-entity-group) for more info.
+        /// See [{OutOfPlay}](#page-concepts-entity-management-entity-manager-registered-entities-playstate)<br/>
+        /// See [{Entity ID}](#page-concepts-entity-management-entity-manager-registered-entities-id) for more info.<br/>
+        /// See [{Entity Group}](#page-concepts-entity-management-entity-manager-registered-entities-group) for more info.
         ///
         /// Return logic handled by private @clink{Return:BattleEntityManager.Return(Frame, BattleEntityManagerDataQSingleton*, EntityRef, int)} method.
         ///
@@ -501,7 +501,7 @@ namespace Battle.QSimulation.Game
 
         //! @anchor BattleEntityManager-CompoundMethods
         //! @name Compound Methods
-        //! Methods for [{Handling Compound Entities}](#page-concepts-entity-management-compound-entity-handling).
+        //! Methods for [{Handling Compound Entities}](#page-concepts-entity-management-entity-manager-compound-entity-handling).
         //! @{
         #region Public Compound Methods
 
@@ -513,12 +513,12 @@ namespace Battle.QSimulation.Game
         /// Use @cref{RegisterCompound(Frame\, CompoundEntityTemplate)} to make and register a single compound entity.<br/>
         /// Use @cref{RegisterCompound(Frame\, CompoundEntityTemplate[])} to make and register a group of compound entities.<br/>
         ///
-        /// See [{Compound Entities}](#page-concepts-entity-management-compound-entities) for more info.
+        /// See [{Compound Entities}](#page-concepts-entity-management-managed-entities-compound) for more info.
         ///
         /// @note
         /// Registered Compound Entities should only be made using
         /// @clink{RegisterCompound:Battle.QSimulation.Game.BattleEntityManager.RegisterCompound(Frame, Battle.QSimulation.Game.BattleEntityManager.CompoundEntityTemplate)} methods
-        /// which marks the resulting [{Entity ID}](#page-concepts-entity-management-entity-id) as a Compound allowing the Entity Manager to handle it correctly.
+        /// which marks the resulting [{Entity ID}](#page-concepts-entity-management-entity-manager-registered-entities-id) as a Compound allowing the EntityManager to handle it correctly.
         ///
         /// <param name="f">Current simulation frame.</param>
         /// <param name="template">Compound entity template used to make the compound.</param>
@@ -529,7 +529,7 @@ namespace Battle.QSimulation.Game
         /// </summary>
         /// Part of @ref BattleEntityManager-CompoundMethods "Compound methods"
         ///
-        /// See [{Compound Entities}](#page-concepts-entity-management-compound-entities) for more info.
+        /// See [{Compound Entities}](#page-concepts-entity-management-managed-entities-compound) for more info.
         ///
         /// <param name="f">Current simulation frame.</param>
         /// <param name="managedEntity">Reference to the parent entity.</param>
@@ -570,7 +570,7 @@ namespace Battle.QSimulation.Game
         /// </summary>
         /// Part of @ref BattleEntityManager-CompoundMethods "Compound methods"
         ///
-        /// See [{Compound Entities}](#page-concepts-entity-management-compound-entities) for more info.
+        /// See [{Compound Entities}](#page-concepts-entity-management-managed-entities-compound) for more info.
         ///
         /// <param name="f">Current simulation frame.</param>
         /// <param name="managedEntity">Reference to the parent entity.</param>
@@ -618,7 +618,7 @@ namespace Battle.QSimulation.Game
         /// Private helper method for getting the BattleEntityManagerDataQSingleton from the %Quantum %Frame.
         /// </summary>
         ///
-        /// See [{Entity Manager Data}](#page-concepts-entity-management-entity-manager-data) for more info.
+        /// See [{EntityManagerData}](#page-concepts-entity-management-entity-manager-data) for more info.
         ///
         /// <param name="f">Current simulation frame.</param>
         ///
@@ -640,8 +640,8 @@ namespace Battle.QSimulation.Game
         /// Private helper method for assigning a new BattleEntityID to an entity that is to be registered.
         /// </summary>
         ///
-        /// See [{Entity ID}](#page-concepts-entity-management-entity-id) for more info.<br/>
-        /// See [{Registered Entities}](#page-concepts-entity-management-registered-entities) for more info.
+        /// See [{Entity ID}](#page-concepts-entity-management-entity-manager-registered-entities-id) for more info.<br/>
+        /// See [{Registered Entities}](#page-concepts-entity-management-entity-manager-registered-entities) for more info.
         ///
         /// <param name="entityList">List of registered entities.</param>
         ///
@@ -656,7 +656,7 @@ namespace Battle.QSimulation.Game
         /// Private helper method for asserting that a <paramref name="id"/> is a valid non-None <see cref="BattleEntityID"/>
         /// </summary>
         ///
-        /// See [{Entity ID}](#page-concepts-entity-management-entity-id) for more info.
+        /// See [{Entity ID}](#page-concepts-entity-management-entity-manager-registered-entities-id) for more info.
         ///
         /// <param name="id">Entity ID asserted to be valid.</param>
         /// <param name="context">Context included in the assert error message to indicate where the assertion was called from.</param>
@@ -671,8 +671,8 @@ namespace Battle.QSimulation.Game
         /// Private helper method for retrieving registered entity's index, in the list of registered entities, based on <paramref name="id"/>.
         /// </summary>
         ///
-        /// See [{Entity ID}](#page-concepts-entity-management-entity-id) for more info.<br/>
-        /// See [{Registered Entities}](#page-concepts-entity-management-registered-entities) for more info.
+        /// See [{Entity ID}](#page-concepts-entity-management-entity-manager-registered-entities-id) for more info.<br/>
+        /// See [{Registered Entities}](#page-concepts-entity-management-entity-manager-registered-entities) for more info.
         ///
         /// <param name="id">Entity ID of the desired list index.</param>
         ///
@@ -687,9 +687,9 @@ namespace Battle.QSimulation.Game
         /// Private helper method for retrieving registered entity's index, in the list of registered entities, based on group <paramref name="id"/> with an <paramref name="offset"/>.
         /// </summary>
         ///
-        /// See [{Entity ID}](#page-concepts-entity-management-entity-id) for more info.<br/>
-        /// See [{Entity Group}](#page-concepts-entity-management-entity-group) for more info.<br/>
-        /// See [{Registered Entities}](#page-concepts-entity-management-registered-entities) for more info.
+        /// See [{Entity ID}](#page-concepts-entity-management-entity-manager-registered-entities-id) for more info.<br/>
+        /// See [{Entity Group}](#page-concepts-entity-management-entity-manager-registered-entities-group) for more info.<br/>
+        /// See [{Registered Entities}](#page-concepts-entity-management-entity-manager-registered-entities) for more info.
         ///
         /// <param name="id">Entity ID of the desired list index.</param>
         /// <param name="offset">Offset of the desired list index within the group.</param>
@@ -775,8 +775,8 @@ namespace Battle.QSimulation.Game
         /// and <see cref="BattleEntityManager.Return(Frame, BattleEntityID, int)">Return(Frame, BattleEntityID, int)</see> methods.
         /// </summary>
         ///
-        /// See [{Registered Entities}](#page-concepts-entity-management-registered-entities) for more info.<br/>
-        /// See [{Entity ID}](#page-concepts-entity-management-entity-id) for more info.
+        /// See [{Registered Entities}](#page-concepts-entity-management-entity-manager-registered-entities) for more info.<br/>
+        /// See [{Entity ID}](#page-concepts-entity-management-entity-manager-registered-entities-id) for more info.
         ///
         /// Also used by the **Register** methods.<br/>
         /// @cref{Register(Frame\, EntityRef)}<br/>

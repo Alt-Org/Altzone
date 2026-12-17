@@ -406,8 +406,8 @@ namespace Battle.QSimulation.Game
         ///
         /// See [{Protected Transform Component}](#page-concepts-battle-handle-managed-composite-type-handle), <b>{Protected}</b> for more info.<br/>
         /// See [{Loaded Character}](#page-concepts-player-simulation-management-playerhandle-loaded-character), <b>{Character is Loaded}</b> for more info.<br/>
-        /// See [{Registered Entities}](#page-concepts-entity-management-registered-entities) for more info.<br/>
-        /// See [{PlayState}](#page-concepts-entity-management-registered-entities-playstate), <b>{InPlay}, {OutOfPlay}</b> for more info.
+        /// See [{Registered Entities}](#page-concepts-entity-management-entity-manager-registered-entities) for more info.<br/>
+        /// See [{PlayState}](#page-concepts-entity-management-entity-manager-registered-entities-playstate), <b>{InPlay}, {OutOfPlay}</b> for more info.
         public Transform2D* LoadedCharacterTransformPtr
         {
             get
@@ -427,8 +427,8 @@ namespace Battle.QSimulation.Game
         ///
         /// See [{Protected Transform Component}](#page-concepts-battle-handle-managed-composite-type-handle), <b>{Protected}</b> for more info.<br/>
         /// See [{Loaded Character}](#page-concepts-player-simulation-management-playerhandle-loaded-character), <b>{Character is Loaded}</b> for more info.<br/>
-        /// See [{Registered Entities}](#page-concepts-entity-management-registered-entities) for more info.<br/>
-        /// See [{PlayState}](#page-concepts-entity-management-registered-entities-playstate), <b>{InPlay}, {OutOfPlay}</b> for more info.
+        /// See [{Registered Entities}](#page-concepts-entity-management-entity-manager-registered-entities) for more info.<br/>
+        /// See [{PlayState}](#page-concepts-entity-management-entity-manager-registered-entities-playstate), <b>{InPlay}, {OutOfPlay}</b> for more info.
         public Transform2D LoadedCharacterTransformCopy => *_loadedCharacterTransformInternalPtr;
 
         //! @}
@@ -773,8 +773,8 @@ namespace Battle.QSimulation.Game
         /// Use @cref{ShieldTransformCopy} to access the transform when the shield's <b>{Registered Entity}</b> is <b>{OutOfPlay}</b>.
         ///
         /// See [{Protected Transform Component}](#page-concepts-battle-handle-managed-composite-type-handle) for more info.<br/>
-        /// See [{Registered Entities}](#page-concepts-entity-management-registered-entities) for more info.<br/>
-        /// See [{PlayState}](#page-concepts-entity-management-registered-entities-playstate), <b>{InPlay}, {OutOfPlay}</b> for more info.
+        /// See [{Registered Entities}](#page-concepts-entity-management-entity-manager-registered-entities) for more info.<br/>
+        /// See [{PlayState}](#page-concepts-entity-management-entity-manager-registered-entities-playstate), <b>{InPlay}, {OutOfPlay}</b> for more info.
         public Transform2D* ShieldTransformPtr
         {
             get
@@ -792,8 +792,8 @@ namespace Battle.QSimulation.Game
         /// Use @cref{ShieldTransformPtr} to modify the transform when the shield's <b>{Registered Entity}</b> is <b>{InPlay}</b>.
         ///
         /// See [{Protected Transform Component}](#page-concepts-battle-handle-managed-composite-type-handle) for more info.<br/>
-        /// See [{Registered Entities}](#page-concepts-entity-management-registered-entities) for more info.<br/>
-        /// See [{InPlay/OutOfPlay}](#page-concepts-entity-management-registered-entities-playstate) for more info.
+        /// See [{Registered Entities}](#page-concepts-entity-management-entity-manager-registered-entities) for more info.<br/>
+        /// See [{InPlay/OutOfPlay}](#page-concepts-entity-management-entity-manager-registered-entities-playstate) for more info.
         public Transform2D ShieldTransformCopy => *_shieldTransformInternalPtr;
 
         //! @}
@@ -991,8 +991,8 @@ namespace Battle.QSimulation.Game
         /// Use @cref{TransformCopy} to access the transform when the projectile's <b>{Registered Entity}</b> is <b>{OutOfPlay}</b>.
         ///
         /// See [{Protected Transform Component}](#page-concepts-battle-handle-managed-composite-type-handle) for more info.<br/>
-        /// See [{Registered Entities}](#page-concepts-entity-management-registered-entities) for more info.<br/>
-        /// See [{PlayState}](#page-concepts-entity-management-registered-entities-playstate), <b>{InPlay}, {OutOfPlay}</b> for more info.
+        /// See [{Registered Entities}](#page-concepts-entity-management-entity-manager-registered-entities) for more info.<br/>
+        /// See [{PlayState}](#page-concepts-entity-management-entity-manager-registered-entities-playstate), <b>{InPlay}, {OutOfPlay}</b> for more info.
         public Transform2D* TransformPtr
         {
             get
@@ -1010,8 +1010,8 @@ namespace Battle.QSimulation.Game
         /// Use @cref{TransformPtr} to modify the transform when the projectile's <b>{Registered Entity}</b> is <b>{InPlay}</b>.
         ///
         /// See [{Protected Transform Component}](#page-concepts-battle-handle-managed-composite-type-handle) for more info.<br/>
-        /// See [{Registered Entities}](#page-concepts-entity-management-registered-entities) for more info.<br/>
-        /// See [{InPlay/OutOfPlay}](#page-concepts-entity-management-registered-entities-playstate) for more info.
+        /// See [{Registered Entities}](#page-concepts-entity-management-entity-manager-registered-entities) for more info.<br/>
+        /// See [{InPlay/OutOfPlay}](#page-concepts-entity-management-entity-manager-registered-entities-playstate) for more info.
         public Transform2D TransformCopy => *_transformInternalPtr;
 
         /// <summary>

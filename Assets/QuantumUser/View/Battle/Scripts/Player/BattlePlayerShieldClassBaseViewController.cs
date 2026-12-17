@@ -79,7 +79,7 @@ namespace Battle.View.Player
         /// Provides a hook for derived classes to implement character class specific view logic.
         /// </summary>
         ///
-        /// See [{PlayState}](#page-concepts-entity-management-registered-entities-playstate) for more info.
+        /// See [{PlayState}](#page-concepts-entity-management-entity-manager-registered-entities-playstate) for more info.
         ///
         /// <param name="e">The play state update event data.</param>
         public virtual void OnPlayStateUpdate(EventBattlePlayStateUpdate e) { }

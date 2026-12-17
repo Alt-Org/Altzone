@@ -4,111 +4,111 @@
 
 ## Managed Entities {#page-concepts-entity-management-managed-entities}
 
-**%Quantum Entities Managed** by the [{Entity Manager}](#page-concepts-entity-management-entity-manager) have a [{Managed Entity Handle}](#page-concepts-battle-handle-managed-entity-handle)
-and a @cref{Quantum,BattleManagedEntityQComponent}.  
-There are 3 types of **Managed Entities**:
-[{Registered}](#page-concepts-entity-management-registered-entities),
-[{Compound}](#page-concepts-entity-management-compound-entities) and
+**%Quantum Entities Managed** by the [{EntityManager}](#page-concepts-entity-management-entity-manager) have a [{Managed Entity Handle}](#page-concepts-battle-handle-managed-entity-handle)
+and a @cref{Quantum,BattleManagedEntityQComponent} **%Quantum Component**.  
+There are **3 Types** of **Managed Entities**:
+[{Registered}](#page-concepts-entity-management-entity-manager-registered-entities),
+[{Compound}](#page-concepts-entity-management-managed-entities-compound) and
 **Registered Compound**.  
-These types are tracked by the @cref{Quantum,BattleManagedEntityQComponent.IsRegistered} and @cref{Quantum,BattleManagedEntityQComponent.IsCompound} booleans.  
+These **Types** are tracked by the @cref{Quantum,BattleManagedEntityQComponent.IsRegistered} and @cref{Quantum,BattleManagedEntityQComponent.IsCompound} booleans.  
 **Registered Compound Entities** are simply both
-[{Registered}](#page-concepts-entity-management-registered-entities) and
-[{Compound}](#page-concepts-entity-management-compound-entities) **Entities** at the same time.
+[{Registered}](#page-concepts-entity-management-entity-manager-registered-entities) and
+[{Compound}](#page-concepts-entity-management-managed-entities-compound) **Entities** at the same time.
 
-### Compound Entities {#page-concepts-entity-management-compound-entities}
+### Compound Entities {#page-concepts-entity-management-managed-entities-compound}
 
 **Compound Entities** are [{Managed Entities of type Compound}](#page-concepts-entity-management-managed-entities) that are composed of a **Parent** **Entity** with other **Entities** linked to it,  
 forming the **Compound**, which can then be positioned and rotated together as one unit.  
 The **Parent** has a @cref{Quantum,BattleManagedEntityQComponent.CompoundLinkedEntities} list which contains **Entities** that are linked to the **Compound** **Parent**.  
 **Compound Entities** are **Made** from a @cref{Battle.QSimulation.Game.BattleEntityManager,CompoundEntityTemplate}.
 
-**Compound Entities** are [{Handled By Entity Manager}](#page-concepts-entity-management-compound-entity-handling).  
-**Compound Entities** can be [{Registered To Entity Manager}](#page-concepts-entity-management-registered-entities) both individually and in groups.  
-**Compound Entities** can also be [{Made}](#page-concepts-entity-management-compound-entity-handling) and used **without Registering**.
+**Compound Entities** are [{Handled By EntityManager}](#page-concepts-entity-management-entity-manager-compound-entity-handling).  
+**Compound Entities** can be [{Registered To EntityManager}](#page-concepts-entity-management-entity-manager-registered-entities) both individually and in groups.  
+**Compound Entities** can also be [{Made}](#page-concepts-entity-management-entity-manager-compound-entity-handling) and used **without Registering**.
 
 <br/>
 
-## Entity Manager {#page-concepts-entity-management-entity-manager}
+## EntityManager (static class) {#page-concepts-entity-management-entity-manager}
 
-The @cref{Battle.QSimulation.Game,BattleEntityManager} handles **%Quantum Entity** management in the game.  
-Uses [{Entity Manager Data}](#page-concepts-entity-management-entity-manager-data) singleton internally
-to manage [{Registered Entities}](#page-concepts-entity-management-registered-entities).
+The @cref{Battle.QSimulation.Game,BattleEntityManager} static class handles **%Quantum Entity** management in the game.  
+Uses [{EntityManagerData}](#page-concepts-entity-management-entity-manager-data) internally
+to manage [{Registered Entities}](#page-concepts-entity-management-entity-manager-registered-entities).
 
-### Registered Entities {#page-concepts-entity-management-registered-entities}
+### Registered Entities {#page-concepts-entity-management-entity-manager-registered-entities}
 
 **Registered Entities** are [{Managed Entities of type Registered}](#page-concepts-entity-management-managed-entities)
-that are **Registered** to the **Entity Manager**, are assigned an [{Entity ID}](#page-concepts-entity-management-entity-id) and
-have a [{PlayState}](#page-concepts-entity-management-registered-entities-playstate).  
-**Registered Entities** are stored offscreen when [{OutOfPlay}](#page-concepts-entity-management-registered-entities-playstate).  
+that are **Registered** to the [{EntityManager}](#page-concepts-entity-management-entity-manager), are assigned an [{Entity ID}](#page-concepts-entity-management-entity-manager-registered-entities-id) and
+have a [{PlayState}](#page-concepts-entity-management-entity-manager-registered-entities-playstate).  
+**Registered Entities** are stored offscreen when [{OutOfPlay}](#page-concepts-entity-management-entity-manager-registered-entities-playstate).  
 
 **%Quantum Entities** can be **Registered** using @clink{Register:Battle.QSimulation.Game.BattleEntityManager.Register(Frame, EntityRef)},
-either individually or as an [{Entity Group}](#page-concepts-entity-management-entity-group).
-[{Compound Entities}](#page-concepts-entity-management-compound-entities)
+either individually or as an [{Entity Group}](#page-concepts-entity-management-entity-manager-registered-entities-group).
+[{Compound Entities}](#page-concepts-entity-management-managed-entities-compound)
 have their own @clink{RegisterCompound:Battle.QSimulation.Game.BattleEntityManager.RegisterCompound(Frame, Battle.QSimulation.Game.BattleEntityManager.CompoundEntityTemplate)} method.  
-Once an **Entity** has been **Registered**, it can be **Accessed**, **Used** and **Returned** using its [{Entity ID}](#page-concepts-entity-management-entity-id).  
+Once an **Entity** has been **Registered**, it can be **Accessed**, **Used** and **Returned** using its [{Entity ID}](#page-concepts-entity-management-entity-manager-registered-entities-id).  
 
 **Registered Entities** can be **Accessed** using @clink{Get:Battle.QSimulation.Game.BattleEntityManager.Get(Frame, BattleEntityID)},
-whether or not they are [{InPlay}](#page-concepts-entity-management-registered-entities-playstate) or [{OutOfPlay}](#page-concepts-entity-management-registered-entities-playstate),
+whether or not they are [{InPlay}](#page-concepts-entity-management-entity-manager-registered-entities-playstate) or [{OutOfPlay}](#page-concepts-entity-management-entity-manager-registered-entities-playstate),
 allowing access to the **%Quantum Entity**.  
 **Registered Entities** can be **Used** using @clink{Use:Battle.QSimulation.Game.BattleEntityManager.Use(Frame, BattleEntityID)},
-marking them [{InPlay}](#page-concepts-entity-management-registered-entities-playstate) and ready to be used in the arena.  
+marking them [{InPlay}](#page-concepts-entity-management-entity-manager-registered-entities-playstate) and ready to be used in the arena.  
 **Registered Entities** can be **Returned** using @clink{Return:Battle.QSimulation.Game.BattleEntityManager.Return(Frame, BattleEntityID)},
-marking them [{OutOfPlay}](#page-concepts-entity-management-registered-entities-playstate) and **teleporting** them back offscreen.  
-[{Entity Groups}](#page-concepts-entity-management-entity-group)
+marking them [{OutOfPlay}](#page-concepts-entity-management-entity-manager-registered-entities-playstate) and **teleporting** them back offscreen.  
+[{Entity Groups}](#page-concepts-entity-management-entity-manager-registered-entities-group)
 have their own @clink{Get:Battle.QSimulation.Game.BattleEntityManager.Get(Frame, BattleEntityID)}, @clink{Use:Battle.QSimulation.Game.BattleEntityManager.Use(Frame, BattleEntityID)}
 and @clink{Return:Battle.QSimulation.Game.BattleEntityManager.Return(Frame, BattleEntityID)} methods that take an additional **offset** argument.  
 
 **Registered Entities** can always be accessed, regardless of whether they are
-[{InPlay}](#page-concepts-entity-management-registered-entities-playstate) or [{OutOfPlay}](#page-concepts-entity-management-registered-entities-playstate).  
+[{InPlay}](#page-concepts-entity-management-entity-manager-registered-entities-playstate) or [{OutOfPlay}](#page-concepts-entity-management-entity-manager-registered-entities-playstate).  
 However, the **Use** method should be called to clearly indicate the intent to use the **Registered Entity** in the arena,  
 and the **Return** method should be called when the **Entity** is no longer needed,  
-ensuring its [{PlayState}](#page-concepts-entity-management-registered-entities-playstate) accurately reflects whether it is current in use.
+ensuring its [{PlayState}](#page-concepts-entity-management-entity-manager-registered-entities-playstate) accurately reflects whether it is current in use.
 
-#### Entity ID {#page-concepts-entity-management-entity-id}
+#### Entity ID {#page-concepts-entity-management-entity-manager-registered-entities-id}
 
-Each [{Registered}](#page-concepts-entity-management-registered-entities) **%Quantum Entity** is assigned a non-@cref{Quantum.BattleEntityID,None} **Entity ID** by [{Entity Manager}](#page-concepts-entity-management-entity-manager).  
+Each [{Registered}](#page-concepts-entity-management-entity-manager-registered-entities) **%Quantum Entity** is assigned a non-@cref{Quantum.BattleEntityID,None} **Entity ID** by [{EntityManager}](#page-concepts-entity-management-entity-manager).  
 The @cref{Quantum,BattleEntityID} struct is used to represent **Entity IDs**.  
 
-**Entity ID** can also be @cref{Quantum.BattleEntityID,None} meaning the **Entity ID** does not refer to any [{Registered}](#page-concepts-entity-management-registered-entities) **%Quantum Entity**, which is the default state of an **Entity ID** and is considered **invalid** when non-@cref{Quantum.BattleEntityID,None} **ID** is expected.
+**Entity ID** can also be @cref{Quantum.BattleEntityID,None} meaning the **Entity ID** does not refer to any [{Registered}](#page-concepts-entity-management-entity-manager-registered-entities) **%Quantum Entity**, which is the default state of an **Entity ID** and is considered **invalid** when non-@cref{Quantum.BattleEntityID,None} **ID** is expected.
 
-#### Entity Group {#page-concepts-entity-management-entity-group}
+#### Entity Group {#page-concepts-entity-management-entity-manager-registered-entities-group}
 
-**%Quantum Entities** can be [{Registered}](#page-concepts-entity-management-registered-entities) to [{Entity Manager}](#page-concepts-entity-management-entity-manager) in **Entity Groups**.  
-An **Entity Group** has one [{Entity ID}](#page-concepts-entity-management-entity-id), and individual **Entities** within the **Group**
+**%Quantum Entities** can be [{Registered}](#page-concepts-entity-management-entity-manager-registered-entities) to [{EntityManager}](#page-concepts-entity-management-entity-manager) in **Entity Groups**.  
+An **Entity Group** has one [{Entity ID}](#page-concepts-entity-management-entity-manager-registered-entities-id), and individual **Entities** within the **Group**
 are accessed by using an **offset value**.
 
-#### PlayState {#page-concepts-entity-management-registered-entities-playstate}
+#### PlayState {#page-concepts-entity-management-entity-manager-registered-entities-playstate}
 
-[{Registered Entities}](#page-concepts-entity-management-registered-entities) have 2 different states,
+[{Registered Entities}](#page-concepts-entity-management-entity-manager-registered-entities) have 2 different states,
 @cref{Quantum.BattleEntityPlayState,InPlay} and
 @cref{Quantum.BattleEntityPlayState,OutOfPlay}
-tracked by @cref{Quantum,BattleEntityPlayState}.  
+tracked by @cref{Quantum,BattleEntityPlayState} enum.  
 @cref{Quantum,BattleManagedEntityQComponent.RegisteredState} stores the **PlayState** 
-of the [{Registered Entity}](#page-concepts-entity-management-registered-entities).  
-When in the arena, a [{Registered Entity}](#page-concepts-entity-management-registered-entities) is @cref{Quantum.BattleEntityPlayState,InPlay}.
+of the [{Registered Entity}](#page-concepts-entity-management-entity-manager-registered-entities).  
+When in the arena, a [{Registered Entity}](#page-concepts-entity-management-entity-manager-registered-entities) is @cref{Quantum.BattleEntityPlayState,InPlay}.
 When not in the arena, it is @cref{Quantum.BattleEntityPlayState,OutOfPlay}.  
-When @cref{Quantum.BattleEntityPlayState,OutOfPlay}, [{Registered Entities}](#page-concepts-entity-management-registered-entities) will be stored offscreen.
+When @cref{Quantum.BattleEntityPlayState,OutOfPlay}, [{Registered Entities}](#page-concepts-entity-management-entity-manager-registered-entities) will be stored offscreen.
 
 The **Use** and **Return** methods update the @cref{Quantum.BattleManagedEntityQComponent,RegisteredState}
-of a [{Registered Entity}](#page-concepts-entity-management-registered-entities).  
+of a [{Registered Entity}](#page-concepts-entity-management-entity-manager-registered-entities).  
 When **PlayState** is updated @ref BattlePlayStateUpdate event is sent to update 
 the **Unity/View** code so it react to that information.
 
 <br/>
 
-### Compound Entity Handling {#page-concepts-entity-management-compound-entity-handling}
+### Compound Entity Handling {#page-concepts-entity-management-entity-manager-compound-entity-handling}
 
-[{Compound Entities}](#page-concepts-entity-management-compound-entities) can be **Made** using
+[{Compound Entities}](#page-concepts-entity-management-managed-entities-compound) can be **Made** using
 @clink{MakeCompound:Battle.QSimulation.Game.BattleEntityManager.MakeCompound(Frame, Battle.QSimulation.Game.BattleEntityManager.CompoundEntityTemplate)}
 or @clink{RegisterCompound:Battle.QSimulation.Game.BattleEntityManager.RegisterCompound(Frame, Battle.QSimulation.Game.BattleEntityManager.CompoundEntityTemplate)} methods.  
-[{Compound Entities}](#page-concepts-entity-management-compound-entities) can be **moved** and **teleported** using the
+[{Compound Entities}](#page-concepts-entity-management-managed-entities-compound) can be **moved** and **teleported** using the
 @clink{MoveCompound:Battle.QSimulation.Game.BattleEntityManager.MoveCompound(Frame, Battle.QSimulation.Game.BattleManagedEntityHandle, FPVector2, FP)}
 and @clink{TeleportCompound:Battle.QSimulation.Game.BattleEntityManager.TeleportCompound(Frame, Battle.QSimulation.Game.BattleManagedEntityHandle, FPVector2, FP)} methods.
 
 @note
 **Registered Compound Entities** should only be made using
 @clink{RegisterCompound:Battle.QSimulation.Game.BattleEntityManager.RegisterCompound(Frame, Battle.QSimulation.Game.BattleEntityManager.CompoundEntityTemplate)} methods
-which marks the resulting [{Entity ID}](#page-concepts-entity-management-entity-id) as a **Compound** allowing the **Entity Manager** to handle it correctly.
+which marks the resulting [{Entity ID}](#page-concepts-entity-management-entity-manager-registered-entities-id) as a **Compound** allowing the [{EntityManager}](#page-concepts-entity-management-entity-manager) to handle it correctly.
 
 <br/>
 

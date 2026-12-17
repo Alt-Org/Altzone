@@ -88,10 +88,10 @@ for a more specific **Type of** [{Managed Entity}](#page-concepts-entity-managem
 A **Managed Composite Entity Type Handles** contains a [{Managed Entity Handle}](#page-concepts-battle-handle-managed-entity-handle)
 instead of directly containing a **%Quantum EntityRef**, forming the **Composite**, and implements the @cref{Battle.QSimulation.Game,BattleManagedEntityHandle.IComposite} interface.
 
-If a [{Managed Entity}](#page-concepts-entity-management-managed-entities) is [{Registered}](#page-concepts-entity-management-registered-entities),
+If a [{Managed Entity}](#page-concepts-entity-management-managed-entities) is [{Registered}](#page-concepts-entity-management-entity-manager-registered-entities),
 it's corresponding **Managed Composite Entity Type Handle** should protect the **Transform Component**,
 giving an error when there is a **possible attempt to modify the transform** when the [{Managed Entity}](#page-concepts-entity-management-managed-entities)
-is [{OutOfPlay}](#page-concepts-entity-management-registered-entities-playstate).
+is [{OutOfPlay}](#page-concepts-entity-management-entity-manager-registered-entities-playstate).
 
 **Managed Composite Entity Type Handles** can also be extended to contain other data/references and
 implement other properties and methods overlapping with the more general [{Battle Handle}](#page-concepts-battle-handle).

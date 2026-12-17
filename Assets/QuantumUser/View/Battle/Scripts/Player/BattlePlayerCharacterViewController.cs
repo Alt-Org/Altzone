@@ -711,7 +711,7 @@ namespace Battle.View.Player
 
         /// <summary>%Boolean that tells whether the %Quantum Entity this ViewController is attached to is in play.</summary>
         ///
-        /// See [{PlayState}](#page-concepts-entity-management-registered-entities-playstate) for more info.
+        /// See [{PlayState}](#page-concepts-entity-management-entity-manager-registered-entities-playstate) for more info.
         private BattleEntityPlayState _playState;
 
         /// <summary>Is shield attached.</summary>
@@ -783,7 +783,7 @@ namespace Battle.View.Player
         ///
         /// Part of @ref BattlePlayerCharacterViewController-Private-QuantumEventHandlers "Private QuantumEvent Handlers"
         ///
-        /// See [{PlayState}](#page-concepts-entity-management-registered-entities-playstate) for more info.
+        /// See [{PlayState}](#page-concepts-entity-management-entity-manager-registered-entities-playstate) for more info.
         ///
         /// <param name="e">The event data.</param>
         private void QEventOnPlayStateUpdate(EventBattlePlayStateUpdate e)
