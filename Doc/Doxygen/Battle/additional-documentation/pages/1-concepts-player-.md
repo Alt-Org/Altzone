@@ -676,15 +676,18 @@ This section contains **%Quantum** simulation side **Player** management related
 
 #### PlayerManager (static class) {#page-concepts-player-simulation-management-playermanager}
 
-The @cref{Battle.QSimulation.Player,BattlePlayerManager} handles **%Player Management**, allowing other classes to focus on gameplay logic.  
+The @cref{Battle.QSimulation.Player,BattlePlayerManager} static class handles **%Player Management**, allowing other classes to focus on gameplay logic.  
 This includes:
   - Handling **%Player**-related [{Initialization/Startup}](#page-concepts-player-simulation-management-playermanager-initializationstartup-connectingdisconnecting)
   - Handling [{Player Connecting/Disconnecting}](#page-concepts-player-simulation-management-playermanager-initializationstartup-connectingdisconnecting)
   - Handling [{Data Related To Players}](#page-concepts-player-simulation-management-playermanager-data-related-to-players)
   - Handling [{Player Character Entity Management}](#page-concepts-player-simulation-management-playermanager-player-entity-management)
 
-The @cref{Battle.QSimulation.Player,BattlePlayerManager} needs to be **Initialized** by calling the
+The @cref{Battle.QSimulation.Player,BattlePlayerManager} static class needs to be **Initialized** by calling the
 @cref{Battle.QSimulation.Player.BattlePlayerManager,Init} method, which is done by the @cref{Battle.QSimulation.Game,BattleGameControlQSystem}.
+
+The @cref{Battle.QSimulation.Player,BattlePlayerManager} static class internally uses [{Player Manager Data}](#page-concepts-player-simulation-management-playermanager-player-manager-data)
+to **handle** [{Data related to Players}](#page-concepts-player-simulation-management-playermanager-data-related-to-players).
 
 ##### Game Initialization/Startup and Player Connecting/Disconnecting {#page-concepts-player-simulation-management-playermanager-initializationstartup-connectingdisconnecting}
 

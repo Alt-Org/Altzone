@@ -30,9 +30,15 @@ The **Parent** has a @cref{Quantum,BattleManagedEntityQComponent.CompoundLinkedE
 
 ## EntityManager (static class) {#page-concepts-entity-management-entity-manager}
 
-The @cref{Battle.QSimulation.Game,BattleEntityManager} static class handles **%Quantum Entity** management in the game.  
-Uses [{EntityManagerData}](#page-concepts-entity-management-entity-manager-data) internally
-to manage [{Registered Entities}](#page-concepts-entity-management-entity-manager-registered-entities).
+The @cref{Battle.QSimulation.Game,BattleEntityManager} static class handles **%Quantum Entity Management** in the game.  
+This includes:
+  - Handling [{Registered Entities}](#page-concepts-entity-management-entity-manager-registered-entities)
+  - [{Compound Entity Handling}](#page-concepts-entity-management-entity-manager-compound-entity-handling)
+
+The @cref{Battle.QSimulation.Game,BattleEntityManager} static class needs to be **Initialized** by calling the
+@cref{Battle.QSimulation.Game.BattleEntityManager,Init} method, which is done by the @cref{Battle.QSimulation.Game,BattleGameControlQSystem}.
+
+The @cref{Battle.QSimulation.Game,BattleEntityManager} static class internally uses [{EntityManagerData}](#page-concepts-entity-management-entity-manager-data) to manage [{Registered Entities}](#page-concepts-entity-management-entity-manager-registered-entities).
 
 ### Registered Entities {#page-concepts-entity-management-entity-manager-registered-entities}
 
