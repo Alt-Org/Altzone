@@ -44,7 +44,7 @@ namespace Battle.QSimulation.Game
             /// See [{Managed Composite Type Handle}](#page-concepts-battle-handle-managed-composite-type-handle) for more info.
             ///
             /// <param name="f">Current simulation frame.</param>
-            /// <param name="managedEntity">The managed entity handle being upgraded.</param>
+            /// <param name="managedEntity">The ManagedEntityHandle being upgraded.</param>
             public void FromManagedEntity(Frame f, BattleManagedEntityHandle managedEntity);
         }
 
@@ -71,7 +71,7 @@ namespace Battle.QSimulation.Game
         /// Implements implicit cast from <see cref="BattleManagedEntityHandle"/> to <b>EntityRef</b>.
         /// </summary>
         ///
-        /// <param name="managedEntityHandle">Managed Entity Handle to be cast.</param>
+        /// <param name="managedEntityHandle">The ManagedEntityHandle to be cast.</param>
         public static implicit operator EntityRef(BattleManagedEntityHandle managedEntityHandle) => managedEntityHandle.ERef;
 
         /// <summary>
@@ -677,7 +677,7 @@ namespace Battle.QSimulation.Game
         /// See [{Managed Composite Type Handle}](#page-concepts-battle-handle-managed-composite-type-handle) for more info.
         ///
         /// <param name="f">Current simulation frame.</param>
-        /// <param name="managedEntity">The managed entity handle being upgraded.</param>
+        /// <param name="managedEntity">The ManagedEntityHandle being upgraded.</param>
         void BattleManagedEntityHandle.IComposite.FromManagedEntity(Frame f, BattleManagedEntityHandle managedEntity)
         {
             BattlePlayerLinkQComponent* link = f.Unsafe.GetPointer<BattlePlayerLinkQComponent>(managedEntity);
@@ -895,7 +895,7 @@ namespace Battle.QSimulation.Game
         /// See [{Managed Composite Type Handle}](#page-concepts-battle-handle-managed-composite-type-handle) for more info.
         ///
         /// <param name="f">Current simulation frame.</param>
-        /// <param name="managedEntity">The managed entity handle being upgraded.</param>
+        /// <param name="managedEntity">The ManagedEntityHandle being upgraded.</param>
         void BattleManagedEntityHandle.IComposite.FromManagedEntity(Frame f, BattleManagedEntityHandle managedEntity)
         {
             SetShield(f, managedEntity);
@@ -1087,7 +1087,7 @@ namespace Battle.QSimulation.Game
         /// See [{Managed Composite Type Handle}](#page-concepts-battle-handle-managed-composite-type-handle) for more info.
         ///
         /// <param name="f">Current simulation frame.</param>
-        /// <param name="managedEntity">The managed entity handle being upgraded.</param>
+        /// <param name="managedEntity">The ManagedEntityHandle being upgraded.</param>
         void BattleManagedEntityHandle.IComposite.FromManagedEntity(Frame f, BattleManagedEntityHandle managedEntity)
         {
             EntityHandle          = managedEntity;

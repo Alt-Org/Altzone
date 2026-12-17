@@ -4,7 +4,7 @@
 
 ## Managed Entities {#page-concepts-entity-management-managed-entities}
 
-**%Quantum Entities Managed** by the [{EntityManager}](#page-concepts-entity-management-entity-manager) have a [{Managed Entity Handle}](#page-concepts-battle-handle-managed-entity-handle)
+**%Quantum Entities Managed** by the [{EntityManager}](#page-concepts-entity-management-entity-manager) have a [{ManagedEntityHandle}](#page-concepts-battle-handle-managed-entity-handle)
 and a @cref{Quantum,BattleManagedEntityQComponent} **%Quantum Component**.  
 There are **3 Types** of **Managed Entities**:
 [{Registered}](#page-concepts-entity-management-entity-manager-registered-entities),
@@ -20,10 +20,10 @@ These **Types** are tracked by the @cref{Quantum,BattleManagedEntityQComponent.I
 **Compound Entities** are [{Managed Entities of type Compound}](#page-concepts-entity-management-managed-entities) that are composed of a **Parent** **Entity** with other **Entities** linked to it,  
 forming the **Compound**, which can then be positioned and rotated together as one unit.  
 The **Parent** has a @cref{Quantum,BattleManagedEntityQComponent.CompoundLinkedEntities} list which contains **Entities** that are linked to the **Compound** **Parent**.  
-**Compound Entities** are **Made** from a @cref{Battle.QSimulation.Game.BattleEntityManager,CompoundEntityTemplate}.
+**Compound Entities** are **Made** using the @cref{Battle.QSimulation.Game.BattleEntityManager,CompoundEntityTemplate} struct.
 
 **Compound Entities** are [{Handled By EntityManager}](#page-concepts-entity-management-entity-manager-compound-entity-handling).  
-**Compound Entities** can be [{Registered To EntityManager}](#page-concepts-entity-management-entity-manager-registered-entities) both individually and in groups.  
+**Compound Entities** can be [{Registered To EntityManager}](#page-concepts-entity-management-entity-manager-registered-entities) both <b>individually</b> and in [{Groups}](#page-concepts-entity-management-entity-manager-registered-entities-group).  
 **Compound Entities** can also be [{Made}](#page-concepts-entity-management-entity-manager-compound-entity-handling) and used **without Registering**.
 
 <br/>
@@ -66,10 +66,10 @@ ensuring its [{PlayState}](#page-concepts-entity-management-entity-manager-regis
 
 #### Entity ID {#page-concepts-entity-management-entity-manager-registered-entities-id}
 
-Each [{Registered}](#page-concepts-entity-management-entity-manager-registered-entities) **%Quantum Entity** is assigned a non-@cref{Quantum.BattleEntityID,None} **Entity ID** by [{EntityManager}](#page-concepts-entity-management-entity-manager).  
+Each [{Registered}](#page-concepts-entity-management-entity-manager-registered-entities) **%Quantum Entity** is assigned a <b>non-</b>@cref{Quantum.BattleEntityID,None} **Entity ID** by [{EntityManager}](#page-concepts-entity-management-entity-manager).  
 The @cref{Quantum,BattleEntityID} struct is used to represent **Entity IDs**.  
 
-**Entity ID** can also be @cref{Quantum.BattleEntityID,None} meaning the **Entity ID** does not refer to any [{Registered}](#page-concepts-entity-management-entity-manager-registered-entities) **%Quantum Entity**, which is the default state of an **Entity ID** and is considered **invalid** when non-@cref{Quantum.BattleEntityID,None} **ID** is expected.
+**Entity ID** can also be @cref{Quantum.BattleEntityID,None} meaning the **Entity ID** does not refer to any [{Registered}](#page-concepts-entity-management-entity-manager-registered-entities) **%Quantum Entity**, which is the default state of an **Entity ID** and is considered **invalid** when <b>non-</b>@cref{Quantum.BattleEntityID,None} **ID** is expected.
 
 #### Entity Group {#page-concepts-entity-management-entity-manager-registered-entities-group}
 
@@ -82,7 +82,7 @@ are accessed by using an **offset value**.
 [{Registered Entities}](#page-concepts-entity-management-entity-manager-registered-entities) have 2 different states,
 @cref{Quantum.BattleEntityPlayState,InPlay} and
 @cref{Quantum.BattleEntityPlayState,OutOfPlay}
-tracked by @cref{Quantum,BattleEntityPlayState} enum.  
+tracked by the @cref{Quantum,BattleEntityPlayState} enum.  
 @cref{Quantum,BattleManagedEntityQComponent.RegisteredState} stores the **PlayState** 
 of the [{Registered Entity}](#page-concepts-entity-management-entity-manager-registered-entities).  
 When in the arena, a [{Registered Entity}](#page-concepts-entity-management-entity-manager-registered-entities) is @cref{Quantum.BattleEntityPlayState,InPlay}.
