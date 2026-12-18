@@ -1,14 +1,14 @@
 # Battle Handle {#page-concepts-battle-handle}
 
-The **%Battle Handle Pattern** is a way to handle a collection of data. At this moment, it is mainly used to handle **Entity** types through [{Entity Type Handles}](#page-concepts-battle-handle-entity-type-handle).  
-Regardless of their type, **Handles** are not part of **%Quantum's** structure, can be created as needed,
-and <span style = color:var(--warning-color-text);>**should not be stored across frames as it would break %Quantum's structure**</span>.
+The **%Battle Handle Pattern** is a way to handle a **Collection of Data**. At this moment, it is mainly used to handle **Entity** types through [{Entity Type Handles}](#page-concepts-battle-handle-entity-type-handle).  
+Regardless of their type, **Handles** are not part of **%Quantum's** structure. **Handles** can be **Created** as needed,
+but <span style = color:var(--warning-color-text);>**should not be stored across frames as it would break %Quantum's structure**</span>.
 
-As stated before, **Handles** are collections of data that make sense to group together for ease of use, usually consisting of references to the actual data.  
-In code, a **Handle** is simply a **struct** that contains data/references and can implement properties and methods for accessing and managing that data.  
-One type of method that should be implemented is one or more **static Create methods** for creating **Handle instances**.  
-Obviously, the **Create** methods take in arguments used for creating the instance,
-which in many cases are **Identifiers** that are used to **fetch data** for the collection during the creation process.
+As stated before, **Handles** are **Collections of Data** that make sense to group together for ease of use, usually consisting of **References** to the **actual Data**.  
+In code, a **Handle** is simply a **struct** that contains **Data/References** and can implement properties and methods for accessing and managing that **Data**.  
+One type of method that should be implemented is one or more **static Create methods** for **Creating Handle instances**.  
+Obviously, the **Create** methods take in arguments used for **Creating** the **instance**,
+which in many cases are **Identifiers** that are used to **fetch Data** for the **Collection** during the **Creation process**.
 
 C#
 ```cs
@@ -16,7 +16,7 @@ struct Battle(name)Handle
 {
   public static Battle(name)Handle Create(/*arguments and/or identifiers*/)
 
-  // Fields/Properties for the data/references
+  // Fields/Properties for the Data/References
   ...
 
   // Implementation for the properties and methods
@@ -36,6 +36,8 @@ that takes an **EntityRef** as an [{Identifier}](#page-concepts-battle-handle) u
 
 An **Entity Type Handle** can have a [{Handle Link Component}](#page-concepts-battle-handle-entity-type-handle-link-component),
 allowing the use of any [{Linked/Associated}](#page-concepts-battle-handle-entity-type-handle-link-component) **Entities** as an argument for a [{Create method}](#page-concepts-battle-handle).  
+The [{Handle Link Component}](#page-concepts-battle-handle-entity-type-handle-link-component) contains [{Identifiers}](#page-concepts-battle-handle)
+that are used during the **Creation Process**.  
 Each **Entity Type Handle** that has a [{Handle Link Component}](#page-concepts-battle-handle-entity-type-handle-link-component) should implement a **static CreateLink** method
 for creating and adding it's respective [{Handle Link Component}](#page-concepts-battle-handle-entity-type-handle-link-component) to a given **Entity** that should be
 [{Linked/Associated}](#page-concepts-battle-handle-entity-type-handle-link-component).
@@ -49,11 +51,11 @@ struct Battle(Entity Type)Handle
 {
   public static Battle(Entity Type)Handle Create(EntityRef entityRef)
 
-  // Fields for EntityRef, Component pointers and other data/references
-  ...
-
   // Implemented if the Entity Type Handle has a {Handle Link Component}
   public static void CreateLink(Frame f, EntityRef entityRef, EntityRef linkEntityRef)
+
+  // Fields/Properties for EntityRef, Component pointers and other Data/References
+  ...
 
   // Implementation for other properties and methods
   ...
@@ -67,8 +69,11 @@ Each **Entity Type** that has a [{Entity Type Handle}](#page-concepts-battle-han
 The **Link Component** can be attached to any **Entity** associated with it's respective **Entity Type**.  
 **Link Components** contain [{Identifiers}](#page-concepts-battle-handle)
 that are used during the respective [{Entity Type Handle}](#page-concepts-battle-handle-entity-type-handle) **Creation Process**.  
-In practice, this forms a **link/association** between some **Entity** and a specific **Entity Type**, which allows for the **Creation** of an [{Entity Type Handle}](#page-concepts-battle-handle-entity-type-handle)
-for an **Entity Type** from any **Entity** that is associated with it.
+The [{Identifiers}](#page-concepts-battle-handle) usually include an **EntityRef**, but there can be other [{Identifiers}](#page-concepts-battle-handle)
+that are used to fetch other [{Data}](#page-concepts-battle-handle) that is associated with the **Entity Type**.  
+
+In practice, this forms a **link/association** between some **Entity** and a specific **Entity Type**, and any other associated [{Data}](#page-concepts-battle-handle),  
+which allows for the **Creation** of an [{Entity Type Handle}](#page-concepts-battle-handle-entity-type-handle) for an **Entity Type** from any **Entity** that is associated with it.
 
 <br/>
 
@@ -78,6 +83,9 @@ The @cref{Battle.QSimulation.Game,BattleManagedEntityHandle} struct is a type of
 used to handle [{Managed Entities}](#page-concepts-entity-management-managed-entities).  
 The @cref{Battle.QSimulation.Game,BattleManagedEntityHandle} struct also contains the @cref{Battle.QSimulation.Game.BattleManagedEntityHandle,IComposite} interface
 that is implemented by [{Managed Composite Type Handles}](#page-concepts-battle-handle-managed-composite-type-handle).
+
+The @cref{Battle.QSimulation.Game,BattleManagedEntityHandle} struct and the @cref{Battle.QSimulation.Game,BattleManagedEntityHandle.IComposite} interface
+are defined in @ref BattleEntityTypeHandle.cs.
 
 <br/>
 
@@ -102,11 +110,11 @@ struct Battle(Entity Type)Handle : BattleManagedEntityHandle.IComposite
 {
   public static Battle(Entity Type)Handle Create(EntityRef entityRef)
 
-  // Fields for ManagedEntityHandle, Component pointers and other data/references
-  ...
-
   // Should be implemented if the Entity Type Handle has a {Handle Link Component}
   public static void CreateLink(Frame f, EntityRef entityRef, EntityRef linkEntityRef)
+
+  // Fields/Properties for ManagedEntityHandle, Component pointers and other Data/References
+  ...
 
   //{ Transform Component access should be implemented with protection if the {Managed Entity} is {Registered}
 

@@ -22,11 +22,12 @@ namespace Battle.QSimulation.Game
     /// An <b>{Entity Type Handle}</b> for handling <b>{Managed Entities}</b>
     /// </summary>
     ///
-    /// This **Type Handle** differs from the usual implementation, as it wraps the **EntityRef**
+    /// **This** <b>{Type Handle}</b> differs from the usual implementation, as it wraps the **EntityRef**
     /// and the @cref{Quantum,BattleManagedEntityQComponent} instead of containing a collection of data.<br/>
-    /// The BattleManagedEntityHandle can be used as an **EntityRef** and exposes the data of the underlying @cref{Quantum,BattleManagedEntityQComponent}.
+    /// This **%BattleManagedEntityHandle** can be used as an **EntityRef** and exposes the data of the underlying @cref{Quantum,BattleManagedEntityQComponent}.
     ///
-    /// See [{Entity Type Handle}](#page-concepts-battle-handle-entity-type-handle) for more info.<br/>
+    /// See [{ManagedEntityHandle}](#page-concepts-battle-handle-managed-entity-handle) for more info.<br/>
+    /// See [{Entity Type Handle}](#page-concepts-battle-handle-entity-type-handle), <b>{Type Handle}</b> for more info.<br/>
     /// See [{Managed entities}](#page-concepts-entity-management-managed-entities) for more info.
     public unsafe struct BattleManagedEntityHandle
     {
@@ -49,14 +50,28 @@ namespace Battle.QSimulation.Game
             public void FromManagedEntity(Frame f, BattleManagedEntityHandle managedEntity);
         }
 
+        //! @anchor BattleManagedEntityHandle-CreateMethods
+        //! @name Create Methods
+        //!
+        //! Methods for **Creating** a [{ManagedEntityHandle}](#page-concepts-battle-handle-managed-entity-handle).
+        //!
+        //! @{
+
         /// <summary>
-        /// Method for creating a new handle.
+        /// <b>Creates</b> a <b>{ManagedEntityHandle}</b> for <paramref name="entityRef"/>.
         /// </summary>
         ///
-        /// <param name="f">Current simulation frame.</param>
-        /// <param name="entity">Entity the handle is being created for.</param>
+        /// Part of @ref BattleManagedEntityHandle-CreateMethods "Create Methods".
         ///
-        /// <returns>The created handle.</returns>
+        /// @note @a entityRef is assumed to be a reference to a <b>{Managed Entity}</b>.
+        ///
+        /// See [{ManagedEntityHandle}](#page-concepts-battle-handle-managed-entity-handle) for more info.<br/>
+        /// See [{Managed entities}](#page-concepts-entity-management-managed-entities) for more info.
+        ///
+        /// <param name="f">Current simulation frame.</param>
+        /// <param name="entityRef">Reference to the <b>Entity</b> the <b>{ManagedEntityHandle}</b> will be <b>Created</b> for.</param>
+        ///
+        /// <returns>The <b>Created Handle</b>.</returns>
         public static BattleManagedEntityHandle Create(Frame f, EntityRef entityRef)
         {
             BattleManagedEntityHandle handle = new()
@@ -68,6 +83,12 @@ namespace Battle.QSimulation.Game
             return handle;
         }
 
+        //! @}
+        //  END Create Methods
+
+        //! @name Cast Operator Implementations
+        //! @{
+
         /// <summary>
         /// Implements implicit cast from <see cref="BattleManagedEntityHandle"/> to <b>EntityRef</b>.
         /// </summary>
@@ -75,33 +96,156 @@ namespace Battle.QSimulation.Game
         /// <param name="managedEntityHandle">The ManagedEntityHandle to be cast.</param>
         public static implicit operator EntityRef(BattleManagedEntityHandle managedEntityHandle) => managedEntityHandle.ERef;
 
+        //! @}
+        //  END Cast Operator Implementations
+
         /// <summary>
-        /// The underlying entity.
+        /// The underlying <b>Entity</b>.
         /// </summary>
         public EntityRef ERef { get; private set; }
+
+        //! @anchor BattleManagedEntityHandle-TypeRegisteredProperties
+        //! @name Type Registered Properties
+        //!
+        //! Properties related to [{Managed Entities}](#page-concepts-entity-management-managed-entities)
+        //! of type [{Registered}](#page-concepts-entity-management-entity-manager-registered-entities).<br/>
+        //! - @ref BattleManagedEntityHandle-TypeRegisteredMethods "Type Registered Methods"
+        //!
+        //! @{
 
         /// <summary>
         /// Whether the <b>{Managed Entity}</b> is of type <b>{Registered}</b> or not.
         /// </summary>
+        ///
+        /// Part of @ref BattleManagedEntityHandle-TypeRegisteredProperties "Type Registered Properties".
+        ///
+        /// See [{Managed Entities}](#page-concepts-entity-management-managed-entities) for more info.<br/>
+        /// See [{Registered Entities}](#page-concepts-entity-management-entity-manager-registered-entities), <b>{Registered}</b> for more info.<br/>
         public bool IsRegistered => _component->IsRegistered;
 
         /// <summary>
         /// The <b>{PlayState}</b> of a <b>{Registered Entity}</b>. Unused if not <see cref="IsRegistered"/>.
         /// </summary>
+        ///
+        /// Part of @ref BattleManagedEntityHandle-TypeRegisteredProperties "Type Registered Properties".
+        ///
+        /// See [{PlayState}](#page-concepts-entity-management-entity-manager-registered-entities-playstate) for more info.<br/>
+        /// See [{Registered Entities}](#page-concepts-entity-management-entity-manager-registered-entities) for more info.
         public BattleEntityPlayState RegisteredState { get
         {
             DevAssertIsRegistered("Can not read the play state");
             return _component->RegisteredState;
         }}
 
+        //! @}
+        //  END Type Registered Properties
+
+        //! @anchor BattleManagedEntityHandle-TypeCompoundProperties
+        //! @name Type Compound Properties
+        //!
+        //! Properties related to [{Managed Entities}](#page-concepts-entity-management-managed-entities)
+        //! of type [{Compound}](#page-concepts-entity-management-entity-manager-compound-entity-handling).<br/>
+        //! - @ref BattleManagedEntityHandle-TypeCompoundMethods "Type Compound Methods"
+        //!
+        //! @{
+
         /// <summary>
         /// Whether the <b>{Managed Entity}</b> is of type <b>{Compound}</b> or not.
         /// </summary>
+        ///
+        /// Part of @ref BattleManagedEntityHandle-TypeCompoundProperties "Type Compound Properties".
+        ///
+        /// See [{Managed Entities}](#page-concepts-entity-management-managed-entities) for more info.<br/>
+        /// See [{Compound Entity Handling}](#page-concepts-entity-management-entity-manager-compound-entity-handling), <b>{Compound}</b> for more info.
         public bool IsCompound => _component->IsCompound;
+
+        //! @}
+        //  END Type Compound Properties
+
+        //! @anchor BattleManagedEntityHandle-TypeRegisteredMethods
+        //! @name Type Registered Methods
+        //!
+        //! Methods related to [{Managed Entities}](#page-concepts-entity-management-managed-entities)
+        //! of type [{Registered}](#page-concepts-entity-management-entity-manager-registered-entities).<br/>
+        //! - @ref BattleManagedEntityHandle-TypeRegisteredProperties "Type Registered Properties"
+        //!
+        //! @{
+
+        /// <summary>
+        /// Asserts that <b>this Handle</b> <see cref="IsRegistered"/>.
+        /// </summary>
+        ///
+        /// Part of @ref BattleManagedEntityHandle-TypeRegisteredMethods "Type Registered Methods".
+        ///
+        /// <param name="context">Context included in the assert error message to indicate where the assertion was called from.</param>
+        [Conditional("UNITY_EDITOR")]
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public void DevAssertIsRegistered(string context) => DevAssertIsRegistered(nameof(BattleManagedEntityHandle), context);
+
+        /// <summary>
+        /// Asserts that <b>this Handle</b> <see cref="IsRegistered"/>.
+        /// </summary>
+        ///
+        /// Part of @ref BattleManagedEntityHandle-TypeRegisteredMethods "Type Registered Methods".
+        ///
+        /// See @ref BattleDebugLogger-LogMethodsDoc "{Error Message Source}" for more info.
+        ///
+        /// <param name="source">Specifies the <b>{Source}</b> of the assert error message.</param>
+        /// <param name="context">Context included in the assert error message to indicate where the assertion was called from.</param>
+        [Conditional("UNITY_EDITOR")]
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public void DevAssertIsRegistered(string source, string context)
+        {
+            BattleDebugLogger.DevAssertFormat(source, _component->IsRegistered, "{0}, entity is not registered", context);
+        }
+
+        /// <summary>
+        /// Asserts that <see cref="RegisteredState"/> is <see cref="Quantum.BattleEntityPlayState.InPlay">InPlay</see>.
+        /// </summary>
+        ///
+        /// Part of @ref BattleManagedEntityHandle-TypeRegisteredMethods "Type Registered Methods".
+        ///
+        /// <param name="context">Context included in the assert error message to indicate where the assertion was called from.</param>
+        [Conditional("UNITY_EDITOR")]
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public void DevAssertIsInPlay(string context) => DevAssertIsInPlay(nameof(BattleManagedEntityHandle), context);
+
+        /// <summary>
+        /// Asserts that <see cref="RegisteredState"/> is <see cref="Quantum.BattleEntityPlayState.InPlay">InPlay</see>.
+        /// </summary>
+        ///
+        /// Part of @ref BattleManagedEntityHandle-TypeRegisteredMethods "Type Registered Methods".
+        ///
+        /// See @ref BattleDebugLogger-LogMethodsDoc "{Error Message Source}" for more info.
+        ///
+        /// <param name="source">Specifies the <b>{Source}</b> of the assert error message.</param>
+        /// <param name="context">Context included in the assert error message to indicate where the assertion was called from.</param>
+        [Conditional("UNITY_EDITOR")]
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public void DevAssertIsInPlay(string source, string context)
+        {
+            BattleDebugLogger.DevAssertFormat(source, _component->RegisteredState == BattleEntityPlayState.InPlay, "{0}, entity is not in play", context);
+        }
+
+        //! @}
+        //  END Type Registered Methods
+
+        //! @anchor BattleManagedEntityHandle-TypeCompoundMethods
+        //! @name Type Compound Methods
+        //!
+        //! Methods related to [{Managed Entities}](#page-concepts-entity-management-managed-entities)
+        //! of type [{Compound}](#page-concepts-entity-management-entity-manager-compound-entity-handling).<br/>
+        //! - @ref BattleManagedEntityHandle-TypeCompoundProperties "Type Compound Properties"
+        //!
+        //! @{
 
         /// <summary>
         /// Fetches the <b>list of Entities linked</b> to the <b>{Compound}</b> parent. Should not be used if not <see cref="IsCompound"/>.
         /// </summary>
+        ///
+        /// Part of @ref BattleManagedEntityHandle-TypeCompoundMethods "Type Compound Methods".
+        ///
+        /// See [{Compound Entity Handling}](#page-concepts-entity-management-entity-manager-compound-entity-handling), <b>{Compound}</b> for more info.
         ///
         /// <param name="f">Current simulation frame.</param>
         ///
@@ -111,6 +255,40 @@ namespace Battle.QSimulation.Game
             DevAssertIsCompound("Can not " + nameof(CompoundGetLinkedEntities));
             return f.ResolveList(_component->CompoundLinkedEntities);
         }
+
+        /// <summary>
+        /// Asserts that <b>this Handle</b> <see cref="IsCompound"/>.
+        /// </summary>
+        ///
+        /// Part of @ref BattleManagedEntityHandle-TypeCompoundMethods "Type Compound Methods".
+        ///
+        /// <param name="context">Context included in the assert error message to indicate where the assertion was called from.</param>
+        [Conditional("UNITY_EDITOR")]
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public void DevAssertIsCompound(string context) => DevAssertIsCompound(nameof(BattleManagedEntityHandle), context);
+
+        /// <summary>
+        /// Asserts that <b>this Handle</b> <see cref="IsCompound"/>.
+        /// </summary>
+        ///
+        /// Part of @ref BattleManagedEntityHandle-TypeCompoundMethods "Type Compound Methods".
+        ///
+        /// See @ref BattleDebugLogger-LogMethodsDoc "{Error Message Source}" for more info.
+        ///
+        /// <param name="source">Specifies the <b>{Source}</b> of the assert error message.</param>
+        /// <param name="context">Context included in the assert error message to indicate where the assertion was called from.</param>
+        [Conditional("UNITY_EDITOR")]
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public void DevAssertIsCompound(string source, string context)
+        {
+            BattleDebugLogger.DevAssertFormat(source, _component->IsCompound, "{0}, entity is not a compound", context);
+        }
+
+        //! @}
+        //  END Type Compound Methods
+
+        //! @name Conversion Methods
+        //! @{
 
         /// <summary>
         /// Upgrades the <see cref="BattleManagedEntityHandle"/> to a <b>{Managed Composite Entity Type Handle}</b> of type <typeparamref name="T"/>.
@@ -130,77 +308,8 @@ namespace Battle.QSimulation.Game
             return composite;
         }
 
-        /// <summary>
-        /// Asserts that <see cref="IsRegistered"/>.
-        /// </summary>
-        ///
-        /// <param name="context">Context included in the assert error message to indicate where the assertion was called from.</param>
-        [Conditional("UNITY_EDITOR")]
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void DevAssertIsRegistered(string context) => DevAssertIsRegistered(nameof(BattleManagedEntityHandle), context);
-
-        /// <summary>
-        /// Asserts that <see cref="IsRegistered"/>.
-        /// </summary>
-        ///
-        /// See @ref BattleDebugLogger-LogMethodsDoc "{Error Message Source}" for more info.
-        ///
-        /// <param name="source">Specifies the <b>{Source}</b> of the assert error message.</param>
-        /// <param name="context">Context included in the assert error message to indicate where the assertion was called from.</param>
-        [Conditional("UNITY_EDITOR")]
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void DevAssertIsRegistered(string source, string context)
-        {
-            BattleDebugLogger.DevAssertFormat(source, _component->IsRegistered, "{0}, entity is not registered", context);
-        }
-
-        /// <summary>
-        /// Asserts that <see cref="RegisteredState"/> is <see cref="Quantum.BattleEntityPlayState.InPlay">InPlay</see>.
-        /// </summary>
-        ///
-        /// <param name="context">Context included in the assert error message to indicate where the assertion was called from.</param>
-        [Conditional("UNITY_EDITOR")]
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void DevAssertIsInPlay(string context) => DevAssertIsInPlay(nameof(BattleManagedEntityHandle), context);
-
-        /// <summary>
-        /// Asserts that <see cref="RegisteredState"/> is <see cref="Quantum.BattleEntityPlayState.InPlay">InPlay</see>.
-        /// </summary>
-        ///
-        /// See @ref BattleDebugLogger-LogMethodsDoc "{Error Message Source}" for more info.
-        ///
-        /// <param name="source">Specifies the <b>{Source}</b> of the assert error message.</param>
-        /// <param name="context">Context included in the assert error message to indicate where the assertion was called from.</param>
-        [Conditional("UNITY_EDITOR")]
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void DevAssertIsInPlay(string source, string context)
-        {
-            BattleDebugLogger.DevAssertFormat(source, _component->RegisteredState == BattleEntityPlayState.InPlay, "{0}, entity is not in play", context);
-        }
-
-        /// <summary>
-        /// Asserts that <see cref="IsCompound"/>.
-        /// </summary>
-        ///
-        /// <param name="context">Context included in the assert error message to indicate where the assertion was called from.</param>
-        [Conditional("UNITY_EDITOR")]
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void DevAssertIsCompound(string context) => DevAssertIsCompound(nameof(BattleManagedEntityHandle), context);
-
-        /// <summary>
-        /// Asserts that <see cref="IsCompound"/>.
-        /// </summary>
-        ///
-        /// See @ref BattleDebugLogger-LogMethodsDoc "{Error Message Source}" for more info.
-        ///
-        /// <param name="source">Specifies the <b>{Source}</b> of the assert error message.</param>
-        /// <param name="context">Context included in the assert error message to indicate where the assertion was called from.</param>
-        [Conditional("UNITY_EDITOR")]
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void DevAssertIsCompound(string source, string context)
-        {
-            BattleDebugLogger.DevAssertFormat(source, _component->IsCompound, "{0}, entity is not a compound", context);
-        }
+        //! @}
+        //  END Conversion Methods
 
         /// <summary>
         /// Private internal pointer to the underlying <see cref="BattleManagedEntityQComponent"/>.
@@ -272,8 +381,10 @@ namespace Battle.QSimulation.Game
 
         /// <summary>
         /// <b>Creates</b> a <b>{PlayerHandle}</b> for a <b>%Player</b> with a <b>{Loaded Character}</b>
-        /// based on <b>{Linked/Associated}</b> <paramref name="entityRef"/>.
+        /// based on a <b>{Linked/Associated}</b> <paramref name="entityRef"/>.
         /// </summary>
+        ///
+        /// @note @a entityRef is assumed to be a reference to a <b>{Linked/Associated Entity}</b>.
         ///
         /// Use @cref{Battle.QSimulation.Game.BattlePlayerHandle,Create(Frame\, BattlePlayerSlot)}
         /// or @cref{Battle.QSimulation.Game.BattlePlayerHandle,Create(BattlePlayerData.Ref)}
@@ -284,7 +395,7 @@ namespace Battle.QSimulation.Game
         /// See [{Linked/Associated Entity}](#page-concepts-player-simulation-management-playerhandle-linked-entities) for more info.
         ///
         /// <param name="f">Current simulation frame.</param>
-        /// <param name="entityRef"><b>{Linked/Associated Entity}</b> the <b>{PlayerHandle}</b> will be <b>Created</b> based on.</param>
+        /// <param name="entityRef"><b>Reference to the {Linked/Associated Entity}</b> the <b>{PlayerHandle}</b> will be <b>Created</b> based on.</param>
         ///
         /// <returns>The <b>Created Handle</b>.</returns>
         public static BattlePlayerHandle Create(Frame f, EntityRef entityRef)
@@ -451,7 +562,6 @@ namespace Battle.QSimulation.Game
         //!
         //! Data related to the [{Loaded Character's}](#page-concepts-player-simulation-management-playerhandle-loaded-character)
         //! [{Attached Shield}](#page-concepts-player-character-entity-shield-attach)
-        //!
         //! - @ref BattlePlayerHandle-LoadedCharacterAttachedShieldMethods "Loaded Character Attached Shield Methods"
         //!
         //! @{
@@ -522,7 +632,6 @@ namespace Battle.QSimulation.Game
         //!
         //! Methods for [{Loading Characters}]( #page-concepts-player-simulation-management-playerhandle-loaded-character)
         //! and other related methods.
-        //!
         //! - @ref BattlePlayerHandle-LoadedCharacterProperties "Loaded Character Properties"
         //!
         //! @{
@@ -602,7 +711,6 @@ namespace Battle.QSimulation.Game
         //!
         //! Methods for handling the [{Loaded Character's}](#page-concepts-player-simulation-management-playerhandle-loaded-character)
         //! [{Attached Shield}](#page-concepts-player-character-entity-shield-attach)
-        //!
         //! - @ref BattlePlayerHandle-LoadedCharacterAttachedShieldProperties "Loaded Character Attached Shield Properties"
         //!
         //! @{
@@ -643,7 +751,7 @@ namespace Battle.QSimulation.Game
         /// See [{Player Character Entity}](#page-concepts-player-character-and-shield-entity), <b>{Character}</b> for more info.
         ///
         /// <param name="f">Current simulation frame.</param>
-        /// <param name="entityHandle"><b>{Player Character Entity}</b> to be <b>{Loaded}</b></param>
+        /// <param name="entityHandle"><b>{%Player Character Entity}</b> to be <b>{Loaded}</b></param>
         private void SetCharacter(Frame f, BattleManagedEntityHandle entityHandle)
         {
             LoadedCharacterEntityHandle          = BattleManagedEntityHandle.Create(f, entityHandle);
@@ -707,7 +815,7 @@ namespace Battle.QSimulation.Game
     }
 
     /// <summary>
-    /// A <b>{Managed Composite Entity Type Handle}</b> for handling <b>{Player Shield Entities}</b>.
+    /// A <b>{Managed Composite Entity Type Handle}</b> for handling <b>{%Player Shield Entities}</b>.
     /// </summary>
     ///
     /// See [{PlayerShieldHandle}](#page-concepts-player-simulation-management-playershieldhandle) for more info.<br/>
@@ -715,8 +823,15 @@ namespace Battle.QSimulation.Game
     /// See [{Player Shield Entities}](#page-concepts-player-character-and-shield-entity) for more info.
     public unsafe struct BattlePlayerShieldHandle : BattleManagedEntityHandle.IComposite
     {
+        //! @anchor BattlePlayerShieldHandle-CreateMethods
+        //! @name Create Methods
+        //!
+        //! Methods for **Creating** a [{PlayerShieldHandle}](#page-concepts-player-simulation-management-playershieldhandle).
+        //!
+        //! @{
+
         /// <summary>
-        /// <b>Creates</b> a <b>{PlayerShieldHandle}</b> for a <b>{Shield}</b> based on <b>{Linked/Associated}</b> <paramref name="entityRef"/>
+        /// <b>Creates</b> a <b>{PlayerShieldHandle}</b> for a <b>{%Player Shield Entity}</b> based on <b>{Linked/Associated}</b> <paramref name="entityRef"/>
         /// </summary>
         ///
         /// See [{PlayerShieldHandle}](#page-concepts-player-simulation-management-playershieldhandle) for more info.<br/>
@@ -742,6 +857,15 @@ namespace Battle.QSimulation.Game
             return handle;
         }
 
+        //! @}
+
+        //! @anchor BattlePlayerShieldHandle-LinkCreationMethods
+        //! @name Link/Association Creation Methods
+        //!
+        //! Methods for creating a [{Link/Association}](#page-concepts-player-simulation-management-playershieldhandle-linked-associated-entities) between the **Shield** and **Entities**.
+        //!
+        //! @{
+
         /// <summary>
         /// Creates a <b>{Link/Association}</b> between <paramref name="shieldEntityRef"/>
         /// and <paramref name="linkEntityRef"/> of <paramref name="type"/>.
@@ -765,31 +889,38 @@ namespace Battle.QSimulation.Game
             f.Add(linkEntityRef, shieldLink);
         }
 
+        //! @}
+
         //! @anchor BattlePlayerShieldHandle-ShieldProperties
         //! @name Shield Properties
         //!
-        //! Data related to the [{Shield Entity}](#page-concepts-player-character-and-shield-entity).
+        //! Data related to the [{Player Shield Entity}](#page-concepts-player-character-and-shield-entity).
         //!
         //! @{
 
         /// <summary>
-        /// <see cref="BattleManagedEntityHandle"/> of the shield.
+        /// <see cref="BattleManagedEntityHandle"/> of the <b>{Shield}</b>.
         /// </summary>
+        ///
+        /// See [{Player Shield Entities}](#page-concepts-player-character-and-shield-entity), <b>{Shield}</b> for more info.
         public BattleManagedEntityHandle ShieldEntityHandle {  get; private set; }
 
         /// <summary>
-        /// Pointer to the <see cref="BattlePlayerShieldDataQComponent"/> of the shield.
+        /// Pointer to the <see cref="BattlePlayerShieldDataQComponent"/> of the <b>{Shield}</b>.
         /// </summary>
+        ///
+        /// See [{Player Shield Entities}](#page-concepts-player-character-and-shield-entity), <b>{Shield}</b> for more info.
         public BattlePlayerShieldDataQComponent* ShieldData { get; private set; }
 
         /// <summary>
-        /// Pointer to the <b>Transform2D</b> of the shield when their <b>{Registered Entity}</b> is <b>{InPlay}</b>.
-        /// @note <b>{Protected}</b> from possible unauthorized modification when the shield's <b>{Registered Entity}</b> is <b>{OutOfPlay}</b>.
+        /// Pointer to the <b>{Protected} Transform2D</b> of the <b>{Shield}</b> when their <b>{Registered Entity}</b> is <b>{InPlay}</b>.
+        /// @note <b>{Protected}</b> from possible unauthorized modification when the <b>{Shield's}</b> <b>{Registered Entity}</b> is <b>{OutOfPlay}</b>.
         /// </summary>
         ///
         /// Use @cref{ShieldTransformCopy} to access the transform when the shield's <b>{Registered Entity}</b> is <b>{OutOfPlay}</b>.
         ///
-        /// See [{Protected Transform Component}](#page-concepts-battle-handle-managed-composite-type-handle) for more info.<br/>
+        /// See [{Player Shield Entities}](#page-concepts-player-character-and-shield-entity), <b>{Shield}</b> for more info.<br/>
+        /// See [{Protected Transform Component}](#page-concepts-battle-handle-managed-composite-type-handle), <b>{Protected}</b> for more info.<br/>
         /// See [{Registered Entities}](#page-concepts-entity-management-entity-manager-registered-entities) for more info.<br/>
         /// See [{PlayState}](#page-concepts-entity-management-entity-manager-registered-entities-playstate), <b>{InPlay}, {OutOfPlay}</b> for more info.
         public Transform2D* ShieldTransformPtr
@@ -802,13 +933,14 @@ namespace Battle.QSimulation.Game
         }
 
         /// <summary>
-        /// Access to a copy of the <b>{Protected}</b> <b>Transform2D</b> of the shield.<br/>
-        /// The <b>Transform2D</b> is coped to ensure immutability when their <b>{Registered Entity}</b> is <b>{OutOfPlay}</b>.
+        /// Access to a copy of the <b>{Protected} Transform2D</b> of the <b>{Shield}</b>.<br/>
+        /// The <b>Transform2D</b> is copied to ensure immutability when their <b>{Registered Entity}</b> is <b>{OutOfPlay}</b>.
         /// </summary>
         ///
         /// Use @cref{ShieldTransformPtr} to modify the transform when the shield's <b>{Registered Entity}</b> is <b>{InPlay}</b>.
         ///
-        /// See [{Protected Transform Component}](#page-concepts-battle-handle-managed-composite-type-handle) for more info.<br/>
+        /// See [{Player Shield Entities}](#page-concepts-player-character-and-shield-entity), <b>{Shield}</b> for more info.<br/>
+        /// See [{Protected Transform Component}](#page-concepts-battle-handle-managed-composite-type-handle), <b>{Protected}</b> for more info.<br/>
         /// See [{Registered Entities}](#page-concepts-entity-management-entity-manager-registered-entities) for more info.<br/>
         /// See [{InPlay/OutOfPlay}](#page-concepts-entity-management-entity-manager-registered-entities-playstate) for more info.
         public Transform2D ShieldTransformCopy => *_shieldTransformInternalPtr;
@@ -860,17 +992,18 @@ namespace Battle.QSimulation.Game
         //! @}
 
         /// <summary>
-        /// Private internal storage for the <b>{Protected}</b> <b>Transform2D</b> pointer of the shield.
+        /// Private internal storage for the <b>{Protected}</b> <b>Transform2D</b> pointer of the <b>{Shield}</b>.
         /// </summary>
         ///
         /// See [{Protected Transform Component}](#page-concepts-battle-handle-managed-composite-type-handle) for more info.
+        /// See [{Player Shield Entities}](#page-concepts-player-character-and-shield-entity), <b>{Shield}</b> for more info.
         private Transform2D* _shieldTransformInternalPtr;
 
         /// <summary>
         /// Private helper method that handles loading a <b>{Shield}</b> <paramref name="entityHandle"/>.
         /// </summary>
         ///
-        /// See [{Shield Entity}](#page-concepts-player-character-and-shield-entity) for more info.
+        /// See [{Player Shield Entities}](#page-concepts-player-character-and-shield-entity), <b>{Shield}</b> for more info.
         ///
         /// <param name="f">Current simulation frame.</param>
         /// <param name="entityHandle"><b>{Shield Entity}</b> to be loaded.</param>
@@ -922,17 +1055,28 @@ namespace Battle.QSimulation.Game
     }
 
     /// <summary>
-    /// A <b>{Managed Composite Entity Type Handle}</b> for handling projectiles.
+    /// A <b>{Managed Composite Entity Type Handle}</b> for handling <b>%Projectile Entities</b>.
     /// </summary>
     ///
     /// See [{Managed Composite Type Handle}](#page-concepts-battle-handle-managed-composite-type-handle) for more info.
+    ///
+    /// @todo there needs to be a concept page for the projectile for explaining projectile entities, components, simulation logic and this:
+    /// {Managed Composite Entity Type Handle}.
     public unsafe struct BattleProjectileHandle : BattleManagedEntityHandle.IComposite
     {
+        //! @anchor BattleProjectileHandle-CreateMethods
+        //! @name Create Methods
+        //!
+        //! Methods for **Creating** a **ProjectileHandle**.
+        //!
+        //! @{
+
         /// <summary>
-        /// Creates a <see cref="BattleProjectileHandle"/> for a projectile based on {Linked/Associated} <paramref name="entityRef"/>
+        /// Creates a <see cref="BattleProjectileHandle"/> for a <b>%Projectile</b> based on {Linked/Associated} <paramref name="entityRef"/>
         /// </summary>
         ///
-        /// See Linked/Associated Entity for more info. (definition for this concept does not exist yet. there needs to be a concept definition for what is a Linked/Associated Entity in the context of projectiles.)
+        /// See Linked/Associated Entity for more info. (definition for this concept does not exist yet.)
+        /// @todo there needs to be a concept definition for what is a Linked/Associated Entity in the context of projectiles.
         ///
         /// <param name="f">Current simulation frame.</param>
         /// <param name="entityRef">{Linked/Associated Entity} the {ProjectileHandle} will be <b>Created</b> based on.</param>
@@ -952,7 +1096,7 @@ namespace Battle.QSimulation.Game
         }
 
         /// <summary>
-        /// Creates a <see cref="BattleProjectileHandle"/> for a projectile based on <paramref name="filter"/>
+        /// Creates a <see cref="BattleProjectileHandle"/> for a <b>%Projectile</b> based on <paramref name="filter"/>
         /// </summary>
         ///
         /// <param name="f">Current simulation frame.</param>
@@ -970,12 +1114,23 @@ namespace Battle.QSimulation.Game
             return handle;
         }
 
+        //! @}
+
+        //! @anchor BattleProjectileHandle-LinkCreationMethods
+        //! @name Link/Association Creation Methods
+        //!
+        //! Methods for creating a {Link/Association} between the **%Projectile** and **Entities**.
+        //! @todo there needs to be a concept definition for what is a Linked/Associated Entity in the context of projectiles.
+        //!
+        //! @{
+
         /// <summary>
         /// Creates a {Link/Association} between <paramref name="projectileEntityRef"/>
         /// and <paramref name="linkEntityRef"/>.
         /// </summary>
         ///
-        /// See Linked/Associated Entity for more info. (definition for this concept does not exist yet. there needs to be a concept definition for what is a Linked/Associated Entity in the context of projectiles.)
+        /// See Linked/Associated Entity for more info. (definition for this concept does not exist yet.)
+        /// @todo there needs to be a concept definition for what is a Linked/Associated Entity in the context of projectiles.
         ///
         /// <param name="f">Current simulation frame.</param>
         /// <param name="projectileEntityRef"><b>EntityRef</b> of the {Projectile Entity} {Associated} with <paramref name="linkEntityRef"/></param>
@@ -990,24 +1145,33 @@ namespace Battle.QSimulation.Game
             f.Add(linkEntityRef, projectileLink);
         }
 
+        //! @}
+
+        //! @anchor BattleProjectileHandle-ProjectileProperties
+        //! @name Projectile Properties
+        //!
+        //! Data related to the **%Projectile Entity**.
+        //!
+        //! @{
+
         /// <summary>
-        /// <see cref="BattleManagedEntityHandle"/> of the projectile.
+        /// <see cref="BattleManagedEntityHandle"/> of the <b>%Projectile</b>.
         /// </summary>
         public BattleManagedEntityHandle EntityHandle { get; private set; }
 
         /// <summary>
-        /// Pointer to the <see cref="BattleProjectileQComponent"/> of the projectile.
+        /// Pointer to the <see cref="BattleProjectileQComponent"/> of the <b>%Projectile</b>.
         /// </summary>
-        public BattleProjectileQComponent* Data {  get; private set; }
+        public BattleProjectileQComponent* Data { get; private set; }
 
         /// <summary>
-        /// Pointer to the <b>Transform2D</b> of the projectile when their <b>{Registered Entity}</b> is <b>{InPlay}</b>.
-        /// @note <b>{Protected}</b> from possible unauthorized modification when the projectile's <b>{Registered Entity}</b> is <b>{OutOfPlay}</b>.
+        /// Pointer to the <b>{Protected} Transform2D</b> of the <b>%Projectile</b> when their <b>{Registered Entity}</b> is <b>{InPlay}</b>.
+        /// @note <b>{Protected}</b> from possible unauthorized modification when the <b>%Projectile's</b> <b>{Registered Entity}</b> is <b>{OutOfPlay}</b>.
         /// </summary>
         ///
-        /// Use @cref{TransformCopy} to access the transform when the projectile's <b>{Registered Entity}</b> is <b>{OutOfPlay}</b>.
+        /// Use @cref{TransformCopy} to access the transform when the <b>%Projectile's</b> <b>{Registered Entity}</b> is <b>{OutOfPlay}</b>.
         ///
-        /// See [{Protected Transform Component}](#page-concepts-battle-handle-managed-composite-type-handle) for more info.<br/>
+        /// See [{Protected Transform Component}](#page-concepts-battle-handle-managed-composite-type-handle), <b>{Protected}</b> for more info.<br/>
         /// See [{Registered Entities}](#page-concepts-entity-management-entity-manager-registered-entities) for more info.<br/>
         /// See [{PlayState}](#page-concepts-entity-management-entity-manager-registered-entities-playstate), <b>{InPlay}, {OutOfPlay}</b> for more info.
         public Transform2D* TransformPtr
@@ -1020,19 +1184,28 @@ namespace Battle.QSimulation.Game
         }
 
         /// <summary>
-        /// Access to a copy of the <b>{Protected}</b> <b>Transform2D</b> of the projectile.<br/>
-        /// The <b>Transform2D</b> is coped to ensure immutability when their <b>{Registered Entity}</b> is <b>{OutOfPlay}</b>.
+        /// Access to a copy of the <b>{Protected} Transform2D</b> of the <b>%Projectile</b>.<br/>
+        /// The <b>Transform2D</b> is copied to ensure immutability when their <b>{Registered Entity}</b> is <b>{OutOfPlay}</b>.
         /// </summary>
         ///
-        /// Use @cref{TransformPtr} to modify the transform when the projectile's <b>{Registered Entity}</b> is <b>{InPlay}</b>.
+        /// Use @cref{TransformPtr} to modify the transform when the <b>%Projectile's</b> <b>{Registered Entity}</b> is <b>{InPlay}</b>.
         ///
-        /// See [{Protected Transform Component}](#page-concepts-battle-handle-managed-composite-type-handle) for more info.<br/>
+        /// See [{Protected Transform Component}](#page-concepts-battle-handle-managed-composite-type-handle), <b>{Protected}</b> for more info.<br/>
         /// See [{Registered Entities}](#page-concepts-entity-management-entity-manager-registered-entities) for more info.<br/>
         /// See [{InPlay/OutOfPlay}](#page-concepts-entity-management-entity-manager-registered-entities-playstate) for more info.
         public Transform2D TransformCopy => *_transformInternalPtr;
 
+        //! @}
+
+        //! @anchor BattleProjectileHandle-ProjectileDataSetterMethods
+        //! @name Projectile Data Setter Methods
+        //!
+        //! Setters for **%Projectile** @clink{Data:Quantum.BattleProjectileQComponent}.
+        //!
+        //! @{
+
         /// <summary>
-        /// Sets a specific collision flag for the current frame.
+        /// Sets a specific <b>Collision Flag</b> for the current frame.
         /// </summary>
         ///
         /// <param name="f">Current simulation frame.</param>
@@ -1045,7 +1218,7 @@ namespace Battle.QSimulation.Game
         }
 
         /// <summary>
-        /// Sets whether the projectile is currently held.
+        /// Sets whether the <b>%Projectile</b> is currently <b>Held</b>.
         /// </summary>
         ///
         /// <param name="isHeld">True/False : held / not held.</param>
@@ -1055,11 +1228,11 @@ namespace Battle.QSimulation.Game
         }
 
         /// <summary>
-        /// Sets the emotion state of the projectile and triggers the corresponding event.
+        /// Sets the <b>Emotion State</b> of the <b>%Projectile</b> and sends the corresponding event.
         /// </summary>
         ///
         /// <param name="f">Current simulation frame.</param>
-        /// <param name="emotion">The new emotion state to assign to the projectile.</param>
+        /// <param name="emotion">The new emotion state to assign to the <b>%Projectile</b>.</param>
         public void SetEmotion(Frame f, BattleEmotionState emotion)
         {
             if (emotion != BattleEmotionState.Love)
@@ -1071,19 +1244,21 @@ namespace Battle.QSimulation.Game
         }
 
         /// <summary>
-        /// Sets the attack value of the projectile and updates its glow strength.
+        /// Sets the <b>Attack</b> value of the <b>%Projectile</b> and sends an event to update its glow strength.
         /// </summary>
         ///
         /// <param name="f">Current simulation frame.</param>
-        /// <param name="attack">The new attack value to assign to the projectile.</param>
+        /// <param name="attack">The new attack value to assign to the <b>%Projectile</b>.</param>
         public void SetAttack(Frame f, FP attack)
         {
             Data->Attack = attack;
             f.Events.BattleProjectileChangeGlowStrength(Data->Attack / Data->AttackMax);
         }
 
+        //! @}
+
         /// <summary>
-        /// Private internal storage for the <b>{Protected}</b> <b>Transform2D</b> pointer of the projectile.
+        /// Private internal storage for the <b>{Protected}</b> <b>Transform2D</b> pointer of the <b>%Projectile</b>.
         /// </summary>
         ///
         /// See [{Protected Transform Component}](#page-concepts-battle-handle-managed-composite-type-handle) for more info.

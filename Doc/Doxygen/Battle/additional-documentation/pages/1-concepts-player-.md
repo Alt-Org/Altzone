@@ -758,9 +758,9 @@ The @cref{Quantum,BattlePlayerManagerDataQSingleton} is accessed using the
 In practice, the @cref{Battle.QSimulation.Player,BattlePlayerManager.Data.Ref} struct is given as an argument to @cref{Battle.QSimulation.Player,BattlePlayerManager.Data} static class
 methods that need to access the @cref{Quantum,BattlePlayerManagerDataQSingleton}.
 
-The @cref{Battle.QSimulation.Player,BattlePlayerManager.Data} static class and @cref{Battle.QSimulation.Player,BattlePlayerManager.Data.Ref} struct
-are defined in @ref BattlePlayerManagerData.cs  
-The @cref{Quantum,BattlePlayerManagerDataQSingleton} **%Quantum Singleton Component** is defined in and generated from @ref BattlePlayerManagerData.qtn
+The @cref{Battle.QSimulation.Player,BattlePlayerManager.Data} static class and the @cref{Battle.QSimulation.Player,BattlePlayerManager.Data.Ref} struct
+are defined in @ref BattlePlayerManagerData.cs.  
+The @cref{Quantum,BattlePlayerManagerDataQSingleton} **%Quantum Singleton Component** is defined in and generated from @ref BattlePlayerManagerData.qtn.
 
 <br/>
 
