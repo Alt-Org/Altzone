@@ -1222,6 +1222,7 @@ namespace Battle.QSimulation.Game
         /// </summary>
         ///
         /// <param name="isHeld">True/False : held / not held.</param>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void SetHeld(bool isHeld)
         {
             Data->IsHeld = isHeld;
@@ -1233,6 +1234,7 @@ namespace Battle.QSimulation.Game
         ///
         /// <param name="f">Current simulation frame.</param>
         /// <param name="emotion">The new emotion state to assign to the <b>%Projectile</b>.</param>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void SetEmotion(Frame f, BattleEmotionState emotion)
         {
             if (emotion != BattleEmotionState.Love)
@@ -1249,6 +1251,7 @@ namespace Battle.QSimulation.Game
         ///
         /// <param name="f">Current simulation frame.</param>
         /// <param name="attack">The new attack value to assign to the <b>%Projectile</b>.</param>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void SetAttack(Frame f, FP attack)
         {
             Data->Attack = attack;
