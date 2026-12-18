@@ -4,6 +4,7 @@
 //! <summary>
 
 // System usings
+using System.Diagnostics;
 using System.Runtime.CompilerServices;
 
 // Quantum usings
@@ -56,12 +57,12 @@ namespace Battle.QSimulation.Game
         /// <param name="entity">Entity the handle is being created for.</param>
         ///
         /// <returns>The created handle.</returns>
-        public static BattleManagedEntityHandle Create(Frame f, EntityRef entity)
+        public static BattleManagedEntityHandle Create(Frame f, EntityRef entityRef)
         {
             BattleManagedEntityHandle handle = new()
             {
-                ERef = entity,
-                _component = f.Unsafe.GetPointer<BattleManagedEntityQComponent>(entity)
+                ERef = entityRef,
+                _component = f.Unsafe.GetPointer<BattleManagedEntityQComponent>(entityRef)
             };
 
             return handle;
@@ -134,6 +135,8 @@ namespace Battle.QSimulation.Game
         /// </summary>
         ///
         /// <param name="context">Context included in the assert error message to indicate where the assertion was called from.</param>
+        [Conditional("UNITY_EDITOR")]
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void DevAssertIsRegistered(string context) => DevAssertIsRegistered(nameof(BattleManagedEntityHandle), context);
 
         /// <summary>
@@ -144,6 +147,8 @@ namespace Battle.QSimulation.Game
         ///
         /// <param name="source">Specifies the <b>{Source}</b> of the assert error message.</param>
         /// <param name="context">Context included in the assert error message to indicate where the assertion was called from.</param>
+        [Conditional("UNITY_EDITOR")]
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void DevAssertIsRegistered(string source, string context)
         {
             BattleDebugLogger.DevAssertFormat(source, _component->IsRegistered, "{0}, entity is not registered", context);
@@ -154,6 +159,8 @@ namespace Battle.QSimulation.Game
         /// </summary>
         ///
         /// <param name="context">Context included in the assert error message to indicate where the assertion was called from.</param>
+        [Conditional("UNITY_EDITOR")]
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void DevAssertIsInPlay(string context) => DevAssertIsInPlay(nameof(BattleManagedEntityHandle), context);
 
         /// <summary>
@@ -164,6 +171,8 @@ namespace Battle.QSimulation.Game
         ///
         /// <param name="source">Specifies the <b>{Source}</b> of the assert error message.</param>
         /// <param name="context">Context included in the assert error message to indicate where the assertion was called from.</param>
+        [Conditional("UNITY_EDITOR")]
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void DevAssertIsInPlay(string source, string context)
         {
             BattleDebugLogger.DevAssertFormat(source, _component->RegisteredState == BattleEntityPlayState.InPlay, "{0}, entity is not in play", context);
@@ -174,6 +183,8 @@ namespace Battle.QSimulation.Game
         /// </summary>
         ///
         /// <param name="context">Context included in the assert error message to indicate where the assertion was called from.</param>
+        [Conditional("UNITY_EDITOR")]
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void DevAssertIsCompound(string context) => DevAssertIsCompound(nameof(BattleManagedEntityHandle), context);
 
         /// <summary>
@@ -184,6 +195,8 @@ namespace Battle.QSimulation.Game
         ///
         /// <param name="source">Specifies the <b>{Source}</b> of the assert error message.</param>
         /// <param name="context">Context included in the assert error message to indicate where the assertion was called from.</param>
+        [Conditional("UNITY_EDITOR")]
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void DevAssertIsCompound(string source, string context)
         {
             BattleDebugLogger.DevAssertFormat(source, _component->IsCompound, "{0}, entity is not a compound", context);
@@ -560,6 +573,8 @@ namespace Battle.QSimulation.Game
         ///
         /// <param name="source">Specifies the <b>{Source}</b> of the assert error message.</param>
         /// <param name="errorContext">Context included in the assert error message to indicate where the assertion was called from.</param>
+        [Conditional("UNITY_EDITOR")]
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public readonly void DevAssertPlayerHandleHasCharacterLoaded(string source, string errorContext)
         {
             BattleDebugLogger.DevAssertFormat(source, HandleHasCharacterLoaded, "{0}, PlayerHandle has no Loaded Character", errorContext);
@@ -573,6 +588,8 @@ namespace Battle.QSimulation.Game
         ///
         /// <param name="source">Specifies the <b>{Source}</b> of the assert error message.</param>
         /// <param name="errorContext">Context included in the assert error message to indicate where the assertion was called from.</param>
+        [Conditional("UNITY_EDITOR")]
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public readonly void DevAssertLoadedCharacterHasShieldAttached(string source, string errorContext)
         {
             BattleDebugLogger.DevAssertFormat(source, LoadedCharacterHasShieldAttached, "{0}, Loaded Character has no Attached Shield.", errorContext);
