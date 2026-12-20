@@ -3,7 +3,9 @@ using System.Collections.Generic;
 using MenuUI.Scripts.SoulHome;
 using UnityEditor;
 using UnityEditor.SceneManagement;
+using UnityEditor.UIElements;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 /// <summary>
 /// Bakes soulhome room furniture slots into the room prefab
@@ -27,29 +29,106 @@ public class RoomDataEditor : Editor
     private static readonly string[] s_slotParents =
         { "_floorFurniturePoints", "_wallBackFurniturePoints", "_wallRightFurniturePoints", "_wallLeftFurniturePoints", "_ceilingFurniturePoints" };
 
-    public override void OnInspectorGUI()
+    // Objects other than the room that the slot settings are read from (see RoomData.SlotSettings), so changing them makes the slots
+    // out of date. The bounds' transforms are tracked too, because their positions are part of the settings.
+    private static readonly string[] s_settingsObjects =
     {
-        DrawDefaultInspector();
+        "_floorFurniturePoints", "_ceilingFurniturePoints",
+        "_backWallBounds", "_rightSideWallBounds", "_rightSideWallMaxBounds", "_leftSideWallBounds", "_leftSideWallMaxBounds", "_ceilingBounds",
+    };
 
-        EditorGUILayout.Space();
-        EditorGUILayout.LabelField("Generated Furniture Slots", EditorStyles.boldLabel);
+    private HelpBox _status;
+    private Button _generateButton;
+    private VisualElement _settingsTrackers;
 
-        RoomData room = (RoomData)target;
-        serializedObject.Update();
+    /// <summary>
+    /// Builds the inspector once when the room is selected. The status is only checked again when the room
+    /// or one of the objects its slot settings are read from changes
+    /// </summary>
+    public override VisualElement CreateInspectorGUI()
+    {
+        VisualElement root = new();
+        InspectorElement.FillDefaultInspector(root, serializedObject, this);
+
+        Label header = new("Generated Furniture Slots");
+        header.style.unityFontStyleAndWeight = FontStyle.Bold;
+        header.style.marginTop = 10;
+        root.Add(header);
+
+        _status = new HelpBox();
+        root.Add(_status);
+        _generateButton = new Button(() => Generate((RoomData)target)) { text = UndoName };
+        root.Add(_generateButton);
+
+        // The trackers are empty elements, one for each tracked object, so they can be replaced when the room's references change.
+        VisualElement roomTracker = new();
+        root.Add(roomTracker);
+        roomTracker.TrackSerializedObjectValue(serializedObject, _ =>
+        {
+            TrackSettingsObjects();
+            UpdateStatus();
+        });
+        _settingsTrackers = new VisualElement();
+        root.Add(_settingsTrackers);
+
+        // Undo and redo restore the objects without the trackers noticing, so the status is checked again after them too.
+        root.RegisterCallback<AttachToPanelEvent>(_ => Undo.undoRedoPerformed += OnUndoRedo);
+        root.RegisterCallback<DetachFromPanelEvent>(_ => Undo.undoRedoPerformed -= OnUndoRedo);
+
+        TrackSettingsObjects();
+        UpdateStatus();
+        return root;
+    }
+
+    private void OnUndoRedo()
+    {
+        TrackSettingsObjects();
+        UpdateStatus();
+    }
+
+    private void TrackSettingsObjects()
+    {
+        _settingsTrackers.Clear();
+        serializedObject.UpdateIfRequiredOrScript();
+        foreach (string field in s_settingsObjects)
+        {
+            Object settingsObject = serializedObject.FindProperty(field)?.objectReferenceValue;
+            if (settingsObject == null) continue;
+            TrackSettingsObject(settingsObject);
+            if (settingsObject is Component component and not Transform) TrackSettingsObject(component.transform);
+        }
+    }
+
+    private void TrackSettingsObject(Object settingsObject)
+    {
+        VisualElement tracker = new();
+        _settingsTrackers.Add(tracker);
+        tracker.TrackSerializedObjectValue(new SerializedObject(settingsObject), _ => UpdateStatus());
+    }
+
+    private void UpdateStatus()
+    {
+        if (target == null) return;
+        serializedObject.UpdateIfRequiredOrScript();
+
         List<string> missing = MissingFields(serializedObject);
+        _generateButton.style.display = missing.Count == 0 ? DisplayStyle.Flex : DisplayStyle.None;
         if (missing.Count > 0)
         {
-            EditorGUILayout.HelpBox("Assign these before generating the slots: " + string.Join(", ", missing), MessageType.Error);
-            return;
+            _status.messageType = HelpBoxMessageType.Error;
+            _status.text = "Assign these before generating the slots: " + string.Join(", ", missing);
         }
-
-        if (room.FurnitureSlotsUpToDate)
-            EditorGUILayout.HelpBox("The furniture slots are generated and up to date.", MessageType.Info);
+        else if (((RoomData)target).FurnitureSlotsUpToDate)
+        {
+            _status.messageType = HelpBoxMessageType.Info;
+            _status.text = "The furniture slots are generated and up to date.";
+        }
         else
-            EditorGUILayout.HelpBox("The furniture slots are missing or out of date. Until they are generated, every room creates its slots " +
-                "while the soulhome is loading.", MessageType.Warning);
-
-        if (GUILayout.Button(UndoName)) Generate(room);
+        {
+            _status.messageType = HelpBoxMessageType.Warning;
+            _status.text = "The furniture slots are missing or out of date. Until they are generated, every room creates its slots " +
+                "while the soulhome is loading.";
+        }
     }
 
     [MenuItem("ALT-Zone/Tools/SoulHome/Generate Furniture Slots")]
