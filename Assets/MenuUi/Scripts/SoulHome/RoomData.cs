@@ -17,6 +17,10 @@ namespace MenuUI.Scripts.SoulHome
 
     public class RoomData : MonoBehaviour
     {
+        // How much wider (in percent) the front row of the floor and ceiling is than the back row, to give an illusion of depth.
+        // Furniture is scaled by the same amount, see FurnitureSlot.maxDepthScale
+        public const float SlotMaxGrowthPercentage = 30;
+
         [Header("Furniture Slot Data")]
         [SerializeField]
         private float _floorWidth = 50;
@@ -30,8 +34,6 @@ namespace MenuUI.Scripts.SoulHome
         private int _defaultPenalty = 5;
         [SerializeField]
         private int _backSlotPenalty = 10;
-        [SerializeField]
-        private float _slotMaxGrowthPercentage = 20;
         [SerializeField]
         private RectPosition _floorAnchorPosition = RectPosition.Top;
         [SerializeField]
@@ -237,11 +239,13 @@ namespace MenuUI.Scripts.SoulHome
         private int BackWallSlotRows => (int)Mathf.Floor(_backWallBounds.size.y / 2.5f);
         private int LeftWallSlotRows => (int)Mathf.Floor(_leftSideWallBounds.size.y / 2.5f);
 
-        // Used by the furniture's depth scaling, see FurnitureSlot.maxDepthScale.
-        public float SlotMaxGrowthPercentage => _slotMaxGrowthPercentage;
-
-        // The row count a slot of this grid scales its furniture by, see FurnitureSlot.maxRow
-        public float GetMaxRow(FurnitureGrid grid) => grid switch
+        /// <summary>
+        /// What FurnitureHandling.SetScale divides a slot's row by (as row / (divisor - 1)) to get the 0-1 fraction its furniture
+        /// is scaled up by, up to SlotMaxGrowthPercentage. The grids don't all have _slotRows rows, so the value depends on the grid.
+        /// On the floor and ceiling rows go from back to front, so this is the row count and the scaling follows the perspective.
+        /// On the walls a row is a height level, so the furniture grows towards the bottom of the wall instead.
+        /// </summary>
+        public float GetDepthScaleDivisor(FurnitureGrid grid) => grid switch
         {
             FurnitureGrid.BackWall => _slotColumns,
             FurnitureGrid.RightWall => _slotRows,
@@ -463,7 +467,7 @@ namespace MenuUI.Scripts.SoulHome
         }
 
         // How much wider the slots of a floor or ceiling row are than the back row, to give an illusion of depth.
-        private float WidthGrowth(int row, int rows) => 1 + _slotMaxGrowthPercentage * (rows > 1 ? (float)row / (rows - 1) : 0) / 100;
+        private static float WidthGrowth(int row, int rows) => 1 + SlotMaxGrowthPercentage * (rows > 1 ? (float)row / (rows - 1) : 0) / 100;
 
         /// <summary>
         /// The value of a row's (or column's) property at position, interpolated linearly between the centers of two neighbouring rows,
@@ -509,7 +513,7 @@ namespace MenuUI.Scripts.SoulHome
         {
             List<float> values = new()
             {
-                _floorWidth, _floorDepth, _slotRows, _slotColumns, _slotMaxGrowthPercentage, (int)_floorAnchorPosition,
+                _floorWidth, _floorDepth, _slotRows, _slotColumns, SlotMaxGrowthPercentage, (int)_floorAnchorPosition,
                 _floorFurniturePoints.localPosition.x, _floorFurniturePoints.localPosition.y,
                 _ceilingFurniturePoints.localPosition.x, _ceilingFurniturePoints.localPosition.y,
             };

@@ -74,9 +74,10 @@ namespace MenuUI.Scripts.SoulHome
         public RoomData RoomData { get => _roomData;}
         // The room id is only known when the room is loaded, so it's read from the room instead of being stored in the slot.
         public int roomId => _roomData != null && _roomData.RoomInfo != null ? _roomData.RoomInfo.Id : -1;
-        // The same for every slot of a surface, so they're read from the room instead of being stored in every slot.
-        public float maxDepthScale => _roomData.SlotMaxGrowthPercentage;
-        public float maxRow => _roomData.GetMaxRow(furnitureGrid);
+        // The same for every slot of every room, see RoomData.SlotMaxGrowthPercentage.
+        public float maxDepthScale => RoomData.SlotMaxGrowthPercentage;
+        // What the slot's row is divided by in the furniture's depth scaling, see RoomData.GetDepthScaleDivisor.
+        public float depthScaleDivisor => _roomData.GetDepthScaleDivisor(furnitureGrid);
 
         /// <summary>
         /// Sets up the slot when it's generated. colliderPoints is the slot's area in its own local space,
